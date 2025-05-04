@@ -1,0 +1,15 @@
+venv/
+
+__pycache__/
+
+.streamlit/secrets.toml
+
+config.py
+google_nlp_key.json
+
+tempCodeRunnerFile.py
+trend_cache.json
+
+.DS_Store
+
+*.pyc
