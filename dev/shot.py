@@ -1,6 +1,7 @@
 import sys, asyncio, pathlib, hashlib
 from playwright.async_api import async_playwright
-F = pathlib.Path("/home/claude/fonts")
+import os
+F = pathlib.Path(os.environ.get("FONT_DIR", "~/fonts")).expanduser()   # local fontsource packages (see dev/README.md)
 # fontsource packages from `npm pack`, extracted anywhere under F (with or without the tarball's package/ folder)
 _font = lambda name: next(F.rglob(name), F / name)
 INTER = _font("inter-latin-opsz-normal.woff2")

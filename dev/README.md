@@ -13,7 +13,7 @@ redesign log is in `HANDOFF.md`.
   overflow, console errors, layout shift (CLS > 0.1), images without width/height, empty links and unnamed controls.
   The clock is frozen 90 minutes after the sample data was built (pass `--live` for real time). Exit code 1 if anything failed.
 - `shot.py`: Playwright screenshot helper. Google Fonts/ESPN are blocked in the sandbox, so it serves fonts from local
-  fontsource packages (`npm pack @fontsource-variable/inter @fontsource/big-shoulders-display` into /home/claude/fonts and untar
+  fontsource packages (`npm pack @fontsource-variable/inter @fontsource/big-shoulders-display` into your font folder (FONT_DIR, default ~/fonts) and untar
   each there; the files are found anywhere under that folder. Adjust if the design system changes typefaces) and aborts ESPN requests.
   Usage: `python3 -m http.server -d site 8765 &` then `python3 dev/shot.py http://localhost:8765/ out.png 1400 900 [--full] [--dpr2] [--motion] [--fake-images] [click:SEL] [eval:JS] [--freeze=ISO] [scheme:dark] [scroll:SEL] [wait:MS]`.
   `--freeze=2026-11-30T02:35:00Z` fixes the clock so "Updated…" text and countdowns match the sample data.

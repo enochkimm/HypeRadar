@@ -30,7 +30,7 @@ run must know. Read this first; write to it last (and commit it with your work).
   using the real CSS. `?theme=dark|light` forces the page theme.
 - `docs/DESIGN.md` (principles, tokens, component specs, accessibility, research notes) and `docs/NAMING.md`.
 - `dev/contrast.py`: 254 WCAG checks across both themes, all passing. Run it after any colour change.
-- `dev/shot.py` now also serves Inter (fontsource, `npm pack @fontsource-variable/inter` into /home/claude/fonts),
+- `dev/shot.py` now also serves Inter (fontsource, `npm pack @fontsource-variable/inter` into the local font folder),
   and takes `scheme:dark`, `scroll:SEL` and `--dpr2`.
 - Screenshots of design.html at 1400 and 390, light and dark, checked. Fixed: horizontal overflow at 390, name
   truncation in phone game rows, orphan grid rows, heat tick collisions and radar label collisions. pytest passes (6).
@@ -315,7 +315,7 @@ run must know. Read this first; write to it last (and commit it with your work).
 - **Docs:** README rewritten (features, hype score, news, tuning, my games, calendar, live scores, Telegram, local dev,
   deploy, renaming) with `docs/screenshots/{home,news,mobile}.png`. DESIGN.md: keyboard radar, no-layout-shift rules,
   Run 4 section. dev/README: `qa.py`, `shot.py --freeze`.
-- **Dev tooling:** `dev/qa.py` (new); `dev/shot.py` exposes `prepare()`, finds fonts anywhere under /home/claude/fonts,
+- **Dev tooling:** `dev/qa.py` (new); `dev/shot.py` exposes `prepare()`, finds fonts anywhere under the local font folder,
   takes `--freeze=ISO`. `dev/sample-news.json.gz` timestamps shifted 9 h earlier to line up with `sample-hype`.
 
 ### Not done / caveats

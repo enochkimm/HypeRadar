@@ -1,6 +1,6 @@
 # Circled design system
 
-**v3.2 (Nov 30 2026).** The design system now lives as a Claude Design System artifact named "Circled" (tokens, brand book, 23 components with live previews, logo and league glyphs). Its token source is `dev/design-system/tokens.mjs`; `node dev/design-system/sitetokens.mjs` regenerates `site/tokens.css` from it and `node dev/design-system/contrast.mjs` checks every text and colour pair in both themes. `site/components.css` is the system's component stylesheet.
+**v3.2 (Nov 30 2026).** The design system now lives as a design system artifact named "Circled" (tokens, brand book, 23 components with live previews, logo and league glyphs). Its token source is `dev/design-system/tokens.mjs`; `node dev/design-system/sitetokens.mjs` regenerates `site/tokens.css` from it and `node dev/design-system/contrast.mjs` checks every text and colour pair in both themes. `site/components.css` is the system's component stylesheet.
 
 What v3.2 changed, tuned against Apple, Flite, the ChatGPT download page and Bluum:
 
