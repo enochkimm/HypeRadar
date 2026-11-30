@@ -17,6 +17,14 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Circled: the games worth circling">
   <meta name="twitter:description" content="The biggest games coming up across 13 leagues, ranked by hype and explained.">
+  <script>
+    // Scroll reveals and the hero entrance: switched on before first paint (no flash), only when motion is welcome.
+    // If app.js never starts, the class comes off again so nothing stays hidden.
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+      document.documentElement.classList.add("js-reveal");
+      setTimeout(function () { if (!window.__revealReady) document.documentElement.classList.remove("js-reveal"); }, 4000);
+    }
+  </script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,15 +55,11 @@
   <main>
     <section class="hero" id="hero" aria-labelledby="heroTitle">
       <div class="hero-copy">
+        <p class="hero-eyebrow" id="heroEyebrow">Circled</p>
         <h1 class="t-hero" id="heroTitle">The games worth <em class="accent-serif">circling</em>.</h1>
         <p class="t-lede" id="lede">Every game in the next two weeks, ranked by hype.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary btn-lg btn-hero" href="#rundown">See the rundown</a>
-          <button class="text-link" type="button" data-open-tune>Tune the score</button>
-        </div>
-        <p class="freshness" id="freshness" aria-live="polite">Loading…</p>
+        <p class="hero-meta"><span class="freshness" id="freshness" aria-live="polite">Loading…</span><span class="sep" aria-hidden="true"></span><button class="text-link" type="button" data-open-tune>Tune the score</button></p>
       </div>
-      <nav class="sport-switcher" id="leagueChips" aria-label="Choose a sport"></nav>
       <script>
         // A sport URL (#/nba) gets its hero before first paint, so nothing reflows when app.js renders (layout shift).
         // Names mirror LEAGUES in brand.js (tests/test_brand.py checks).
@@ -65,31 +69,41 @@
           if (!name) return;
           var $ = function (id) { return document.getElementById(id); }, b = document.body;
           b.setAttribute("data-view", "sport"); b.setAttribute("data-lg", k);
-          $("heroTitle").textContent = "The biggest " + name + " games coming up.";
+          $("heroEyebrow").textContent = name;
+          $("heroTitle").textContent = "The biggest games coming up.";
           $("lede").textContent = "Loading the next " + name + " games, ranked by hype.";
         })();
       </script>
+      <nav class="sport-switcher" id="leagueChips" aria-label="Choose a sport"></nav>
 
-      <div class="hero-stage">
-      <aside class="top-pick" id="topPick" aria-label="Top game"></aside>
-      <figure class="radar-stage">
-        <div class="radar" id="radar" role="group" aria-label="Radar of upcoming games"></div>
-        <figcaption class="radar-key">
+      <!-- The showcase: the radar as the centrepiece, with a floating bar that holds the main action. -->
+      <div class="showcase">
+        <figure class="radar-stage">
+          <div class="radar" id="radar" role="group" aria-label="Radar of upcoming games"></div>
+          <div class="tip" id="tip" role="tooltip" hidden></div>
+        </figure>
+        <div class="cta-bar" id="ctaBar">
+          <p class="cta-text"><b id="ctaCount">Loading games…</b><span id="ctaSub">Next 7 days</span></p>
+          <a class="btn btn-primary btn-hero" href="#rundown">See the rundown</a>
+        </div>
+        <p class="radar-key">
           <span>Closer to the centre starts sooner</span>
           <span class="heat-key" aria-hidden="true"><i></i></span>
           <span>Hotter dot, more hype</span>
-        </figcaption>
-        <div class="tip" id="tip" role="tooltip" hidden></div>
-      </figure>
-
+        </p>
       </div>
     </section>
 
+    <!-- The top game in detail, with the next few beside it. -->
+    <section class="feature" id="feature" aria-label="Top game" data-reveal>
+      <aside class="top-pick" id="topPick" aria-label="Top game"></aside>
+    </section>
+
     <!-- News (site/news.js): "Latest" by sport on the all-sports view; lead story, latest list and grid on a sport view. -->
-    <section class="sport-panel news" id="sportPanel" aria-labelledby="sportPanelTitle" hidden></section>
+    <section class="sport-panel news" id="sportPanel" aria-labelledby="sportPanelTitle" data-reveal hidden></section>
 
     <section class="rundown" id="rundown" aria-labelledby="rundownTitle" tabindex="-1">
-      <header class="section-head">
+      <header class="section-head" data-reveal>
         <h2 class="t-title1" id="rundownTitle">Rundown</h2>
         <p id="count" class="count" aria-live="polite"></p>
         <div class="segmented" id="sortSeg" role="radiogroup" aria-label="Sort by" style="--n:2; --i:0">
@@ -124,11 +138,11 @@
     </section>
 
     <section class="method" id="method" aria-labelledby="methodTitle">
-      <header class="section-head is-stacked">
+      <header class="section-head is-stacked" data-reveal>
         <h2 class="t-title1" id="methodTitle">How the score works</h2>
         <p class="section-sub">Each game is rated from 0 to 100 on the five things below. The hype score is a weighted average of them, and you can change the weights.</p>
       </header>
-      <div class="method-grid">
+      <div class="method-grid" data-reveal>
         <div class="method-list">
           <div class="accordion" id="signalsExplained"></div>
           <button class="text-link" type="button" data-open-tune>Change the weights</button>

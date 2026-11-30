@@ -50,7 +50,7 @@ async def run(base, out, fake, only, widths, full, freeze):
     gid = top_game()
     views = {
         "all": ("", None), "nfl": ("#/nfl", None), "nba": ("#/nba", None), "ufc": ("#/ufc", None),
-        "game": (f"#/g/{gid}", None), "tune": ("", ".hero-actions [data-open-tune]"), "styleguide": ("design.html", None),
+        "game": (f"#/g/{gid}", None), "tune": ("", ".hero-meta [data-open-tune]"), "styleguide": ("design.html", None),
     }
     problems = 0
     async with async_playwright() as p:

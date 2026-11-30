@@ -23,7 +23,7 @@ SCAN = r"""() => {
   const vh = innerHeight, vw = innerWidth;
   const ACCENT = ["207,220,234", "190,208,226", "46,59,74", "56,72,90"];
   const WARM = ["251,250,248", "243,242,239"];
-  const HEAT = ".heat-bar, .heat-bar *, .meter, .meter *, .blip, .live-ring, .heat-key, .heat-key *, .d-score, .score-ring, .live-badge, .radar .now";
+  const HEAT = ".heat-bar, .heat-bar *, .meter, .meter *, .blip, .blip-halo, .live-dot, .live-ring, .heat-key, .heat-key *, .d-score, .score-ring, .live-badge, .radar .now";
   const rgbs = (v) => [...String(v).matchAll(/rgba?\(([^)]+)\)/g)].map((m) => m[1].split(/[ ,/]+/).filter(Boolean).map(Number));
   const ok = (c, el) => {
     const [r, g, b, a = 1] = c;
@@ -95,7 +95,7 @@ async def main(url):
                 await pg.click(".pick-card .text-link"); await pg.wait_for_timeout(700)
                 await check(pg, f"{w} {scheme} game sheet", fails)
                 await pg.keyboard.press("Escape"); await pg.wait_for_timeout(400)
-                await pg.click(".hero-actions [data-open-tune]"); await pg.wait_for_timeout(700)
+                await pg.click(".hero-meta [data-open-tune]"); await pg.wait_for_timeout(700)
                 await check(pg, f"{w} {scheme} tune sheet", fails)
                 await pg.close()
         await b.close()

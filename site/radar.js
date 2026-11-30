@@ -112,6 +112,9 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
     const d = Math.round((r / R) * 520); // blips land from the centre outwards
     const label = `${g.away.short} at ${g.home.short}, hype ${Math.round(g.score)}, ${g.status.state === "in" ? "live now" : fmtWhen(startMs(g), now)}`;
     if (g.status.state === "in") out.push(`<circle class="live-ring" cx="${f(x)}" cy="${f(y)}" r="${f(size + 4)}" style="--d:${d}"/>`);
+    // the three hottest games breathe: a soft ring in their heat colour, staggered
+    const rk = rankOf.get(g.id);
+    if (rk < 3) out.push(`<circle class="blip-halo" cx="${f(x)}" cy="${f(y)}" r="${f(size + 2)}" style="--k:${rk};stroke:${heatFill(g.score)}"/>`);
     out.push(`<circle class="blip" data-id="${esc(g.id)}" data-rank="${rankOf.get(g.id)}" tabindex="${rankOf.get(g.id) === 0 ? 0 : -1}" role="button" aria-label="${esc(label)}" cx="${f(x)}" cy="${f(y)}" r="${f(size)}" fill="${heatRgb(g.score)}" style="--d:${d};fill:${heatFill(g.score)}"/>`);
   }
   out.push(...ringLabels);

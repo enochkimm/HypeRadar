@@ -1,5 +1,7 @@
 # Circled design system
 
+**v4.1 (Nov 30 2026): Apple type, a livelier landing.** Fonts follow apple.com: SF Pro Display for 20px and up, SF Pro Text below, named directly so Apple devices render real SF Pro (Inter elsewhere; SF Pro's licence doesn't allow serving it as a web font), with Apple's tracking (-0.015em on the 80px headline, -0.022em on 17px body). The landing now reads like an Apple product page: the product name in semibold above a bigger headline, the radar as the centrepiece, and a floating glass bar under it with the game count and "See the rundown" that sticks to the bottom of the screen while the radar is in view. It feels alive without decoration: the copy rises in on load, the dots land from the centre outwards, live games and the three hottest games pulse softly in their heat colour, the counts and the top score count up, and sections fade up as they scroll in. All of it is off under reduced motion.
+
 **v4 (Nov 30 2026): neutral, Bluum-clean.** The visual layer was rebuilt so it stops reading as AI-generated. Data, scoring and fetching are unchanged.
 
 - **Colour:** off-white page `#FBFAF8`, white cards, greys `#6E6E73` / `#7A7A7F`, ink `#1D1D1F`, hairlines `rgba(0,0,0,.08)`. Colour appears in exactly two places: the primary button (soft blue `#CFDCEA` with ink text) and the hype heat scale (a thin bar under scores, the radar dots, the game sheet's ring). League and signal colours are gone; league identity is a small grey uppercase label. Dark mode follows the same rules on a neutral near-black.

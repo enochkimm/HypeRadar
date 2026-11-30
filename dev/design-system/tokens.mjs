@@ -86,9 +86,11 @@ export const LEAGUE_COLORS = {
 };
 
 export const FAMILIES = {
-  display: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-  text: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-  numeric: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI Variable Display", "Segoe UI", Roboto, sans-serif',
+  // Apple's own stack: SF Pro Display for 20px and up, SF Pro Text below. Apple devices render real SF Pro
+  // (named directly, or through -apple-system); everyone else gets Inter, the closest free match.
+  display: '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif',
+  text: '"SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif',
+  numeric: '"SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif',
   mono: 'ui-monospace, "SF Mono", Menlo, Consolas, monospace',
   serif: '"Instrument Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif',
 };
@@ -129,14 +131,14 @@ export const OTHER = {
   typescale: {
     note: "The CSS variables behind the type styles, with the fluid sizes. bundle.css reads these; keep them equal to the Typography styles.",
     tokens: [
-      ...ts("hero", "clamp(2.5rem, 1.5rem + 3.4vw, 4rem)", 1.04, "-0.025em", 600),
-      ...ts("title1", "clamp(2rem, 1.6rem + 1.4vw, 2.75rem)", 1.08, "-0.02em", 600),
-      ...ts("title2", "clamp(1.5rem, 1.35rem + .5vw, 1.75rem)", 1.14, "-0.02em", 600),
-      ...ts("title3", "1.375rem", 1.2, "-0.015em", 600),
-      ...ts("headline", "1.0625rem", 1.35, "-0.01em", 600),
-      ...ts("body", "1.0625rem", 1.5, "-0.01em", 400),
-      ...ts("callout", "0.9375rem", 1.4, "-0.005em", 400),
-      ...ts("footnote", "0.8125rem", 1.4, "0em", 400),
+      ...ts("hero", "clamp(3rem, 1.6rem + 4.4vw, 5rem)", 1.05, "-0.015em", 600),
+      ...ts("title1", "clamp(2.125rem, 1.6rem + 1.8vw, 3rem)", 1.08, "-0.01em", 600),
+      ...ts("title2", "clamp(1.5rem, 1.35rem + .5vw, 1.75rem)", 1.14, "-0.005em", 600),
+      ...ts("title3", "1.375rem", 1.2, "-0.004em", 600),
+      ...ts("headline", "1.0625rem", 1.35, "-0.022em", 600),
+      ...ts("body", "1.0625rem", 1.47, "-0.022em", 400),
+      ...ts("callout", "0.9375rem", 1.4, "-0.016em", 400),
+      ...ts("footnote", "0.8125rem", 1.38, "-0.008em", 400),
       ...ts("caption", "0.75rem", 1.33, "0em", 500),
       ...ts("eyebrow", "0.6875rem", 1.2, "0.06em", 500),
       ["accent-scale", "1.08", "Font-size multiplier for .accent-serif so the serif's smaller x-height matches the sans."],

@@ -43,37 +43,74 @@ main > section { max-width: var(--wrap); margin: 0 auto; padding-inline: var(--g
 .site-links a:hover { color: var(--color-ink); }
 @media (max-width: 420px) { .site-links { gap: var(--space-4); } }
 
-/* ---------------------------------------------------------------- hero */
-.hero { display: grid; gap: var(--space-12); grid-template-columns: minmax(0, 1fr); padding-block: var(--space-20) 0; }
-.hero-copy { display: grid; gap: var(--space-5); justify-items: center; text-align: center; }
-.hero h1 { max-width: 16ch; text-wrap: balance; }
-.hero .t-lede { margin-inline: auto; max-width: 44ch; }
-.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-3) var(--space-8); margin-top: var(--space-3); }
+/* ---------------------------------------------------------------- hero
+   Apple-style: the product name in semibold above a big headline, one line under it, then the radar as the
+   centrepiece with a floating glass bar that holds the main action. */
+.hero { display: grid; gap: var(--space-10); grid-template-columns: minmax(0, 1fr); padding-block: var(--space-16) 0; }
+.hero-copy { display: grid; gap: var(--space-4); justify-items: center; text-align: center; }
+.hero-eyebrow { font: var(--weight-semibold) clamp(1.1875rem, 1rem + .7vw, 1.75rem)/1.14 var(--font-display); letter-spacing: .007em; color: var(--color-ink); }
+.hero h1 { max-width: 14ch; text-wrap: balance; }
+.hero .t-lede { margin-inline: auto; max-width: 40ch; color: var(--color-ink-2); }
+.hero-meta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-1) var(--space-3); margin-top: var(--space-1); }
+.hero-meta .sep { width: 3px; height: 3px; border-radius: 50%; background: var(--color-ink-4); }
+.hero-meta .text-link { min-height: 32px; font-size: var(--type-footnote-size); }
 .freshness { color: var(--color-ink-3); font-size: var(--type-footnote-size); }
 .freshness.is-error { color: var(--color-danger); }
 
-/* ---------------------------------------------------------------- top game + up next, beside the radar (no panel behind them) */
-.hero-stage { display: grid; gap: var(--space-12); grid-template-columns: minmax(0, 1fr); align-items: start; }
+/* the hero entrance: the copy rises in once on load */
+.js-reveal .hero-copy > * { animation: fade-rise 800ms var(--ease-out) both; }
+.js-reveal .hero-copy > :nth-child(2) { animation-delay: 80ms; }
+.js-reveal .hero-copy > :nth-child(3) { animation-delay: 160ms; }
+.js-reveal .hero-copy > :nth-child(4) { animation-delay: 240ms; }
+@keyframes fade-rise { from { opacity: 0; transform: translateY(calc(16px * var(--motion-distance))); } }
 
-/* ---------------------------------------------------------------- radar */
-.radar-stage { position: relative; margin: 0; display: grid; justify-items: center; align-content: start; gap: var(--space-4); }
-.radar { width: 100%; max-width: 480px; aspect-ratio: 1; }
+/* sections fade up as they scroll into view (app.js adds .js-reveal and .is-in) */
+.js-reveal [data-reveal] { transition: opacity 900ms var(--ease-out), transform 900ms var(--ease-out); }
+.js-reveal [data-reveal]:not(.is-in) { opacity: 0; transform: translateY(calc(24px * var(--motion-distance))); }
+
+/* ---------------------------------------------------------------- showcase: the radar, big and centred */
+.showcase { position: relative; display: grid; justify-items: center; gap: var(--space-5); }
+.radar-stage { position: relative; margin: 0; width: 100%; display: grid; justify-items: center; }
+.radar { width: 100%; max-width: 660px; aspect-ratio: 1; }
 .radar svg { height: 100%; }
-.radar .live-ring { fill: none; stroke: var(--heat-4); stroke-width: 1.5; }
-.radar .blip-label { font: var(--weight-medium) 12px var(--font-text); fill: var(--color-ink); pointer-events: none; paint-order: stroke; stroke: var(--radar-disc); stroke-width: 4px; stroke-linejoin: round; }
+.radar .live-ring { fill: none; stroke: var(--heat-4); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: ring-pulse 2s var(--ease-out) infinite; }
+.radar .blip-halo { fill: none; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ring-pulse 2.8s var(--ease-out) infinite; animation-delay: calc(var(--k, 0) * 900ms); pointer-events: none; }
+@keyframes ring-pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(2.4); opacity: 0; } }
+.radar .blip { transition: r var(--dur-fast) var(--ease-out); }
 .radar .blip.is-active { stroke: var(--color-ink); stroke-width: 2.2; }
 .radar .sector-mark { cursor: pointer; }
 .radar .sector-mark:hover .sector-label, .radar .sector-mark:focus-visible .sector-label { fill: var(--color-ink); }
 .radar .sector-mark:focus-visible { outline: none; }
 .radar .sector-mark:focus-visible .sector-hit { stroke: var(--color-focus); stroke-width: 2; }
 .radar .sector-hit { fill: transparent; stroke: none; }
-/* the radar fades in when it first draws or the sport changes; nothing else moves */
-.radar.is-intro svg { animation: fade-rise 250ms var(--ease-out) both; }
-@keyframes fade-rise { from { opacity: 0; transform: translateY(calc(8px * var(--motion-distance))); } }
+/* when the radar first draws (and on a sport switch) the dots land from the centre outwards */
+.radar.is-intro .ring, .radar.is-intro .spoke, .radar.is-intro .sector-label { animation: fade-in 600ms var(--ease-out) both; }
+.radar.is-intro .blip { transform-box: fill-box; transform-origin: center; animation: blip-in 700ms var(--ease-spring) both; animation-delay: calc(var(--d, 0) * 1.4ms + 150ms); }
+@keyframes blip-in { from { transform: scale(0); opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
 
-.radar-key { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2) var(--space-4); color: var(--color-ink-3); font-size: var(--type-footnote-size); }
-@media (max-width: 767px) { .radar-key span:first-child { flex-basis: 100%; text-align: center; } }
+/* the floating bar: glass, sticks to the bottom of the screen while the radar is in view */
+.cta-bar {
+  position: sticky; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 5;
+  display: flex; align-items: center; gap: var(--space-6); margin-top: -96px;
+  width: min(100%, 560px); min-height: 76px; padding: var(--space-3) var(--space-3) var(--space-3) var(--space-6);
+  border-radius: 24px; background: var(--material-regular); -webkit-backdrop-filter: var(--blur-regular); backdrop-filter: var(--blur-regular);
+  box-shadow: var(--shadow-2);
+}
+.cta-text { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.cta-text b { font: var(--weight-semibold) var(--type-body-size)/1.3 var(--font-text); letter-spacing: var(--type-body-tracking); font-variant-numeric: tabular-nums; }
+.cta-text span#ctaSub { display: inline-flex; align-items: center; gap: 6px; color: var(--color-ink-2); font-size: var(--type-footnote-size); }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--heat-4); animation: ds-pulse 1.6s var(--ease-in-out) infinite; }
+.cta-bar .btn { flex: none; }
+.radar-key { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2) var(--space-4); margin-top: var(--space-2); color: var(--color-ink-3); font-size: var(--type-footnote-size); }
 .heat-key i { display: block; width: 72px; height: 3px; border-radius: 2px; background: var(--heat-gradient); }
+@media (max-width: 767px) {
+  .radar-key span:first-child { flex-basis: 100%; text-align: center; }
+  .cta-bar { margin-top: -48px; gap: var(--space-3); padding-left: var(--space-5); min-height: 68px; border-radius: 20px; }
+  .hero-meta { flex-direction: column; gap: 0; }
+  .hero-meta .sep { display: none; }
+  .cta-bar .btn { padding: 0 var(--space-4); }
+}
 
 .tip {
   position: absolute; z-index: var(--z-popover); pointer-events: none; max-width: 260px;
@@ -84,11 +121,13 @@ main > section { max-width: var(--wrap); margin: 0 auto; padding-inline: var(--g
 .tip b { display: block; font-weight: var(--weight-semibold); }
 .tip span { color: var(--color-ink-2); }
 
-/* ---------------------------------------------------------------- top game (component: .pick-card) + up next */
-.top-pick { display: grid; gap: var(--space-8); align-content: start; min-width: 0; }
-/* reserve the card and the up-next list before the data loads, so the radar and news below don't jump */
-.top-pick:empty { min-height: 700px; }
-@media (max-width: 767px) { .top-pick:empty { min-height: 840px; } }
+/* ---------------------------------------------------------------- top game (component: .pick-card) + up next, side by side */
+.feature { padding-block: var(--section-gap) 0; }
+.top-pick { display: grid; gap: var(--space-10); align-items: start; min-width: 0; }
+@media (min-width: 1024px) { .top-pick { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--space-12); } }
+/* reserve the card and the up-next list before the data loads, so nothing below jumps */
+.top-pick:empty { min-height: 420px; }
+@media (max-width: 1023px) { .top-pick:empty { min-height: 760px; } }
 .pick-card { cursor: pointer; }
 .runners-wrap { display: grid; gap: var(--space-2); }
 .runners-wrap h3 { color: var(--color-ink-3); font: var(--weight-medium) var(--type-footnote-size)/1.2 var(--font-text); }
@@ -374,16 +413,16 @@ main > section { max-width: var(--wrap); margin: 0 auto; padding-inline: var(--g
 
 /* ---------------------------------------------------------------- wide screens */
 @media (min-width: 1024px) {
-  .hero { padding-block: var(--space-20) 0; gap: var(--space-12); }
-  .hero-stage { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--space-12); padding-top: var(--space-6); }
+  .hero { padding-block: var(--space-20) 0; gap: var(--space-10); }
 }
 @media (max-width: 767px) {
-  .hero { padding-block: var(--space-12) 0; gap: var(--space-10); }
+  .hero { padding-block: var(--space-12) 0; gap: var(--space-8); }
   .section-head { margin-bottom: var(--space-6); }
   .section-head.is-stacked { margin-bottom: var(--space-8); }
 }
 
 /* ---------------------------------------------------------------- reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .radar.is-intro svg, .games .game-row, .sheet[open] .d-score::before { animation: none !important; }
+  .radar *, .games .game-row, .sheet[open] .d-score::before, .live-dot, .hero-copy > * { animation: none !important; }
+  .radar .blip-halo { display: none; }
 }

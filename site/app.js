@@ -284,6 +284,44 @@ function revealSelectedChip(smooth) {
   }
 }
 
+// ------------------------------------------------------------------ motion helpers
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Numbers count up to their value (the bar's game count, the top game's score), once per new value.
+function countUp(el, to, ms = 900) {
+  if (!el) return;
+  if (calm() || el.dataset.to === String(to)) { el.textContent = to; el.dataset.to = to; return; }
+  const from = +el.dataset.to || 0, t0 = performance.now();
+  el.dataset.to = to;
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = Math.round(from + (to - from) * e);
+    if (k < 1 && el.dataset.to === String(to)) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// The floating bar under the radar: how many games, how many live, and the main action.
+function renderCtaBar(n, live, win) {
+  const count = $("#ctaCount");
+  if (!count.querySelector(".n")) count.innerHTML = `<span class="n">0</span> <span class="w"></span>`;
+  countUp(count.querySelector(".n"), n);
+  count.querySelector(".w").textContent = `game${n === 1 ? "" : "s"}, ranked by hype`;
+  $("#ctaSub").innerHTML = `Next ${esc(win)}${live ? ` · <span class="live-dot" aria-hidden="true"></span>${live} live now` : ""}`;
+}
+
+// Sections fade up as they scroll into view (once). Off under reduced motion.
+{
+  const els = $$("[data-reveal]");
+  window.__revealReady = true;
+  if (document.documentElement.classList.contains("js-reveal")) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
+    }, { rootMargin: "0px 0px -8% 0px" });
+    els.forEach((el) => io.observe(el));
+  }
+}
+
 // ------------------------------------------------------------------ render: hero (sport identity lives here)
 
 function renderHero(games) {
@@ -297,9 +335,11 @@ function renderHero(games) {
   const win = WINDOW_LABEL[state.hours];
   const liveText = live ? `, ${live} live now` : "";
 
+  renderCtaBar(n, live, win);
   if (one) {
     const name = leagueName(one), hasAny = state.data.leagueMap[one]?.count;
-    $("#heroTitle").textContent = `The biggest ${name} games coming up.`;
+    $("#heroEyebrow").textContent = name;
+    $("#heroTitle").textContent = "The biggest games coming up.";
     $("#lede").textContent = !hasAny
       ? `No ${name} games are on the schedule right now. They'll show up here as soon as ESPN lists them.`
       : n || live
@@ -308,8 +348,10 @@ function renderHero(games) {
     document.title = `${name} · ${BRAND.name}`;
   } else {
     if (sports.length) {
-      $("#heroTitle").textContent = `The biggest ${sports.map(leagueName).join(" and ")} games coming up.`;
+      $("#heroEyebrow").textContent = sports.map(leagueName).join(" and ");
+      $("#heroTitle").textContent = "The biggest games coming up.";
     } else {
+      $("#heroEyebrow").textContent = BRAND.name;
       $("#heroTitle").innerHTML = accentLast(BRAND.tagline);
     }
     const leagueCount = state.data.leagues.filter((l) => l.count).length;
@@ -351,7 +393,7 @@ function renderTopPick(games) {
       <p class="kicker">${kicker}</p>
       <div class="pick-card-main">
         <div class="teams">${team(top.away)}${team(top.home)}</div>
-        <div class="score"><span class="num">${s0}</span>${heatBar(top.score)}<span class="score-label">Hype score</span></div>
+        <div class="score"><span class="num" data-count="${s0}">${calm() ? s0 : 0}</span>${heatBar(top.score)}<span class="score-label">Hype score</span></div>
       </div>
       ${why ? `<p class="why">${esc(why)}</p>` : ""}
       <p class="meta">${meta}</p>
@@ -367,6 +409,15 @@ function renderTopPick(games) {
         ${!viewSport() ? badge(g.league) : ""}
       </button></li>`).join("")}
     </ol></div>` : ""}`;
+  // count the score up when the card first scrolls into view (or straight away if it's on screen)
+  const num = el.querySelector(".score .num");
+  if (num && !calm()) {
+    const seen = el.dataset.counted === top.id;
+    if (seen) { num.textContent = s0; return; }
+    el._io?.disconnect();
+    const io = el._io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); el.dataset.counted = top.id; countUp(num, s0); } });
+    io.observe(num);
+  }
 }
 
 // ------------------------------------------------------------------ render: rundown
