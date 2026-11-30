@@ -83,7 +83,7 @@ body[data-view="sport"] .hero::before { opacity: 1; }
 }
 .sport-tag:hover { color: var(--lg); }
 .sport-tag .glyph { width: 16px; height: 16px; }
-.hero h1 { max-width: 13ch; }
+.hero h1 { max-width: 14ch; font-size: clamp(2.75rem, 1.5rem + 3.4vw, 4.5rem); }
 body[data-view="sport"] .hero h1 { max-width: 15ch; }
 .hero h1 .accent { color: var(--lg); }
 .hero .t-lede { max-width: var(--measure-narrow); }
@@ -144,6 +144,7 @@ body[data-view="sport"] .radar .sweep-line { stroke: var(--lg); }
 @keyframes radar-ping { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(60); opacity: 0; stroke-width: .05; } }
 
 .radar-key { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2) var(--space-4); color: var(--color-ink-3); font-size: var(--type-footnote-size); }
+@media (max-width: 767px) { .radar-key span:first-child { flex-basis: 100%; text-align: center; } }
 .heat-key i { display: block; width: 96px; height: 6px; border-radius: var(--radius-pill); background: var(--heat-gradient); }
 
 .tip {
@@ -167,6 +168,9 @@ body[data-view="sport"] .radar .sweep-line { stroke: var(--lg); }
 .pick-card .team small { white-space: nowrap; }
 .pick-card .actions .btn:focus-visible { outline-color: var(--color-signal); }
 
+.runners-wrap { display: grid; align-content: start; gap: var(--space-1); padding: var(--space-4) var(--space-1) var(--space-1); border-radius: var(--radius-lg); background: var(--color-elevated); box-shadow: var(--shadow-1); }
+.runners-wrap h3 { padding: 0 var(--space-4); color: var(--color-ink-3); }
+.runners-wrap .runners { box-shadow: none; padding: 0; }
 .runners { list-style: none; margin: 0; padding: var(--space-1); display: grid; border-radius: var(--radius-lg); background: var(--color-elevated); box-shadow: var(--shadow-1); }
 .runner {
   position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3);
@@ -191,6 +195,7 @@ li + li .runner::before { content: ""; position: absolute; top: 0; left: 64px; r
 .section-head .t-lede { max-width: var(--measure-narrow); }
 .section-head .btn { margin-top: var(--space-2); }
 .count { color: var(--color-ink-3); font-size: var(--type-callout-size); }
+#sortSeg { margin-left: auto; align-self: center; }
 
 /* ---------------------------------------------------------------- rundown */
 .rundown { padding-block: var(--space-8) var(--space-12); scroll-margin-top: 120px; }
@@ -206,16 +211,20 @@ li + li .runner::before { content: ""; position: absolute; top: 0; left: 64px; r
   .toolbar .segmented button { padding: 0 var(--space-2); }
   .toolbar .search-field { flex-basis: 100%; max-width: none; }
   .toolbar-end { width: 100%; gap: 0 var(--space-5); }
-  .toolbar #sortSeg { margin-left: auto; }
 }
 
 .games { list-style: none; margin: 0; padding: 0; }
 .games .game-row { grid-template-columns: 28px 64px minmax(200px, 1.3fr) minmax(150px, .8fr) minmax(0, 1.3fr) var(--hit-min); }
-.games .game-row .rank { align-self: start; padding-top: 6px; text-align: right; color: var(--color-ink-3); font-size: var(--num-xs); }
+.games .game-row .rank { align-self: center; text-align: right; color: var(--color-ink-3); font-size: var(--num-xs); }
 .games .matchup { color: inherit; text-decoration: none; border-radius: var(--radius-xs); }
 .games .matchup:hover .nm { color: var(--color-accent); }
 .games .game-meta .event { color: var(--color-ink-2); font-weight: var(--weight-medium); }
 .games .team-mark { font-size: 9px; }
+.games .nm .short { display: none; }
+@media (max-width: 767px) {
+  .games .nm .full { display: none; }
+  .games .nm .short { display: inline; }
+}
 .games .game-row { animation: row-in var(--dur-slow) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 18ms); }
 @keyframes row-in { from { opacity: 0; transform: translateY(calc(6px * var(--motion-distance))); } }
 .games.no-anim .game-row { animation: none; }
@@ -402,13 +411,15 @@ li + li .runner::before { content: ""; position: absolute; top: 0; left: 64px; r
 /* ---------------------------------------------------------------- wide screens */
 @media (min-width: 1024px) {
   .hero {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    grid-template-areas: "copy radar" "pick radar";
-    grid-template-rows: auto 1fr;
-    gap: var(--space-10) var(--space-16);
-    padding-block: var(--space-16) var(--space-20);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "copy radar" "pick pick";
+    align-items: center;
+    gap: var(--space-12) var(--space-12);
+    padding-block: var(--space-12) var(--space-20);
   }
-  .radar-stage { margin-top: calc(-1 * var(--space-6)); }
+  .radar-stage { margin-inline: -4% -6%; }
+  .radar { max-width: 680px; }
+  .top-pick { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-5); align-items: stretch; }
 }
 @media (max-width: 1023px) {
   .radar { max-width: 560px; }

@@ -376,7 +376,7 @@ function renderHero(games) {
     $("#lede").textContent = !hasAny
       ? `No ${name} games are on the schedule right now. They'll show up here as soon as ESPN lists them.`
       : n || live
-        ? `${n} game${n === 1 ? "" : "s"} in the next ${win}${liveText}, ranked by what's at stake, how good both sides are, how close it should be, the TV spotlight and the buzz.`
+        ? `${n} game${n === 1 ? "" : "s"} in the next ${win}${liveText}, ranked by hype.`
         : `Nothing in the next ${win}. Try a longer window below, or see every sport.`;
     document.title = `${name} · ${BRAND.name}`;
   } else {
@@ -388,7 +388,7 @@ function renderHero(games) {
       $("#heroTitle").innerHTML = `<span data-brand-tagline>${esc(BRAND.tagline)}</span>`;
     }
     const leagueCount = state.data.leagues.filter((l) => l.count).length;
-    $("#lede").textContent = `Every game in the next two weeks across ${leagueCount} leagues, scored on what's at stake, how good both sides are, how close it should be, who's televising it and how much people are talking about it.`;
+    $("#lede").textContent = `Every game in the next two weeks across ${leagueCount} leagues, ranked by hype: what's at stake, how good both sides are, how close it should be, the TV spotlight and the buzz.`;
     document.title = `${BRAND.name}: ${BRAND.tagline.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}`;
   }
 }
@@ -419,6 +419,9 @@ function hash(str) {
 let introTimer;
 function renderRadar(games, intro) {
   const R = 236, W = 312;
+  // keep labels legible when the radar is drawn small (phones): scale text in SVG units
+  const ks = Math.min(1.9, Math.max(1, 520 / ($("#radar").clientWidth || 520)));
+  const fs = (px) => `font-size:${(px * ks).toFixed(1)}px`;
   const live = games.filter((g) => g.status.state !== "post");
   const blips = live.slice().sort((a, b) => b.score - a.score).slice(0, 160);
   const leagueKeys = state.data.leagues.map((l) => l.key).filter((k) => blips.some((g) => g.league === k));
@@ -454,7 +457,7 @@ function renderRadar(games, intro) {
     const r = radFor(h);
     out.push(`<circle class="ring${h === state.hours ? " outer" : ""}" r="${f(r)}"/>`);
     const [x, y] = pt(r, -Math.PI / 2 + 0.06);
-    ringLabels.push(`<text class="ring-label" x="${f(x + 4)}" y="${f(y + 13)}">${label}</text>`);
+    ringLabels.push(`<text class="ring-label" x="${f(x + 4)}" y="${f(y + 4 + 9 * ks)}" style="${fs(10)}">${label}</text>`);
   }
 
   if (sectors > 1) leagueKeys.forEach((k, i) => {
@@ -472,19 +475,19 @@ function renderRadar(games, intro) {
     const label = LEAGUES[k]?.label || leagueName(k);
     const cos = Math.cos(mid), sin = Math.sin(mid);
     const anchor = Math.abs(cos) < 0.3 ? "middle" : cos > 0 ? "start" : "end";
-    const [px, py] = pt(R + 22, mid);
-    const tw = label.length * 7.4, gw = 16, gap = 4;
+    const [px, py] = pt(R + 16 + 6 * ks, mid);
+    const tw = label.length * 7.4 * ks, gw = 16 * ks, gap = 4;
     let gx, tx;
     if (anchor === "start") { gx = px; tx = px + gw + gap; }
     else if (anchor === "end") { gx = px - gw; tx = px - gw - gap; }
     else { gx = px - (gw + gap + tw) / 2; tx = gx + gw + gap; }
-    const ty = py + 4 + (Math.abs(cos) < 0.3 ? sin * 4 : 0);
+    const ty = py + 4 * ks + (Math.abs(cos) < 0.3 ? sin * 6 * ks : 0);
     const hitX = Math.min(gx, anchor === "end" ? tx - tw : tx) - 4, hitW = gw + gap + tw + 8;
     const interactive = sectors > 1 && state.leagues.size !== 1;
     out.push(`<g class="${interactive ? "sector-mark" : ""}" data-lg="${k}"${interactive ? ` data-route="${k}"` : ""} aria-hidden="true">
-      ${interactive ? `<rect class="sector-hit" x="${f(hitX)}" y="${f(ty - 14)}" width="${f(hitW)}" height="20" rx="6"/>` : ""}
-      <g class="sector-glyph" transform="translate(${f(gx)} ${f(ty - 12)})"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${LEAGUES[k]?.glyph || ""}"/></svg></g>
-      <text class="sector-label" x="${f(anchor === "middle" ? tx : tx)}" y="${f(ty)}" text-anchor="${anchor === "end" ? "end" : "start"}">${esc(label)}</text></g>`);
+      ${interactive ? `<rect class="sector-hit" x="${f(hitX)}" y="${f(ty - 14 * ks)}" width="${f(hitW)}" height="${f(20 * ks)}" rx="6"/>` : ""}
+      <g class="sector-glyph" transform="translate(${f(gx)} ${f(ty - 12 * ks)})"><svg width="${f(gw)}" height="${f(gw)}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${LEAGUES[k]?.glyph || ""}"/></svg></g>
+      <text class="sector-label" x="${f(tx)}" y="${f(ty)}" text-anchor="${anchor === "end" ? "end" : "start"}" style="${fs(10)}">${esc(label)}</text></g>`);
   });
 
   out.push(`<circle class="now-ping" r="4"/><circle class="now" r="4"/>`);
@@ -513,10 +516,10 @@ function renderRadar(games, intro) {
   const hits = (b) => boxes.some((o) => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
   let placed = 0;
   for (const g of blips) {
-    if (placed >= 7) break;
+    if (placed >= (ks > 1.4 ? 4 : 7)) break;
     const [x, y, size] = pos[g.id];
     const text = `${g.away.abbr}–${g.home.abbr}`;
-    const w = text.length * 6.8, h = 13;
+    const w = text.length * 6.8 * ks, h = 13 * ks;
     const options = [
       { x: x + size + 4, y: y - h / 2, anchor: "start" },
       { x: x - size - 4 - w, y: y - h / 2, anchor: "end" },
@@ -528,7 +531,7 @@ function renderRadar(games, intro) {
     boxes.push({ ...spot, w, h });
     placed++;
     const tx = spot.anchor === "start" ? spot.x : spot.anchor === "end" ? spot.x + w : spot.x + w / 2;
-    out.push(`<text class="blip-label" x="${f(tx)}" y="${f(spot.y + h - 3)}" text-anchor="${spot.anchor}">${esc(text)}</text>`);
+    out.push(`<text class="blip-label" x="${f(tx)}" y="${f(spot.y + h - 3 * ks)}" text-anchor="${spot.anchor}" style="${fs(11)}">${esc(text)}</text>`);
   }
   out.push(`</svg>`);
 
@@ -590,13 +593,13 @@ function renderTopPick(games) {
         ${top.status.state === "pre" ? `<button class="btn btn-on-brand" type="button" data-ics="${esc(top.id)}">${ICON.cal}Add to calendar</button>` : ""}
       </div>
     </article>
-    ${rest.length ? `<ol class="runners" aria-label="Next on the radar">${rest.slice(0, 3).map((g) => `
+    ${rest.length ? `<div class="runners-wrap"><h3 class="t-eyebrow" id="nextTitle">Next on the radar</h3><ol class="runners" aria-labelledby="nextTitle">${rest.slice(0, 4).map((g) => `
       <li><button class="runner" type="button" data-open="${esc(g.id)}">
         <span class="num">${Math.round(g.score)}</span>
         <span><span class="r-title">${esc(g.away.short)} at ${esc(g.home.short)}</span><span class="r-sub">${g.status.state === "in" ? "Live now" : esc(fmtWhen(startMs(g)))}${g.broadcasts?.[0] ? ` · ${esc(g.broadcasts[0])}` : ""}</span></span>
         ${showBadge ? badge(g.league) : ""}
       </button></li>`).join("")}
-    </ol>` : ""}`;
+    </ol></div>` : ""}`;
 }
 
 // ------------------------------------------------------------------ render: rundown
@@ -605,7 +608,7 @@ function sideRow(g, s, which) {
   const other = which === "home" ? g.away : g.home;
   const done = g.status.state === "post", live = g.status.state === "in";
   const lost = (done || live) && s.score != null && other.score != null && +s.score < +other.score;
-  return `<div class="side${lost ? " lost" : ""}">${teamMark(s)}<span class="nm">${esc(s.name)}</span>${s.rank ? `<span class="rk">#${s.rank}</span>` : ""}<span class="rec">${esc(s.record?.summary || "")}</span>${g.status.state !== "pre" && s.score != null ? `<span class="sc">${esc(s.score)}</span>` : ""}</div>`;
+  return `<div class="side${lost ? " lost" : ""}">${teamMark(s)}<span class="nm"><span class="full">${esc(s.name)}</span><span class="short">${esc(s.short || s.name)}</span></span>${s.rank ? `<span class="rk">#${s.rank}</span>` : ""}<span class="rec">${esc(s.record?.summary || "")}</span>${g.status.state !== "pre" && s.score != null ? `<span class="sc">${esc(s.score)}</span>` : ""}</div>`;
 }
 
 function gameRow(g, rank, i) {
@@ -1039,6 +1042,12 @@ function bind() {
   detail.addEventListener("click", (e) => { if (e.target === detail) closeDetail(); });
   $("#tune").addEventListener("click", (e) => { if (e.target === $("#tune")) $("#tune").close(); });
   window.addEventListener("hashchange", () => state.data && applyRoute());
+  let lastW = 0, rTimer;
+  new ResizeObserver(([e]) => {
+    const w = Math.round(e.contentRect.width);
+    if (!state.data || Math.abs(w - lastW) < 40) return;
+    lastW = w; clearTimeout(rTimer); rTimer = setTimeout(() => render(), 150);
+  }).observe($("#radar"));
   document.addEventListener("visibilitychange", () => { if (!document.hidden && state.data) { render(); liveLoop(); } });
   setInterval(() => state.data && render(), 5 * 60000); // keep "starts in" and the radar's clock honest
 }

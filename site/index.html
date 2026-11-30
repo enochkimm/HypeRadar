@@ -54,7 +54,7 @@
           <p class="freshness t-footnote" id="freshness" aria-live="polite">Loading the latest slate…</p>
         </div>
         <h1 class="t-hero" id="heroTitle"><span data-brand-tagline>The games worth circling.</span></h1>
-        <p class="t-lede" id="lede">Every game in the next two weeks, scored on what's at stake, how good both sides are, how close it should be, who's televising it and how much people are talking about it.</p>
+        <p class="t-lede" id="lede">Every game in the next two weeks, ranked by hype: what's at stake, how good both sides are, how close it should be, the TV spotlight and the buzz.</p>
       </div>
 
       <figure class="radar-stage">
@@ -77,6 +77,11 @@
       <header class="section-head">
         <h2 class="t-title1" id="rundownTitle">The rundown</h2>
         <p id="count" class="count" aria-live="polite"></p>
+        <div class="segmented" id="sortSeg" role="radiogroup" aria-label="Sort by" style="--n:2; --i:0">
+          <span class="segmented-thumb" aria-hidden="true"></span>
+          <button type="button" role="radio" data-sort="hype">By hype</button>
+          <button type="button" role="radio" data-sort="time">By time</button>
+        </div>
       </header>
 
       <div class="toolbar" role="group" aria-label="Filters">
@@ -96,11 +101,6 @@
         <div class="toolbar-end">
           <label class="switch-row"><input type="checkbox" role="switch" class="switch" id="favOnly">My teams</label>
           <label class="switch-row"><input type="checkbox" role="switch" class="switch" id="showFinal">Show finished</label>
-          <div class="segmented" id="sortSeg" role="radiogroup" aria-label="Sort by" style="--n:2; --i:0">
-            <span class="segmented-thumb" aria-hidden="true"></span>
-            <button type="button" role="radio" data-sort="hype">By hype</button>
-            <button type="button" role="radio" data-sort="time">By time</button>
-          </div>
         </div>
       </div>
 

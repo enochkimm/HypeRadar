@@ -25,7 +25,7 @@ async def main(url, out, w, h, actions):
         pg.on("console", lambda m: logs.append(f"{m.type}: {m.text}"))
         pg.on("pageerror", lambda e: logs.append(f"PAGEERROR: {e}"))
         await pg.goto(url, wait_until="networkidle")
-        await pg.emulate_media(reduced_motion="reduce")
+        if "--motion" not in sys.argv: await pg.emulate_media(reduced_motion="reduce")
         for a in actions:
             if a.startswith("click:"): await pg.click(a[6:])
             elif a.startswith("wait:"): await pg.wait_for_timeout(int(a[5:]))
@@ -39,5 +39,5 @@ async def main(url, out, w, h, actions):
             if "ERR_FAILED" not in l and "Failed to load resource" not in l: print(l)
         await b.close()
 
-args = [a for a in sys.argv[1:] if a not in ("--full", "--dpr2")]
+args = [a for a in sys.argv[1:] if a not in ("--full", "--dpr2", "--motion")]
 asyncio.run(main(args[0], args[1], int(args[2]), int(args[3]), args[4:]))
