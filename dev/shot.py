@@ -11,7 +11,7 @@ CSS = f"@font-face{{font-family:'Archivo';src:url(/__f/arch.woff2) format('woff2
 async def main(url, out, w, h, actions):
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        pg = await b.new_page(viewport={"width": w, "height": h}, device_scale_factor=1)
+        pg = await b.new_page(viewport={"width": w, "height": h}, device_scale_factor=2 if "--dpr2" in sys.argv else 1)
         async def fonts(route):
             u = route.request.url
             if "/__f/" not in u: return await route.fulfill(body=CSS, content_type="text/css")
@@ -41,5 +41,5 @@ async def main(url, out, w, h, actions):
             if "ERR_FAILED" not in l and "Failed to load resource" not in l: print(l)
         await b.close()
 
-args = [a for a in sys.argv[1:] if a != "--full"]
+args = [a for a in sys.argv[1:] if a not in ("--full", "--dpr2")]
 asyncio.run(main(args[0], args[1], int(args[2]), int(args[3]), args[4:]))
