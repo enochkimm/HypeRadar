@@ -10,7 +10,7 @@ USER_AGENT = "HypeRadar/2.0 (https://github.com/enochkimm/HypeRadar; sports hype
 def make_session() -> requests.Session:
     s = requests.Session()
     retry = Retry(total=3, backoff_factor=0.8, status_forcelist=(429, 500, 502, 503, 504), allowed_methods=("GET",))
-    adapter = HTTPAdapter(max_retries=retry, pool_maxsize=16)
+    adapter = HTTPAdapter(max_retries=retry, pool_connections=16, pool_maxsize=48)
     s.mount("https://", adapter)
     s.mount("http://", adapter)
     s.headers.update({"User-Agent": USER_AGENT, "Accept-Encoding": "gzip"})

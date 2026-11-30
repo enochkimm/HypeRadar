@@ -16,7 +16,7 @@ from bisect import bisect_left
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from .config import LEAGUE_BY_KEY, MARQUEE_NETWORKS, NATIONAL_NETWORKS, RIVALRIES, STAKES_KEYWORDS, WEIGHTS
+from .config import LEAGUE_BY_KEY, LEAGUE_SPOTLIGHT, MARQUEE_NETWORKS, NATIONAL_NETWORKS, RIVALRIES, STAKES_TIERS, WEIGHTS
 
 ET = ZoneInfo("America/New_York")
 
@@ -49,13 +49,18 @@ def find_rivalry(game: dict) -> bool:
 
 def stakes_score(game: dict) -> tuple[float, list[str]]:
     s, why = 0.1, []
-    text = norm(" ".join(game.get("notes") or []) + " " + (game.get("eventName") or ""))
-    if game.get("seasonType") == 3:
-        s += 0.55
-        why.append(game["notes"][0] if game.get("notes") else "Postseason game")
-    elif any(k in text for k in STAKES_KEYWORDS):
-        s += 0.35
-        why.append(game["notes"][0] if game.get("notes") else "Big-stakes event")
+    notes = game.get("notes") or []
+    text = " " + norm(" ".join(notes) + " " + (game.get("eventName") or ""))
+    lg = LEAGUE_BY_KEY[game["league"]]
+    tier = next(((bump, label) for bump, label, words in STAKES_TIERS if any(w in text for w in words)), None)
+    if game.get("seasonType") == 3 and lg.group != "soccer":
+        bump = max(0.55, tier[0] if tier else 0)
+        s += bump
+        why.append(notes[0] if notes else "Postseason game")
+    elif tier:
+        s += tier[0]
+        if tier[0] >= 0.3 or not find_rivalry(game):
+            why.append(notes[0] if notes else tier[1])
     if find_rivalry(game):
         s += 0.35
         why.append("Historic rivalry")
@@ -135,7 +140,8 @@ def spotlight_score(game: dict) -> tuple[float, list[str]]:
     lg = LEAGUE_BY_KEY[game["league"]]
     nets = game.get("broadcasts") or []
     national = game.get("nationalTV") or any(n in NATIONAL_NETWORKS for n in nets)
-    s, why = (0.5 if national else 0.12), []
+    base = LEAGUE_SPOTLIGHT.get(lg.key, 0.12)
+    s, why = (max(0.5, base) if national else base), []
     marquee = [n for n in nets if n in MARQUEE_NETWORKS]
     if marquee:
         s += 0.2
@@ -214,6 +220,8 @@ def finalize(games: list[dict]) -> None:
     buzz_scores(games)
     for g in games:
         g["hype"] = combine(g)
-        contrib = sorted(WEIGHTS, key=lambda k: g["signals"][k] * WEIGHTS[k], reverse=True)
+        # big-stakes notes ("SEC Championship", "Historic rivalry") lead; then by contribution
+        contrib = sorted(WEIGHTS, key=lambda k: (k == "stakes" and g["signals"][k] >= 0.4, g["signals"][k] * WEIGHTS[k]),
+                         reverse=True)
         g["reasons"] = [{"signal": k, "text": t} for k in contrib for t in g["_why"].get(k, [])][:5]
         del g["_why"]

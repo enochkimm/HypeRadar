@@ -90,7 +90,7 @@ def fetch_pageviews(title: str, today: datetime) -> dict | None:
 
 
 def attach_wikipedia(games: list[dict], now: datetime) -> None:
-    sides = [(g, k) for g in games for k in ("home", "away")]
+    sides = [(g, k) for g in games for k in ("home", "away") if g[k]["name"] not in ("TBD", "TBA")]
     cand_map = {}
     for g, k in sides:
         key = (g["league"], g[k]["name"])
@@ -138,11 +138,11 @@ def fetch_news(game: dict, now: datetime) -> dict | None:
         return None
     items = root.findall("./channel/item")
     headlines = []
-    for it in items[:4]:
+    for it in items[:3]:
         title = _TAG.sub("", it.findtext("title") or "").strip()
         source = it.findtext("source") or ""
-        if source and title.endswith(" - " + source):
-            title = title[: -(len(source) + 3)]
+        if " - " in title and len(title.rsplit(" - ", 1)[1]) <= 40:  # drop the trailing " - Outlet"
+            title = title.rsplit(" - ", 1)[0]
         try:
             published = parsedate_to_datetime(it.findtext("pubDate")).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         except Exception:
@@ -152,6 +152,7 @@ def fetch_news(game: dict, now: datetime) -> dict | None:
 
 
 def attach_news(games: list[dict], now: datetime) -> None:
+    games = [g for g in games if "TBD" not in (g["home"]["name"], g["away"]["name"])]
     with ThreadPoolExecutor(max_workers=6) as pool:
         results = list(pool.map(lambda g: fetch_news(g, now), games))
     hit = 0

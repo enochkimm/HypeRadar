@@ -64,6 +64,12 @@ def build(league_keys=None, with_news=True, with_wiki=True, out=OUT) -> dict:
     scoring.finalize(games)
     games.sort(key=lambda g: g["hype"], reverse=True)
 
+    for g in games:  # trim fields the site doesn't use
+        for k in ("kind", "name", "conference"):
+            g.pop(k, None)
+        for side in ("home", "away"):
+            g[side].pop("winner", None)
+
     counts = {}
     for g in games:
         counts[g["league"]] = counts.get(g["league"], 0) + 1

@@ -34,7 +34,7 @@ def fetch_league(league: League, start: datetime, end: datetime) -> list[dict]:
     with ThreadPoolExecutor(max_workers=4) as pool:
         batches = list(pool.map(lambda day: _fetch_day(league, day), days))
 
-    games, seen = [], set()
+    games, seen, warned = [], set(), False
     for event in (e for batch in batches for e in batch):
         if event.get("id") in seen:
             continue
@@ -42,7 +42,8 @@ def fetch_league(league: League, start: datetime, end: datetime) -> list[dict]:
         try:
             game = parse_event(event, league)
         except Exception as exc:
-            log.warning("Could not parse %s event %s: %s", league.key, event.get("id"), exc)
+            log.warning("Could not parse %s event %s: %s", league.key, event.get("id"), exc, exc_info=not warned)
+            warned = True
             continue
         if game:
             games.append(game)
@@ -93,14 +94,15 @@ def _record_for(comp: dict, group: str):
 
 
 def _leaders(comp: dict) -> list[dict]:
-    out = []
+    out, seen = [], set()
     for cat in comp.get("leaders") or []:
         top = (cat.get("leaders") or [None])[0]
         if not top:
             continue
         athlete = top.get("athlete") or {}
         name = athlete.get("displayName") or athlete.get("shortName")
-        if name:
+        if name and (name, cat.get("name")) not in seen and name not in {o["name"] for o in out}:
+            seen.add((name, cat.get("name")))
             out.append({"stat": cat.get("shortDisplayName") or cat.get("displayName") or cat.get("name"),
                         "name": name, "value": top.get("displayValue")})
     return out[:3]

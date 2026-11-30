@@ -59,10 +59,16 @@ NATIONAL_NETWORKS = {
 # Big broadcast windows get an extra spotlight bump.
 MARQUEE_NETWORKS = {"ABC", "CBS", "NBC", "FOX", "ESPN", "TNT", "Prime Video", "Netflix"}
 
-STAKES_KEYWORDS = (
-    "final", "championship", "semifinal", "quarterfinal", "playoff", "bowl", "title", "cup",
-    "knockout", "round of 16", "derby", "clasico", "clásico", "conference finals", "wild card", "elimination",
+# Stakes keywords found in ESPN game notes / event names, strongest tier first.
+STAKES_TIERS = (
+    (0.50, "Title game", ("championship", "super bowl", "world series", "stanley cup final", "nba finals", " final", "bowl")),
+    (0.32, "Knockout round", ("semifinal", "quarterfinal", "playoff", "knockout", "round of 16", "wild card",
+                              "elimination", "conference finals", "derby", "clasico", "clásico")),
+    (0.10, "Cup game", ("cup", "group", "league phase")),
 )
+
+# Soccer listings rarely carry US TV this far out, so give the big competitions a baseline spotlight.
+LEAGUE_SPOTLIGHT = {"ucl": 0.45, "epl": 0.4, "laliga": 0.32, "seriea": 0.3, "mls": 0.22}
 
 # Classic rivalries. Each side is a set of aliases matched exactly against a team's
 # name, short name, location or nickname (accent- and case-insensitive).
