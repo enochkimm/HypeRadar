@@ -13,6 +13,7 @@
 //   game sheet   -> relatedTo(game) returns stories that tag either team (or fighter)
 
 import { LEAGUES, leagueGlyph } from "./brand.js";
+import { esc, norm, leagueBadge as badge, leagueLabel as label, fmtAgoShort as ago } from "./util.js";
 
 const NEWS_URL = "data/news.json";
 const SEEN_KEY = "circled:news-seen"; // per-league timestamp of the newest story you've seen
@@ -23,8 +24,6 @@ const PER_GROUP = 4, GRID = 6, LATEST = 7;
 // Only types that tell you something get a tag; plain news (HeadlineNews, Story, unknown) goes untagged.
 const TYPE_LABEL = { Video: "Video", Preview: "Preview", Recap: "Recap", Columnist: "Column", Eticket: "Feature" };
 
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 const tsOf = (a) => Date.parse(a.published || "") || 0;
 
 const news = {
@@ -39,7 +38,6 @@ const news = {
   expanded: false,         // all-sports: show every sport group
   app: null,               // set by connectNews(): { leagueMap, findGame, onChange }
 };
-const listeners = [];
 
 // ------------------------------------------------------------------ public API (used by app.js)
 
@@ -202,17 +200,6 @@ function markNew(keys) {
 
 // ------------------------------------------------------------------ formatting
 
-function ago(ms) {
-  if (!ms) return "";
-  const m = Math.round((Date.now() - ms) / 60000);
-  if (m < 1) return "just now";
-  if (m < 60) return `${m}m ago`;
-  const h = Math.round(m / 60);
-  if (h < 24) return `${h}h ago`;
-  const d = Math.round(h / 24);
-  if (d < 7) return d === 1 ? "yesterday" : `${d}d ago`;
-  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date(ms));
-}
 function updatedText(keys) {
   // Honest about the stalest sport on screen: a live-refreshed sport counts from its fetch, others from the snapshot.
   const times = keys.map((k) => news.liveAt[k] || news.generatedAt).filter(Boolean);
@@ -223,9 +210,7 @@ function updatedText(keys) {
   return `Updated ${when}`;
 }
 
-const label = (k) => LEAGUES[k]?.label || k.toUpperCase();
 const lname = (k) => news.app?.leagueMap?.[k]?.name || LEAGUES[k]?.name || k;
-const badge = (k) => `<span class="league-badge" data-lg="${esc(k)}">${leagueGlyph(k, 14)}${esc(label(k))}</span>`;
 const typeTag = (a) => {
   const t = TYPE_LABEL[a.type];
   return `${t ? `<span class="news-type${a.type === "Video" ? " is-video" : ""}">${a.type === "Video" ? PLAY_SM : ""}${esc(t)}</span>` : ""}${a.premium ? `<span class="news-type is-plus">ESPN+</span>` : ""}`;

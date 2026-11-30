@@ -1,11 +1,11 @@
 // Circled front end (repo: HypeRadar). No build step: plain ES modules, data from data/hype.json.
 //
-// Map of this file
-//   state + routing ........ the URL is the source of truth for which sport you're looking at
-//   render() ............... hero (sport identity), radar, top pick, rundown, method tiles
-//   detail / tune sheets ... <dialog class="sheet">
-//   live scores ............ progressive enhancement from ESPN while games are on
-//   news ................... site/news.js fills #sportPanel and the sheet's "Latest news" (see connectNews)
+// Modules
+//   app.js .... state, routing, hero, top pick, rundown, detail + tune sheets, live scores, events (this file)
+//   radar.js .. the radar SVG and its tooltip
+//   news.js ... per-sport news: fills #sportPanel and the game sheet's "Latest news" (see connectNews)
+//   util.js ... DOM helpers, escaping, league badge, heat colours, time formatting
+//   brand.js .. BRAND (name, tagline), LEAGUES (labels, glyphs), heatStep()
 //
 // Routes (hash based, so GitHub Pages needs no rewrites):
 //   #/                 all sports
@@ -16,6 +16,8 @@
 //   #g=<id>            v2 deep link: still opens the game, then rewrites to the new form
 
 import { BRAND, applyBrand, LEAGUES, leagueGlyph, heatStep } from "./brand.js";
+import { $, $$, esc, leagueBadge, fmtWhen, fmtDay, fmtAgo, fmtCountdown, timeFmt, longDateFmt } from "./util.js";
+import { renderRadar, bindRadar } from "./radar.js";
 import { connectNews, hasNews, relatedTo, compactCard } from "./news.js";
 
 const DATA_URL = "data/hype.json";
@@ -55,10 +57,6 @@ const ICON = {
 };
 
 // ------------------------------------------------------------------ state
-
-const $ = (s, el = document) => el.querySelector(s);
-const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const saved = loadStore();
 const state = {
@@ -163,74 +161,6 @@ const isMine = (g) => state.savedGames.has(g.id) || state.followed.has(teamKey(g
 const startMs = (g) => Date.parse(g.start);
 const leagueName = (k) => state.data?.leagueMap[k]?.name || LEAGUES[k]?.name || k;
 
-// Hype as heat: cool blues below 55, then yellow → orange → red; the jump at 55 is deliberate.
-// heatFill() mixes the theme's --heat-* tokens so blips follow light/dark; heatRgb() is the
-// fallback for browsers without color-mix() (light-theme values, identical to v2).
-const COOL = [[0, [203, 209, 227]], [55, [111, 133, 224]]];
-const HOT = [[55, [255, 210, 63]], [76, [255, 154, 46]], [90, [242, 84, 45]], [100, [242, 84, 45]]];
-function heatRgb(score) {
-  const s = Math.max(0, Math.min(100, score));
-  const stops = s < 55 ? COOL : HOT;
-  for (let i = 1; i < stops.length; i++) {
-    const [b, cb] = stops[i];
-    if (s <= b || i === stops.length - 1) {
-      const [a, ca] = stops[i - 1];
-      const t = Math.max(0, Math.min(1, (s - a) / (b - a || 1)));
-      return `rgb(${ca.map((v, j) => Math.round(v + (cb[j] - v) * t)).join(",")})`;
-    }
-  }
-  return "rgb(242,84,45)";
-}
-function heatFill(score) {
-  const s = Math.max(0, Math.min(100, score));
-  const mix = (a, b, t) => `color-mix(in srgb, var(--heat-${b}) ${Math.round(t * 100)}%, var(--heat-${a}))`;
-  if (s < 55) return mix(0, 1, s / 55);
-  if (s < 76) return mix(2, 3, (s - 55) / 21);
-  if (s < 90) return mix(3, 4, (s - 76) / 14);
-  return "var(--heat-4)";
-}
-
-const tf = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
-const dayf = new Intl.DateTimeFormat(undefined, { weekday: "short" });
-const datef = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
-const longf = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" });
-
-function dayDiff(ms) {
-  const a = new Date(state.now); a.setHours(0, 0, 0, 0);
-  const b = new Date(ms); b.setHours(0, 0, 0, 0);
-  return Math.round((b - a) / 86400000);
-}
-function fmtWhen(ms) {
-  const d = new Date(ms), diff = dayDiff(ms);
-  const t = tf.format(d);
-  if (diff === 0) return `${d.getHours() >= 17 ? "Tonight" : "Today"} ${t}`;
-  if (diff === 1) return `Tomorrow ${t}`;
-  if (diff > 1 && diff < 7) return `${dayf.format(d)} ${t}`;
-  return `${datef.format(d)}, ${t}`;
-}
-function fmtDay(ms) {
-  const diff = dayDiff(ms);
-  if (diff === 0) return "Today";
-  if (diff === 1) return "Tomorrow";
-  if (diff === -1) return "Yesterday";
-  return longf.format(new Date(ms));
-}
-function fmtAgo(ms) {
-  const m = Math.round((state.now - ms) / 60000);
-  if (m < 2) return "just now";
-  if (m < 60) return `${m} minutes ago`;
-  const h = Math.round(m / 60);
-  return h === 1 ? "an hour ago" : h < 24 ? `${h} hours ago` : `${Math.round(h / 24)} days ago`;
-}
-function fmtCountdown(ms) {
-  const m = Math.round((ms - state.now) / 60000);
-  if (m <= 0) return null;
-  const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
-  if (d) return `Starts in ${d} day${d > 1 ? "s" : ""}${h ? `, ${h} hr` : ""}`;
-  if (h) return `Starts in ${h} hr ${mm} min`;
-  return `Starts in ${mm} min`;
-}
-
 const plainColor = (c) => c && !/^#(000000|ffffff)$/i.test(c);
 const sideColor = (side, fallback) => (plainColor(side.color) ? side.color : plainColor(side.altColor) ? side.altColor : fallback);
 
@@ -248,7 +178,7 @@ document.addEventListener("error", (e) => {
   if (img.tagName === "IMG" && img.dataset.fallback) img.outerHTML = img.dataset.fallback;
 }, true);
 
-const badge = (k) => `<span class="league-badge" data-lg="${esc(k)}">${leagueGlyph(k, 14)}${esc(LEAGUES[k]?.label || k.toUpperCase())}</span>`;
+const badge = leagueBadge;
 
 function statusLine(g) {
   if (g.status.state === "in") return `<span class="live-badge">Live · ${esc(g.status.detail)}</span>`;
@@ -404,168 +334,6 @@ function renderFreshness() {
   el.textContent = `${stale ? "Data may be out of date: last updated" : "Updated"} ${fmtAgo(gen)}`;
 }
 
-// ------------------------------------------------------------------ render: radar (the signature element)
-
-const RINGS = {
-  24: [[3, "3 hr"], [6, "6 hr"], [12, "12 hr"], [24, "24 hr"]],
-  72: [[12, "12 hr"], [24, "1 day"], [48, "2 days"], [72, "3 days"]],
-  168: [[24, "1 day"], [48, "2 days"], [96, "4 days"], [168, "7 days"]],
-  336: [[24, "1 day"], [72, "3 days"], [168, "7 days"], [336, "14 days"]],
-};
-
-function hash(str) {
-  let h = 2166136261;
-  for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
-  return ((h >>> 0) % 10000) / 10000;
-}
-
-let introTimer;
-function renderRadar(games, intro) {
-  const R = 236, W = 312;
-  // keep labels legible when the radar is drawn small (phones): scale text in SVG units
-  const ks = Math.min(1.9, Math.max(1, 520 / ($("#radar").clientWidth || 520)));
-  const fs = (px) => `font-size:${(px * ks).toFixed(1)}px`;
-  const live = games.filter((g) => g.status.state !== "post");
-  const blips = live.slice().sort((a, b) => b.score - a.score).slice(0, 160);
-  const leagueKeys = state.data.leagues.map((l) => l.key).filter((k) => blips.some((g) => g.league === k));
-  const sectors = leagueKeys.length || 1;
-  // sector size follows how many games each league has, with a floor so small leagues stay readable
-  const weightsBy = leagueKeys.map((k) => Math.pow(blips.filter((g) => g.league === k).length, 0.6));
-  const wsum = weightsBy.reduce((a, b) => a + b, 0) || 1;
-  const minShare = Math.min(0.06, 1 / sectors);
-  const shares = weightsBy.map((w) => minShare + (1 - minShare * sectors) * (w / wsum));
-  const starts = shares.map((_, i) => -Math.PI / 2 + 2 * Math.PI * shares.slice(0, i).reduce((a, b) => a + b, 0));
-  const spans = shares.map((sh) => 2 * Math.PI * sh);
-  const radFor = (h) => R * (0.07 + 0.93 * Math.sqrt(Math.min(1, h / state.hours)));
-  const rad = (g) => (g.status.state === "in" ? R * 0.05 : radFor(Math.max(0, (startMs(g) - state.now) / 3600000)));
-  const pt = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
-  const f = (n) => n.toFixed(1);
-  const out = [];
-
-  out.push(`<svg viewBox="${-W} ${-W} ${2 * W} ${2 * W}" xmlns="http://www.w3.org/2000/svg">`);
-  out.push(`<defs><linearGradient id="sweepG" x1="0" y1="0" x2="0" y2="1"><stop class="sweep-stop" offset="0" stop-opacity=".24"/><stop class="sweep-stop" offset="1" stop-opacity="0"/></linearGradient></defs>`);
-  // the disc: drop shadow + glass bezel give it depth on the page
-  out.push(`<g class="disc-wrap"><circle class="disc" r="${R}"/></g><circle class="bezel" r="${R + 5}"/><circle class="bezel-line" r="${R + 10}"/>`);
-
-  // league sectors, tinted with each league's identity colour
-  leagueKeys.forEach((k, i) => {
-    if (sectors === 1) { out.push(`<g data-lg="${k}"><circle class="sector" r="${R}"/></g>`); return; }
-    const a = starts[i], b = a + spans[i];
-    const [x0, y0] = pt(R, a), [x1, y1] = pt(R, b);
-    out.push(`<g data-lg="${k}"><path class="sector${i % 2 ? " alt" : ""}" d="M0 0L${f(x0)} ${f(y0)}A${R} ${R} 0 ${spans[i] > Math.PI ? 1 : 0} 1 ${f(x1)} ${f(y1)}Z"/></g>`);
-  });
-
-  const ringLabels = [];
-  for (const [h, label] of RINGS[state.hours]) {
-    const r = radFor(h);
-    out.push(`<circle class="ring${h === state.hours ? " outer" : ""}" r="${f(r)}"/>`);
-    const [x, y] = pt(r, -Math.PI / 2 + 0.06);
-    ringLabels.push(`<text class="ring-label" x="${f(x + 4)}" y="${f(y + 4 + 9 * ks)}" style="${fs(10)}">${label}</text>`);
-  }
-
-  if (sectors > 1) leagueKeys.forEach((k, i) => {
-    const [x, y] = pt(R, starts[i]);
-    out.push(`<line class="spoke" x1="0" y1="0" x2="${f(x)}" y2="${f(y)}"/>`);
-  });
-
-  // the sweep: the one ambient motion on the page
-  const a0 = -0.55, [sx, sy] = pt(R, a0);
-  out.push(`<g class="sweep"><path class="sweep-wedge" d="M0 0 L${R} 0 A${R} ${R} 0 0 0 ${f(sx)} ${f(sy)} Z" transform="rotate(90)"/><line class="sweep-line" x1="0" y1="0" x2="${R}" y2="0" transform="rotate(90)"/></g>`);
-
-  // league marks outside the rim: glyph + short label, click to open that sport's view
-  leagueKeys.forEach((k, i) => {
-    const mid = sectors === 1 ? -Math.PI / 2 : starts[i] + spans[i] / 2;
-    const label = LEAGUES[k]?.label || leagueName(k);
-    const cos = Math.cos(mid), sin = Math.sin(mid);
-    const anchor = Math.abs(cos) < 0.3 ? "middle" : cos > 0 ? "start" : "end";
-    const [px, py] = pt(R + 16 + 6 * ks, mid);
-    const tw = label.length * 7.4 * ks, gw = 16 * ks, gap = 4;
-    let gx, tx;
-    if (anchor === "start") { gx = px; tx = px + gw + gap; }
-    else if (anchor === "end") { gx = px - gw; tx = px - gw - gap; }
-    else { gx = px - (gw + gap + tw) / 2; tx = gx + gw + gap; }
-    const ty = py + 4 * ks + (Math.abs(cos) < 0.3 ? sin * 6 * ks : 0);
-    const hitX = Math.min(gx, anchor === "end" ? tx - tw : tx) - 4, hitW = gw + gap + tw + 8;
-    const interactive = sectors > 1 && state.leagues.size !== 1;
-    out.push(`<g class="${interactive ? "sector-mark" : ""}" data-lg="${k}"${interactive ? ` data-route="${k}"` : ""} aria-hidden="true">
-      ${interactive ? `<rect class="sector-hit" x="${f(hitX)}" y="${f(ty - 14 * ks)}" width="${f(hitW)}" height="${f(20 * ks)}" rx="6"/>` : ""}
-      <g class="sector-glyph" transform="translate(${f(gx)} ${f(ty - 12 * ks)})"><svg width="${f(gw)}" height="${f(gw)}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${LEAGUES[k]?.glyph || ""}"/></svg></g>
-      <text class="sector-label" x="${f(tx)}" y="${f(ty)}" text-anchor="${anchor === "end" ? "end" : "start"}" style="${fs(10)}">${esc(label)}</text></g>`);
-  });
-
-  out.push(`<circle class="now-ping" r="4"/><circle class="now" r="4"/>`);
-
-  const pos = {};
-  const drawOrder = blips.slice().sort((a, b) => a.score - b.score);
-  for (const g of drawOrder) {
-    const i = leagueKeys.indexOf(g.league);
-    const span = spans[i];
-    const pad = Math.min(0.1, span * 0.12);
-    const a = starts[i] + pad + hash(g.id) * (span - 2 * pad);
-    const r = rad(g);
-    const [x, y] = pt(r, a);
-    const size = 3.5 + Math.pow(g.score / 100, 2) * 10;
-    pos[g.id] = [x, y, size];
-    const d = Math.round((r / R) * 520); // blips land from the centre outwards
-    const label = `${g.away.short} at ${g.home.short}, hype ${Math.round(g.score)}, ${g.status.state === "in" ? "live now" : fmtWhen(startMs(g))}`;
-    if (g.score >= 76) out.push(`<circle class="blip-glow" cx="${f(x)}" cy="${f(y)}" r="${f(size + 6)}" style="--d:${d}"/>`);
-    if (g.status.state === "in") out.push(`<circle class="live-ring" cx="${f(x)}" cy="${f(y)}" r="${f(size + 4)}" style="--d:${d}"/>`);
-    out.push(`<circle class="blip" data-id="${esc(g.id)}" tabindex="0" role="button" aria-label="${esc(label)}" cx="${f(x)}" cy="${f(y)}" r="${f(size)}" fill="${heatRgb(g.score)}" style="--d:${d};fill:${heatFill(g.score)}"/>`);
-  }
-  out.push(...ringLabels);
-
-  // label the hottest blips, skipping any label that would collide with one already placed
-  const boxes = [];
-  const hits = (b) => boxes.some((o) => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
-  let placed = 0;
-  for (const g of blips) {
-    if (placed >= (ks > 1.4 ? 4 : 7)) break;
-    const [x, y, size] = pos[g.id];
-    const text = `${g.away.abbr}–${g.home.abbr}`;
-    const w = text.length * 6.8 * ks, h = 13 * ks;
-    const options = [
-      { x: x + size + 4, y: y - h / 2, anchor: "start" },
-      { x: x - size - 4 - w, y: y - h / 2, anchor: "end" },
-      { x: x - w / 2, y: y - size - 3 - h, anchor: "middle" },
-      { x: x - w / 2, y: y + size + 3, anchor: "middle" },
-    ];
-    const spot = options.find((b) => !hits({ ...b, w, h }) && Math.hypot(b.x + w / 2, b.y + h / 2) < R - 4);
-    if (!spot) continue;
-    boxes.push({ ...spot, w, h });
-    placed++;
-    const tx = spot.anchor === "start" ? spot.x : spot.anchor === "end" ? spot.x + w : spot.x + w / 2;
-    out.push(`<text class="blip-label" x="${f(tx)}" y="${f(spot.y + h - 3 * ks)}" text-anchor="${spot.anchor}" style="${fs(11)}">${esc(text)}</text>`);
-  }
-  out.push(`</svg>`);
-
-  const el = $("#radar");
-  el.classList.toggle("is-intro", !!intro);
-  el.innerHTML = out.join("");
-  clearTimeout(introTimer);
-  if (intro) introTimer = setTimeout(() => el.classList.remove("is-intro"), 2200);
-  const one = viewSport();
-  el.setAttribute("aria-label", `Radar of ${blips.length} upcoming ${one ? `${leagueName(one)} ` : ""}games. Closer to the centre starts sooner; bigger, hotter dots have more hype. Select a dot for details.`);
-}
-
-function showTip(el) {
-  const g = state.byId[el.dataset.id];
-  if (!g) return;
-  const tip = $("#tip");
-  tip.innerHTML = `<b>${esc(g.away.name)} at ${esc(g.home.name)}</b><span>${esc(leagueOf(g).name)} · ${g.status.state === "in" ? "live now" : esc(fmtWhen(startMs(g)))} · hype ${Math.round(g.score)}</span>`;
-  tip.hidden = false;
-  const wrap = $(".radar-stage").getBoundingClientRect(), r = el.getBoundingClientRect();
-  let left = r.left - wrap.left + r.width / 2 + 14, top = r.top - wrap.top - 10;
-  if (left + tip.offsetWidth > wrap.width) left = r.left - wrap.left - 14 - tip.offsetWidth;
-  tip.style.left = `${Math.max(0, left)}px`;
-  tip.style.top = `${Math.max(0, top)}px`;
-  $$(".blip.is-active").forEach((b) => b.classList.remove("is-active"));
-  el.classList.add("is-active");
-}
-function hideTip() {
-  $("#tip").hidden = true;
-  $$(".blip.is-active").forEach((b) => b.classList.remove("is-active"));
-}
-
 // ------------------------------------------------------------------ render: top pick
 
 const reasonsFor = (g, n = 3) => (g.reasons || []).slice(0, n);
@@ -705,7 +473,10 @@ function render({ intro = false, animateRows = false } = {}) {
   keepFocus(() => {
     renderChips();
     renderHero(games);
-    renderRadar(games, intro);
+    renderRadar($("#radar"), games, {
+      hours: state.hours, now: state.now, intro, sport: viewSport(), leagueName,
+      order: state.data.leagues.map((l) => l.key), interactive: state.leagues.size !== 1,
+    });
     renderTopPick(games);
     renderList(games, animateRows);
     renderMethod();
@@ -757,7 +528,7 @@ function openDetail(id, { updateUrl = true } = {}) {
   const odds = g.odds;
   const oddsText = odds ? [odds.details, odds.overUnder ? `O/U ${odds.overUnder}` : null].filter(Boolean).join(", ") : null;
   const facts = [
-    ["When", `${longf.format(new Date(s))}, ${tf.format(new Date(s))}`],
+    ["When", `${longDateFmt.format(new Date(s))}, ${timeFmt.format(new Date(s))}`],
     ["Where", [g.venue, g.city].filter(Boolean).join(", ")],
     ["Watch", g.broadcasts?.join(", ")],
     ["Line", oddsText],
@@ -1047,13 +818,9 @@ function bind() {
     btns[n].click(); btns[n].focus();
   });
 
-  const radar = $("#radar");
-  radar.addEventListener("pointerover", (e) => e.target.matches(".blip") && showTip(e.target));
-  radar.addEventListener("pointerout", (e) => e.target.matches(".blip") && hideTip());
-  radar.addEventListener("focusin", (e) => e.target.matches(".blip") && showTip(e.target));
-  radar.addEventListener("focusout", hideTip);
-  radar.addEventListener("keydown", (e) => {
-    if ((e.key === "Enter" || e.key === " ") && e.target.matches(".blip")) { e.preventDefault(); openDetail(e.target.dataset.id); }
+  bindRadar($("#radar"), {
+    tip: $("#tip"), stage: $(".radar-stage"), leagueName,
+    getGame: (id) => state.byId?.[id], onOpen: (id) => openDetail(id),
   });
 
   let qTimer;
