@@ -92,3 +92,15 @@ def test_fetch_league_news_builds_url(monkeypatch):
     assert ok and len(arts) == 3 and all(a["league"] == "ucl" for a in arts)
     assert seen["url"] == "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/news"
     assert seen["params"] == {"limit": "30"}
+
+
+def test_alt_text_is_cleaned():
+    assert news._alt("Kyle Juszczyk [600x600]") == "Kyle Juszczyk"
+    assert news._alt("espn.applewatch.awayhome.1") == ""
+    assert news._alt(None) == ""
+    assert len(news._alt("word " * 80)) <= news.ALT_MAX
+
+
+def test_merge_caps_each_league():
+    arts = [{"id": str(i), "league": "nba"} for i in range(40)]
+    assert len(news.merge([("nba", True, arts)], keep=24)["nba"]["articles"]) == 24

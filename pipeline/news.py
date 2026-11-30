@@ -33,9 +33,11 @@ from .http import get_json
 log = logging.getLogger(__name__)
 
 NEWS_URL = "https://site.api.espn.com/apis/site/v2/sports/{sport}/{slug}/news"
-NEWS_LIMIT = 30
+NEWS_LIMIT = 30              # what we ask ESPN for
+KEEP_PER_LEAGUE = 24         # what we store per league after dedupe (the site shows ~17 per sport view)
 DESCRIPTION_MAX = 280        # the feed's teaser is usually ~100–200 chars; cap the odd long one
-MAX_TEAMS, MAX_ATHLETES = 6, 6
+ALT_MAX = 120
+MAX_TEAMS, MAX_ATHLETES = 4, 4
 OUT = Path(__file__).resolve().parent.parent / "site" / "data" / "news.json"
 
 # ESPN "type" values -> the small set the site shows as a tag. Unknown types pass through unchanged.
@@ -85,10 +87,18 @@ def _image(raw: dict) -> dict | None:
             out["w"], out["h"] = w, h
     except (TypeError, ValueError):
         pass
-    alt = _clean(img.get("alt") or img.get("caption") or img.get("name") or "")
+    alt = _alt(img.get("alt"))
     if alt:
-        out["alt"] = _clip(alt, 160)
+        out["alt"] = alt
     return out
+
+
+def _alt(value) -> str:
+    """Keep real alt text only: drop size suffixes ("Watson [600x600]") and internal asset ids."""
+    alt = re.sub(r"\s*\[\d+x\d+\]\s*$", "", _clean(value))
+    if " " not in alt and "." in alt:  # e.g. "espn.applewatch.awayhome.1"
+        return ""
+    return _clip(alt, ALT_MAX)
 
 
 def _categories(raw: dict) -> tuple[list[dict], list[dict]]:
@@ -175,12 +185,15 @@ def fetch_league_news(league: League, limit: int = NEWS_LIMIT) -> tuple[bool, li
     return True, articles
 
 
-def merge(per_league: list[tuple[str, bool, list[dict]]]) -> dict:
-    """Dedupe across leagues: keep each article once (first league wins) and tag the others in ``also``."""
+def merge(per_league: list[tuple[str, bool, list[dict]]], keep: int = KEEP_PER_LEAGUE) -> dict:
+    """Dedupe across leagues: keep each article once (first league wins) and tag the others in ``also``.
+    Each league keeps at most ``keep`` of its own (newest-first) articles."""
     leagues, owner = {}, {}
     for key, ok, articles in per_league:
         kept = []
         for art in articles:
+            if len(kept) >= keep:
+                break
             first = owner.get(art["id"])
             if first is not None:
                 also = first.setdefault("also", [])
