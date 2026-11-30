@@ -1,0 +1,75 @@
+{
+  "header": "NFL News",
+  "link": {"language": "en", "rel": ["index", "desktop", "league"], "href": "https://www.espn.com/nfl/", "text": "All NFL News"},
+  "articles": [
+    {
+      "dataSourceIdentifier": "a1b2c3",
+      "description": "Patrick Mahomes threw three touchdowns as Kansas City held off Buffalo in a game that reshaped the AFC race.",
+      "type": "HeadlineNews",
+      "premium": false,
+      "links": {
+        "api": {"news": {"href": "https://content.core.api.espn.com/v1/sports/news/47100001"}},
+        "web": {"href": "https://www.espn.com/nfl/story/_/id/47100001/chiefs-hold-off-bills"},
+        "mobile": {"href": "https://www.espn.com/nfl/story/_/id/47100001"}
+      },
+      "lastModified": "2026-11-30T15:02:11Z",
+      "published": "2026-11-30T14:55:00Z",
+      "images": [
+        {"type": "header", "name": "Mahomes celebrates", "caption": "Patrick Mahomes celebrates a touchdown.", "alt": "Patrick Mahomes celebrates", "height": 324, "width": 576, "url": "https://a.espncdn.com/photo/2026/1130/r1_1296x729_16-9.jpg"},
+        {"type": "stitcher", "height": 600, "width": 600, "url": "https://a.espncdn.com/photo/2026/1130/r1_1_1.jpg"}
+      ],
+      "headline": "Chiefs hold off <b>Bills</b> in AFC showdown",
+      "byline": "Staff",
+      "categories": [
+        {"id": 9568, "type": "league", "uid": "s:20~l:28", "guid": "x", "description": "NFL", "sportId": 28, "leagueId": 28},
+        {"id": 4378, "type": "team", "uid": "s:20~l:28~t:12", "description": "Kansas City Chiefs", "sportId": 28, "teamId": 12, "team": {"id": 12, "description": "Kansas City Chiefs"}},
+        {"id": 4380, "type": "team", "uid": "s:20~l:28~t:2", "description": "Buffalo Bills", "sportId": 28, "teamId": 2, "team": {"id": 2, "description": "Buffalo Bills"}},
+        {"id": 1, "type": "athlete", "uid": "s:20~l:28~a:3139477", "description": "Patrick Mahomes", "athleteId": 3139477, "athlete": {"id": 3139477, "description": "Patrick Mahomes"}},
+        {"type": "topic", "description": "fantasy football"}
+      ],
+      "id": 47100001
+    },
+    {
+      "description": "Highlights from Sunday night.",
+      "type": "Media",
+      "links": {"web": {"href": "http://www.espn.com/video/clip?id=47100002"}},
+      "published": "2026-11-30T16:10Z",
+      "images": [{"url": "https://a.espncdn.com/media/motion/2026/1130/clip.jpg", "width": "1280", "height": "720", "alt": ""}],
+      "headline": "Best plays of the night",
+      "categories": [{"type": "team", "teamId": 21, "description": "Philadelphia Eagles"}],
+      "premium": true,
+      "id": 47100002
+    },
+    {
+      "description": "",
+      "type": "Story",
+      "links": {"web": {"href": "https://www.espn.com/nfl/insider/story/_/id/47100003"}},
+      "published": "2026-11-29T09:00:00Z",
+      "images": [],
+      "headline": "Power Rankings: Week 13",
+      "id": 47100003
+    },
+    {
+      "description": "No link means we can't link out, so it's dropped.",
+      "type": "Story",
+      "links": {},
+      "headline": "Orphan article",
+      "id": 47100004
+    },
+    {
+      "type": "Story",
+      "links": {"web": {"href": "https://www.espn.com/nfl/story/_/id/47100005"}},
+      "headline": "   ",
+      "id": 47100005
+    },
+    {
+      "description": "Duplicate of the first item, as ESPN sometimes repeats a story in the same feed.",
+      "type": "HeadlineNews",
+      "links": {"web": {"href": "https://www.espn.com/nfl/story/_/id/47100001/chiefs-hold-off-bills"}},
+      "published": "2026-11-30T14:55:00Z",
+      "headline": "Chiefs hold off Bills in AFC showdown",
+      "id": 47100001
+    },
+    "not-an-object"
+  ]
+}

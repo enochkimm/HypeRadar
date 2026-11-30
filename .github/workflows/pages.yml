@@ -36,14 +36,27 @@ jobs:
       - name: Test
         run: pytest -q
 
-      - name: Build hype data
+      - name: Build hype data and news feed
         run: python -m pipeline.build
+
+      # TEMPORARY (Run 3): print news.json to the job log so the sandbox can inspect real data.
+      # Remove this step before merging to main (dev/HANDOFF.md › Run 3).
+      - name: "DEBUG: dump news.json"
+        if: github.ref == 'refs/heads/v3-redesign'
+        run: |
+          python -c "import json;d=json.load(open('site/data/news.json'));print({k:(v['ok'],len(v['articles'])) for k,v in d['leagues'].items()})"
+          ls -la site/data
+          echo "-----NEWS-BEGIN-----"
+          gzip -9c site/data/news.json | base64 -w 3000
+          echo "-----NEWS-END-----"
 
       - name: Upload data snapshot
         uses: actions/upload-artifact@v5
         with:
           name: hype-data
-          path: site/data/hype.json
+          path: |
+            site/data/hype.json
+            site/data/news.json
           retention-days: 7
 
       - uses: actions/configure-pages@v5
