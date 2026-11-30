@@ -38,11 +38,13 @@ pipeline/            Python data pipeline (only dependency: requests)
   config.py          leagues, weights, networks, rivalries
   espn.py            ESPN scoreboard fetch + normalisation
   buzz.py            Wikipedia page views + Google News coverage
+  news.py            per-league ESPN news feed -> site/data/news.json (headline, short summary, thumbnail, link)
   scoring.py         the hype model
-  build.py           orchestrates everything and writes site/data/hype.json
+  build.py           orchestrates everything and writes site/data/hype.json (+ news.json)
   notify.py          optional Telegram digest
 site/                the static site published to GitHub Pages (no build step)
-  index.html, styles.css, app.js, favicon.svg
+  index.html, app.js (games, radar, routing), news.js (news views + live refresh), brand.js
+  tokens.css, components.css, styles.css, design.html (living style guide), favicon.svg
 tests/               pytest suite for parsing and scoring
 .github/workflows/pages.yml   refresh every 3 hours, test, build, deploy
 ```
@@ -54,7 +56,8 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt
 pytest -q
 
-python -m pipeline.build            # writes site/data/hype.json, prints the top 10
+python -m pipeline.build            # writes site/data/hype.json and news.json, prints the top 10
+python -m pipeline.news             # just the news feed
 python -m http.server -d site 8000  # open http://localhost:8000
 ```
 
@@ -81,4 +84,4 @@ Add a `League(...)` entry to `LEAGUES` in `pipeline/config.py` using ESPN's spor
 
 The original Streamlit version (Reddit, Mastodon and YouTube scraping plus GPT guesses) is preserved at the [`v1-streamlit`](https://github.com/enochkimm/HypeRadar/tree/v1-streamlit) branch.
 
-Data sources: ESPN's public scoreboard API, the Wikimedia page views API and Google News RSS. Circled isn't affiliated with any of them.
+Data sources: ESPN's public scoreboard and news APIs, the Wikimedia page views API and Google News RSS. News shows only the headline, the source's short summary and thumbnail, and always links to the full story at the source. Circled isn't affiliated with any of them.

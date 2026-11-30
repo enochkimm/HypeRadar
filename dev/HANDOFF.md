@@ -191,3 +191,87 @@ run must know. Read this first; write to it last (and commit it with your work).
   matchups) writing into `hype.json` (e.g. `leagues[].news`) or a separate `site/data/news.json`; keep `tests/` passing.
 - Keep the sport identity rules: league colour only through `--lg`/`--lg-tint` (via `data-lg`), always with the glyph
   or label alongside. A per-sport news card without an image uses the tinted glyph panel (`.news-thumb`).
+
+## Run 3 (live news per sport, Nov 30 2026)
+
+### Done
+- **Pipeline:** `pipeline/news.py` fetches `site.api.espn.com/apis/site/v2/sports/{sport}/{slug}/news?limit=30` for all 13
+  leagues (sport/slug from `config.LEAGUES`, 6 in parallel) and normalises each article to `id, league, headline,
+  description` (the feed's short teaser only, clipped at 280), `published` (ISO Z), `type` (ESPN's value; `Media` → `Video`),
+  `url` (`links.web.href`, https), `image {url, w, h, alt}` (images[0]; alt only when it's real alt text), `teams [{id,name}]`,
+  `athletes [{id,name}]` (≤4 each), `premium` (only if true). Bodies are never fetched.
+  `site/data/news.json` = `{generatedAt, leagues: {key: {ok, articles}}}`, newest first, ≤24 per league. Cross-league
+  duplicates are stored once under the first league (config order) with `also: [other keys]`; news.js folds them back in.
+  A failing league gives `{ok: false, articles: []}` and the rest carry on; `build.py` runs it after hype.json inside a
+  try/except (`--no-feed` skips it; `python -m pipeline.news` runs it alone). Workflow artifact now includes news.json;
+  `.gitignore` covers it.
+- **Tests:** `tests/test_news.py` (9 tests) + `tests/fixtures/espn_news_nfl.json` (realistic feed incl. tags in headlines,
+  minute-precision dates, http links, missing link/headline, in-feed duplicate, non-object item). pytest: 18 passed.
+- **Real data verified in CI** (runs 46396241691 and 46398294600 on this branch): 13/13 leagues OK, 24 stories each after
+  trimming, 204 KB raw / 47 KB gzip. Types seen: HeadlineNews, Story, Video, Preview, Recap, Columnist, Eticket. Image hosts:
+  a.espncdn.com, s.espncdn.com, espnmedia-cdn.akamaized.net. The temporary dump step was **removed** in ffd3ab0.
+- **Front end (`site/news.js`, new module imported by app.js):** listens for `circled:view` and fills `#sportPanel`
+  (between hero and rundown).
+  - All sports: "Latest" grouped by sport, one row of 4 cards per sport; every card has the league badge (colour + glyph +
+    label), each group has a tinted glyph tile, the name and a "NFL news and games ›" link ("See all" on phones). In-season
+    sports first; 4 groups, then "Show news from N more sports" (focus moves to the first new group). Phones: swipe rows.
+  - Sport view: sport-coloured eyebrow, "Latest NFL news", lead story (largest image, Title 2 headline, short description,
+    team tie-in) + "Latest" time-ordered list (7), then a 3-column grid of 6 (compact rows on phones), and an ESPN credit
+    line. Picks favour reporting over the feed's auto Previews/Recaps and recent stories (`rank()` in news.js).
+    Hero now has an **"All sports" back pill** (`#backAll`) beside the sport tag; the nav crumb and switcher are unchanged.
+  - Multi-sport routes (`#/nba+nhl`): the grouped layout limited to those sports.
+  - Team tie-ins: lead and grid cards show the next game on the radar for a tagged team/fighter (heat dot, "Chiefs at Rams",
+    time) linking to its game sheet (`findGame()` in app.js).
+  - Game sheet: "Latest news" with up to 4 compact cards tagging either team (ids first, then exact names; both-team matches
+    first; UFC matches athletes). The Google News list stays as "More headlines".
+  - Live refresh: on view change, and every 5 min while visible, fetches ESPN's news endpoint for the sports on screen
+    (the current sport, or the visible groups). Any failure → silently keep news.json. "Updated X ago" (stalest sport on
+    screen; ticks every 30s). "New" pill + yellow top line for stories newer than your last visit (per sport, localStorage
+    `circled:news-seen`, cut-off fixed per session; nothing is "new" on a first visit) or new in a live refresh; a polite
+    live region says "N new stories".
+  - Images: fixed 16:9 (1:1 compact) boxes, `loading=lazy decoding=async`, width/height attrs; glyph placeholder under every
+    image; broken images are removed so the placeholder shows.
+  - Off-season sports with news (WNBA, MLB today) now appear in the switcher (dimmed, count 0), so every sport's news is reachable.
+- **Component:** `.news-card` reworked (components.css): `<article>` with a stretched headline link (one tab stop, focus ring
+  on the card), type tags only when meaningful (Video/Preview/Recap/Column/Feature/ESPN+), frosted play button on videos,
+  `.news-game` tie-in pill above the stretched link, `.is-lead`, `.is-new`. Old `a.news-card` markup (style guide) still renders.
+- **Docs:** DESIGN.md (news card spec + "News (Run 3)"), README (files, commands, data sources and copyright line),
+  dev/README.md (sample-news, `--fake-images`, log decoding).
+- **Dev:** `dev/sample-news.json.gz` (real CI output, same day as sample-hype). `dev/shot.py --fake-images` stands in a
+  gradient "photo" for ESPN image URLs.
+- **Verified:** screenshots at 1400 and 390, light and dark, for all sports, NFL and UFC (plus MLB without images, game
+  sheets for CFB and NBA, focus ring, style guide news demo). No horizontal scroll at 390 on all, sport, multi and sheet
+  routes; no console errors. Scripted Playwright checks: live refresh with a faked ESPN feed (3 new marked, "Updated just
+  now", announcement), silent fallback when ESPN is blocked, zero unlabelled cards in the all-sports view, expand button
+  focus, clicks anywhere on a card land on the story link, Tab goes headline → tie-in. contrast.py 254/254.
+
+### Not done / caveats
+- **Reference sites not read.** nfl.com, nba.com and ufc.com were refused by the fetch permission step (same as Runs 1–2;
+  not retried). The layout follows those sites' well-known patterns (lead + latest list, card grid, video badges, team
+  tags), not today's pages. Nothing was copied.
+- **Live refresh untested against real ESPN.** The sandbox can't reach ESPN; the code path was tested with a faked
+  response carrying `access-control-allow-origin: *`. The scoreboard live-scores code already relies on the same API
+  allowing CORS. If ESPN's news endpoint doesn't, the site silently shows the snapshot. Check in a real browser.
+- **Real images unseen.** Screenshots use stand-in images; check real ESPN thumbnails (crop at 16:9, s.espncdn.com
+  "stitcher" matchup images on previews) on the deployed site. Images are full size (up to 1296px); ESPN's
+  `a.espncdn.com/combiner/i?img=…&w=…` resizer could cut bytes but was not tried because it couldn't be verified.
+- Milestone 5 (game-sheet news) landed in the same commit as milestones 3–4; there was no separate commit for it.
+- UFC's feed updates slowly (lead was 4 days old in the sample); fine, but the "Latest" list there is mostly dates.
+
+### Decisions
+- One news slot (`#sportPanel`, above the rundown) for every view instead of splitting news around the rundown: news is
+  visible without scrolling past 40 game rows, and the top pick + runners already put games above the fold.
+- Copyright: headline + the feed's own short description + its thumbnail, always linking out to ESPN (new tab, "opens ESPN
+  in a new tab" for screen readers), plus a visible "ESPN ↗" source on every card and a credit line in sport views.
+- Dedupe = store once + `also` tags (one copy of each article, every league still sees it).
+- Untagged plain news: ESPN's HeadlineNews/Story split isn't meaningful to fans, so only informative types get a tag.
+- Off-season leagues with news join the switcher (previously hidden).
+
+### For Run 4 (cleanup, QA, merge)
+1. **Debug step:** already removed from `pages.yml` (commit ffd3ab0). Confirm no `DEBUG`/`NEWS-BEGIN` remains before merging.
+2. On the first real deploy (or a branch build opened in a browser): check that live refresh works (DevTools → Network,
+   `…/news?limit=30` returns 200 with CORS; "Updated just now" after load), and that real thumbnails look right.
+3. Consider the ESPN image resizer for thumbnails (with the original URL as fallback) if page weight matters.
+4. `site/data/news.json` is gitignored and built in CI; the site degrades gracefully (no news section) if it's missing.
+5. Keep `parseArticle` in news.js and `parse_article` in pipeline/news.py in step if the feed shape changes.
+6. Housekeeping: `pyproject.toml` still says version 2.0.0/"hyperadar" (left alone; the owner decides naming).

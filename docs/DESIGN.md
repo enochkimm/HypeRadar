@@ -213,7 +213,7 @@ Every component is in `components.css` and rendered in both themes in `design.ht
 
 **Empty and error states** (`.state`, `.state.is-error`). Grouped-background panel, 56px icon disc, headline, one or two sentences that say what happened and what to do, one button. The error variant tints the disc danger. Copy is specific: "Nothing on the radar for 'Chiefs' in the next 24 hours", not "No results".
 
-**News card** (`a.news-card` + `data-lg`, `.is-compact`). For Run 3. A 16:9 thumbnail, or, without an image, the league tint with its glyph so grids stay even. Eyebrow with league badge, source and age, then a 3-line clamped headline that turns accent on hover. The compact variant is a horizontal row with an 88px square thumb and a 2-line headline, for game-detail sheets.
+**News card** (`article.news-card` + `data-lg`, `.is-lead`, `.is-compact`, `.is-new`). The headline is the only link (`a.news-link`) and stretches over the whole card, so a card is one tab stop named by its headline; the focus ring draws around the card. The thumbnail is a fixed 16:9 box (1:1 compact) with the league-tint glyph panel underneath, so nothing jumps while images load and a missing or broken image falls back to the glyph. Eyebrow: league badge (always, so no story is ever unlabelled), a type tag only when it says something (Video with a play glyph, Preview, Recap, Column, Feature, ESPN+), the age, and a yellow "New" pill. Video thumbnails get a frosted play button. Foot: an optional team tie-in pill (`.news-game`, heat dot + next game, a real link above the stretched one) and the "ESPN ↗" source. `.is-lead` uses Title 2 and shows the feed's short description; `.is-compact` is a row for the game sheet. Copyright rule: headline, the source's short description and its thumbnail only, always linking out; never article bodies.
 
 **Radar** (`.radar` hooks). App.js draws it. Sectors tinted with each league's `--lg-tint`, the league glyph outside the rim, rings on `--color-separator`, heat-filled blips with a `--color-elevated` stroke, a soft glow ring on 76+ games, and a cobalt sweep wedge that stops under reduced motion. Distance from centre is time to start; blip size and heat are hype.
 
@@ -233,3 +233,13 @@ The main site (`site/index.html`, `styles.css`, `app.js`) now runs on this syste
 Sport views: the sport switcher in the nav is navigation (`<a class="chip" href="#/nba" aria-current="page">`). In a sport view `body[data-view="sport"][data-lg=<key>]` binds `--lg`/`--lg-tint` for the whole page: the nav shows a `/ glyph NBA` crumb and a 2px accent line along its bottom edge, the hero gets a tinted wash, a league tag and a "The biggest NBA games coming up." headline, and the radar tints its disc, glow and sweep. See `dev/HANDOFF.md` (Run 2) for the routing details.
 
 Radar signature moment: on first draw and on every sport switch the rings open from the centre, the blips land outwards on the bouncy spring and the sweep fades in (`.radar.is-intro`, removed after 2.2s). Off under reduced motion.
+
+## News (Run 3)
+
+`site/news.js` fills `#sportPanel` (between the hero and the rundown) from `data/news.json`, refreshing the sports on screen live from ESPN's news endpoint when the browser allows it.
+
+- **All sports:** "Latest" with one labelled row per sport (36px tinted glyph tile + name, a "NFL news and games ›" link to the sport view, a 2px tint rule), four cards per row. In-season sports come first; four sports show, the rest behind "Show news from N more sports". On phones each row is a swipeable snap carousel of equal cards.
+- **One sport:** the sport colour carries the eyebrow; a lead story (2/3) beside a time-ordered "Latest" list (1/3), then a three-column story grid (compact rows on phones). Feature picks favour reporting over the feed's automatic previews and recaps; the list stays in time order. The hero shows an "All sports" back pill next to the sport tag.
+- **Game sheet:** "Latest news" (compact cards for stories tagging either team or fighter), with Google News kept below as "More headlines".
+- **Freshness:** "Updated X ago" reports the stalest sport on screen. Stories newer than your last visit (per sport, stored locally) or new in a live refresh get the "New" pill; a polite live region announces "N new stories".
+
