@@ -96,3 +96,98 @@ run must know. Read this first; write to it last (and commit it with your work).
 6. Verify: `python3 dev/contrast.py`, `pytest -q`, shots at 1400 and 390 in both schemes
    (`python3 dev/shot.py URL out.png 390 844 --full scheme:dark`), and check for no horizontal scroll at 390
    (`document.documentElement.scrollWidth`).
+
+## Run 2 (design system applied to the site, Nov 30 2026)
+
+### Done
+- **Stylesheets:** `index.html` loads `tokens.css` → `components.css` → `styles.css` (one order, everywhere). `styles.css` was
+  rewritten from scratch on tokens: no raw hex, no hard-coded fonts; only page layout and main-page-only parts remain.
+  New tokens: `--radar-disc/-bezel/-glow/-shadow`, `--color-knob` (white switch/slider knob in both themes).
+  Fonts: Inter + Big Shoulders (numerals only) from Google Fonts. `<html class="ds-base">`, two `theme-color` metas.
+- **Nav:** frosted sticky `nav.nav` with the new mark (drawn from tokens via `.mark-*` classes) and wordmark, a sport crumb
+  (`#navSport`: `/ glyph NBA` in the league colour) and a Tune button (icon-only below 768px). Second tier = the
+  **sport switcher** (`#leagueChips`): link chips with glyphs and per-window counts.
+- **Hero:** freshness dot + text, tagline headline (`data-brand-tagline`), short lede, the **radar** as a product shot
+  (glow behind, drop shadow, glass bezel, league-tinted sectors, glyph + label marks outside the rim that link to each
+  sport, heat-filled blips via `color-mix()` of the theme's `--heat-*` tokens with the v2 rgb as fallback, glow on 76+,
+  live rings). Below it on ≥1024px: a wide row with the `.pick-card` (yellow numeral, team-colour hairline, "Why it's
+  No. 1" + "Add to calendar") and a "Next on the radar" card with four runners. Phones stack copy → radar → pick.
+- **Signature motion:** `.radar.is-intro` on first draw and every sport switch (rings open, blips land outwards on the
+  bouncy spring, sweep fades in, a ping from the centre). Rows fade up with a stagger only on view changes (not while
+  typing). Sheets, chips, segmented thumbs and switches use the component springs. Everything respects reduced motion.
+- **Controls:** time window = `.segmented` (arrow keys, Home/End, roving tabindex), sort = second `.segmented` beside the
+  "The rundown" title (replaces the v2 `<select>`), `label.search-field` with clear button, two `.switch` toggles.
+- **Rundown:** `.game-row` with a rank column (hype sort), heat meter, team marks (logo or monogram), full names on
+  desktop / short names on phones, league badge only in mixed views, up to 3 reasons (2 on phones), star save button.
+  Day headings in time sort. Empty states are specific (`.state`): search miss, "my teams", off-season sport, empty
+  window (with a "Show the next 14 days" action), and a load error (`.state.is-error` + Try again).
+- **Detail sheet:** `dialog.sheet.detail`. Centred card ≥768px, full-height bottom sheet on phones with grabber. Sticky
+  material header (league badge + event, close), team-colour band, teams with Follow (plain small buttons), heat-ring
+  hype score, status/countdown, reasons with signal dots, Game info as an inset grouped list (ESPN link moved here),
+  players, headlines, pentagon chart (signal-coloured vertices), sparklines with area fill, sticky foot (Add to
+  calendar, Save, copy-link icon). Opens with focus on a hidden title (no ring flash), Escape/backdrop close.
+- **Tune sheet:** same sheet, signal-colour "mix" bar showing each weight's share, preset chips, custom range sliders
+  (filled track in the signal colour, white knob, focus ring on the knob), share shown as %, sticky foot.
+- **How it works:** title + lede + Tune button, five signal tiles showing each signal's live share of the score.
+- **Footer**, **toast** (persistent `#toast` region, check icon, 3.5s), favicon = the new mark.
+- **Dark mode:** all via tokens, including radar (disc, bezel, glow, tints, labels' halo), pentagon and sparklines.
+- **Name applied:** `<title>`, description, OG/Twitter tags, wordmark + footer (`data-brand`), favicon, README title/intro,
+  `notify.py` digest text, `pipeline/http.py` User-Agent (`Circled/3.0 (...)`), ICS PRODID. Python side reads
+  `BRAND_NAME`/`BRAND_TAGLINE` from `pipeline/config.py`; **`tests/test_brand.py`** fails if they drift from
+  `site/brand.js` or from the static copies in `index.html`. Repo name and GitHub URLs unchanged. localStorage key and
+  ICS UID domain deliberately unchanged (`hyperadar:v2`, `@hyperadar`) so saved games, follows and weights survive.
+- **Verified:** screenshots at 1400 / 820 / 390, light and dark, detail and tune sheets open, sport views, error state;
+  no horizontal scroll at 390 or 820; no console errors; a scripted Playwright pass of routing, back button, legacy
+  links, unknown game, off-season sport, multi-sport route, search/clear, time sort, segmented keyboard, star focus
+  retention and presets (all as expected); visible 3px focus ring on every control checked (fixed clipping in the
+  switcher); `dev/contrast.py` 254/254; pytest 9 passed. The style guide (`design.html`) still renders correctly.
+
+### Not done / caveats
+- The reference video and sites were not re-checked this run (same fetch limits as Run 1).
+- No OG image (`og:image`): a static PNG would need a design pass and a file; `twitter:card` is `summary` meanwhile.
+- `#sportPanel` is an empty hidden placeholder for Run 3.
+- Live-score refresh couldn't be exercised here (ESPN is blocked in the sandbox); its code path is unchanged from v2
+  apart from re-rendering through the new templates.
+- Tested in Chromium only. Safari-specific things to eyeball when possible: `backdrop-filter` on the nav and sheets,
+  `color-mix()` blip fills (falls back to v2 rgb), range-slider styling (`-webkit-` rules present), `100dvh` sheet.
+
+### Decisions
+- **The sport switcher is navigation, single-select.** Clicking a sport opens that sport's view (a URL); v2's
+  multi-select chip filter is gone from the UI, but `#/nba+nhl` URLs still parse and render a "multi" view. The selected
+  sport is no longer restored from localStorage: the URL is the source of truth (`#/` = all sports).
+- Sort moved from a `<select>` to a segmented control next to the section title (DESIGN.md asks for it; it also let the
+  toolbar fit on one line at desktop widths).
+- Leagues with no games anywhere in the data (off-season) are left out of the switcher; leagues with games but none in
+  the current window stay, dimmed, so the switcher doesn't jump around when you change the window.
+- Kept the three-stylesheet order (`tokens` → `components` → `styles`) rather than merging components into styles, so
+  the site and the style guide share one component file. "tokens first, styles last" holds.
+- Top-pick button reads "Why it's No. 1" (not "See why it's hot": the top game in a quiet sport view can be cool).
+- Detail sheet: follows moved next to each team; ESPN link moved into Game info; copy link became an icon button so the
+  foot fits one line on phones.
+- Radar text scales up when the radar is drawn small (factor `ks`, re-render on large size changes), and only four blip
+  labels are placed on phones.
+
+### Exact notes for Run 3 (per-sport news)
+**Where sport views live (site/app.js):**
+- `parseRoute()` / `routeHash()` / `applyRoute()` (section "routing"). Route grammar:
+  `#/` all · `#/nba` one sport · `#/nba+nhl` several · `#/g/<id>` and `#/nba/g/<id>` = game sheet over that view ·
+  legacy `#g=<id>` opens the game in the current view and rewrites the URL. `state.leagues` (a Set) is set only from
+  the route. `viewSport()` returns the key when exactly one sport is selected, else null.
+- Sport changes come from plain links (`<a href="#/nba">` in the switcher, the nav crumb, the hero tag, radar sector
+  marks via `data-route`) → `hashchange` → `applyRoute()` → `render({ intro: true, animateRows: true })`.
+  Opening/closing a game uses `history.replaceState` (no history entry); switching sport pushes one (Back works).
+- `renderHero(games)` writes the sport identity: `body[data-view="all|sport|multi"]`, `body[data-lg=<key>]` (binds
+  `--lg`/`--lg-tint` for the page), `#navSport`, `#sportTag`, `#heroTitle`, `#lede`, `document.title`.
+- **The news slot:** `<section class="sport-panel" id="sportPanel" hidden>` sits between the hero and the rundown in
+  `index.html`. `renderSportPanel()` dispatches `document` event **`circled:view`** with
+  `detail = { sports: [...keys], sport: <key|null>, panel: <#sportPanel> }` once per view change (not on every render).
+  Suggested Run 3 shape: a new `site/news.js` module imported from `app.js` (or its own `<script type="module">`) that
+  listens for `circled:view`, fills `detail.panel` with a section head (`.section-head` with an eyebrow in `var(--lg)`)
+  and a grid of `.news-card`s (component already in `components.css`, demoed in `design.html`), sets
+  `panel.hidden = false`, and hides it again for `sport === null` (or shows a cross-sport digest, your call).
+  `#sportPanel` already has `padding-block: 0 var(--space-16)` and the page wrap; give it `aria-labelledby="sportPanelTitle"`
+  content (an element with that id). In the game sheet, `.news-card.is-compact` can replace the plain "In the news" list.
+- Data: news per sport will need a pipeline step (e.g. Google News RSS per league, the same source `buzz.py` uses for
+  matchups) writing into `hype.json` (e.g. `leagues[].news`) or a separate `site/data/news.json`; keep `tests/` passing.
+- Keep the sport identity rules: league colour only through `--lg`/`--lg-tint` (via `data-lg`), always with the glyph
+  or label alongside. A per-sport news card without an image uses the tinted glyph panel (`.news-thumb`).

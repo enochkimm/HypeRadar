@@ -226,6 +226,10 @@ Every component is in `components.css` and rendered in both themes in `design.ht
 - `prefers-reduced-motion`, `prefers-reduced-transparency` and `prefers-contrast: more` are all handled in `tokens.css`.
 - Toasts use `role=status`. Sheets are native `<dialog>` with `aria-labelledby`.
 
-## Applying it (notes for Run 2)
+## Applied to the site (Run 2)
 
-See the Run 1 section of `dev/HANDOFF.md` for the step-by-step. In short: load `tokens.css` then `components.css` before `styles.css`, rebuild `styles.css` on the tokens (delete the v2 `:root` block and every rule a component now covers), swap Archivo for Inter in the Google Fonts link, mark brand text with `data-brand`, and use `brand.js` for league glyphs and `heatStep()`.
+The main site (`site/index.html`, `styles.css`, `app.js`) now runs on this system. Stylesheet order: `tokens.css` → `components.css` → `styles.css`. `styles.css` holds page layout and the parts only the main page needs (radar stage, runners, detail and tune sheet internals, slider styling) and contains no raw colours; tokens added for it: `--radar-disc`, `--radar-bezel`, `--radar-glow`, `--radar-shadow`, `--color-knob`.
+
+Sport views: the sport switcher in the nav is navigation (`<a class="chip" href="#/nba" aria-current="page">`). In a sport view `body[data-view="sport"][data-lg=<key>]` binds `--lg`/`--lg-tint` for the whole page: the nav shows a `/ glyph NBA` crumb and a 2px accent line along its bottom edge, the hero gets a tinted wash, a league tag and a "The biggest NBA games coming up." headline, and the radar tints its disc, glow and sweep. See `dev/HANDOFF.md` (Run 2) for the routing details.
+
+Radar signature moment: on first draw and on every sport switch the rings open from the centre, the blips land outwards on the bouncy spring and the sweep fades in (`.radar.is-intro`, removed after 2.2s). Off under reduced motion.
