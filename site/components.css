@@ -464,7 +464,7 @@ img.team-mark { object-fit: contain; background: #fff; padding: 3px; }
 .radar .sector { fill: var(--lg-tint); opacity: .55; }
 .radar .sector-glyph { color: var(--lg); }
 .radar .sector-label { font: 700 10px var(--font-text); letter-spacing: .07em; fill: var(--lg); }
-.radar .ring-label { font: 500 10px var(--font-text); fill: var(--color-ink-3); }
+.radar .ring-label { font: 600 10px var(--font-text); fill: var(--color-ink-2); paint-order: stroke; stroke: var(--color-elevated); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
 .radar .blip { stroke: var(--color-elevated); stroke-width: 1.5; transition: r var(--dur-fast) var(--ease-out); cursor: pointer; }
 .radar .blip:hover, .radar .blip:focus-visible { stroke: var(--color-ink); stroke-width: 2; outline: none; }
 .radar .blip-glow { fill: var(--heat-4); opacity: .18; }

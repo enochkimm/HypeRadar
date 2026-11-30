@@ -398,7 +398,7 @@
         `<div class="stage" data-theme="${t}"><p class="stage-label t-eyebrow">${STAGE_ICON[t]}${t === "light" ? "Light" : "Dark"}</p>${typeof html === "function" ? html(t) : html}</div>`).join("");
     }
     const badge = (k) => `<span class="league-badge" data-lg="${k}">${leagueGlyph(k, 14)}${LEAGUES[k].label}</span>`;
-    const mark = (abbr, c) => `<span class="team-mark" style="--team:${c}" aria-hidden="true">${abbr}</span>`;
+    const mark = (abbr, c) => `<span class="team-mark" style="--team:${c}${abbr.length > 3 ? ";font-size:8px" : ""}" aria-hidden="true">${abbr}</span>`;
 
     // ---------------------------------------------------------------- sample data (Nov 30 2026 snapshot)
     const GAMES = [
@@ -433,7 +433,6 @@
       });
       [[rOf(24), "Tonight"], [rOf(168), "This week"], [R, ""]].forEach(([r, l], i) => {
         out.push(`<circle class="ring${i === 2 ? " outer" : ""}" r="${r.toFixed(1)}"/>`);
-        if (l) out.push(`<text class="ring-label" x="4" y="${(-r + 13).toFixed(1)}">${l}</text>`);
       });
       for (let i = 0; i < n; i++) { const [x, y] = pt(R, i * step); out.push(`<line class="spoke" x1="0" y1="0" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`); }
       out.push(`<g class="sweep"><path d="M0 0L0 ${-R}A${R} ${R} 0 0 1 ${(R * Math.sin(.6)).toFixed(1)} ${(-R * Math.cos(.6)).toFixed(1)}Z" fill="url(#sw)" transform="rotate(-34)"/></g>`);
@@ -442,6 +441,7 @@
         if (s >= 76) out.push(`<circle class="blip-glow" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r + 7).toFixed(1)}"/>`);
         out.push(`<circle class="blip" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="var(--heat-${heatStep(s)})"/>`);
       });
+      [[rOf(24), "Tonight"], [rOf(168), "This week"]].forEach(([r, l]) => out.push(`<text class="ring-label" x="4" y="${(-r + 13).toFixed(1)}">${l}</text>`));
       out.push(`<circle class="now" r="4"/></svg>`);
       return out.join("");
     }
