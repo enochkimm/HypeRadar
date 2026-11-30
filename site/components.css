@@ -465,6 +465,7 @@ img.team-mark { object-fit: contain; background: #fff; padding: 3px; }
 .news-thumb > * { grid-area: 1 / 1; }
 .news-thumb .glyph { width: 40px; height: 40px; stroke-width: 1.3; opacity: .9; }
 .news-ph { display: grid; place-items: center; }
+.news-thumb > .glyph { place-self: center; } /* bare glyph (style guide markup) */
 .news-thumb img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; background: var(--color-bg-grouped); }
 .news-play {
   position: relative; z-index: 2; pointer-events: none; align-self: end; justify-self: start; margin: var(--space-3); width: 36px; height: 36px; border-radius: 50%;

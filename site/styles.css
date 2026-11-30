@@ -263,7 +263,7 @@ li + li .runner::before { content: ""; position: absolute; top: 0; left: 64px; r
   .news-row::-webkit-scrollbar { display: none; }
   .news-row > * { scroll-snap-align: start; }
   .news-card.is-lead .news-body { padding: var(--space-4) var(--space-5); }
-  .news-card.is-lead .news-title { font-size: var(--type-title3-size); line-height: var(--type-title3-leading); }
+  .news-card.is-lead .news-title { font-size: var(--type-title3-size); line-height: var(--type-title3-leading); -webkit-line-clamp: 4; }
   .news-card.is-lead .news-desc { -webkit-line-clamp: 2; }
   .latest { padding: var(--space-4) var(--space-4) var(--space-2); }
   .latest-item { grid-template-columns: 56px minmax(0, 1fr); }

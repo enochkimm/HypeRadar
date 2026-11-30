@@ -20,7 +20,8 @@ const LIVE_EVERY = 5 * 60000;          // re-check ESPN this often while the pag
 const LIVE_STALE = 2 * 60000;          // ...and on a view change if the last check is older than this
 const GROUPS_FIRST = 4;                // sports shown before "Show more sports" in the all-sports view
 const PER_GROUP = 4, GRID = 6, LATEST = 7;
-const TYPE_LABEL = { HeadlineNews: "News", Story: "Story", Video: "Video", Preview: "Preview", Recap: "Recap", Columnist: "Column", Eticket: "Feature" };
+// Only types that tell you something get a tag; plain news (HeadlineNews, Story, unknown) goes untagged.
+const TYPE_LABEL = { Video: "Video", Preview: "Preview", Recap: "Recap", Columnist: "Column", Eticket: "Feature" };
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
@@ -226,8 +227,8 @@ const label = (k) => LEAGUES[k]?.label || k.toUpperCase();
 const lname = (k) => news.app?.leagueMap?.[k]?.name || LEAGUES[k]?.name || k;
 const badge = (k) => `<span class="league-badge" data-lg="${esc(k)}">${leagueGlyph(k, 14)}${esc(label(k))}</span>`;
 const typeTag = (a) => {
-  const t = TYPE_LABEL[a.type] || "News";
-  return `<span class="news-type${a.type === "Video" ? " is-video" : ""}">${a.type === "Video" ? PLAY_SM : ""}${esc(t)}</span>${a.premium ? `<span class="news-type is-plus">ESPN+</span>` : ""}`;
+  const t = TYPE_LABEL[a.type];
+  return `${t ? `<span class="news-type${a.type === "Video" ? " is-video" : ""}">${a.type === "Video" ? PLAY_SM : ""}${esc(t)}</span>` : ""}${a.premium ? `<span class="news-type is-plus">ESPN+</span>` : ""}`;
 };
 const newTag = (a) => (news.fresh.has(a.id) ? `<span class="news-new">New</span>` : "");
 const PLAY = `<span class="news-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7.2v9.6l7.6-4.8z"/></svg></span>`;
