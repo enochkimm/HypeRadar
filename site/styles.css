@@ -518,6 +518,7 @@ li + li .runner::before { content: ""; position: absolute; top: 0; left: 64px; r
   .radar-stage { margin-inline: -4% -6%; }
   .radar { max-width: 680px; }
   .top-pick { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-5); align-items: stretch; }
+  .top-pick:empty { min-height: 320px; }   /* reserve the pick row before data loads, so the rundown never peeks in and jumps */
 }
 @media (max-width: 1023px) {
   .radar { max-width: 560px; }
@@ -526,6 +527,7 @@ li + li .runner::before { content: ""; position: absolute; top: 0; left: 64px; r
   html { scroll-padding-top: 116px; }
   .hero { padding-block: var(--space-8) var(--space-12); gap: var(--space-8); }
   .hero::before { height: 480px; }
+  body[data-view="sport"] .hero-kicker .freshness { flex-basis: 100%; }   /* own line: the row is too tight to wrap predictably */
   .rundown { padding-top: var(--space-4); }
   .section-head { margin-bottom: var(--space-5); }
 }

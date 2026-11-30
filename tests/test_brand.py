@@ -36,3 +36,16 @@ def test_user_agent_names_product():
     from pipeline.http import USER_AGENT
 
     assert USER_AGENT.startswith(f"{config.BRAND_NAME}/")
+
+
+def test_index_prepaint_league_names_match_brand_js():
+    """index.html primes a sport URL's hero before first paint with its own copy of the league names."""
+    html = (ROOT / "site" / "index.html").read_text()
+    src = (ROOT / "site" / "brand.js").read_text()
+    m = re.search(r"var N = (\{[^}]+\});", html)
+    assert m, "pre-paint league map not found in site/index.html"
+    import json
+
+    inline = json.loads(m.group(1))
+    leagues = dict(re.findall(r'^\s*(\w+):\s*\{\s*label:\s*"[^"]+",\s*name:\s*"([^"]+)"', src, re.M))
+    assert inline == leagues

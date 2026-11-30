@@ -404,7 +404,7 @@ img.team-mark { object-fit: contain; background: #fff; padding: 3px; }
           mask: linear-gradient(90deg, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
 }
 .sport-switcher::-webkit-scrollbar { display: none; }
-.sport-switcher { padding-top: 6px; margin-top: -6px; }   /* room for focus rings inside the scroller */
+.sport-switcher { padding-top: 6px; margin-top: -6px; min-height: calc(6px + 36px + var(--space-3)); }   /* room for focus rings; height reserved before the chips render (no layout shift) */
 .sport-switcher .chip:focus-visible { outline-offset: 1px; }
 .sport-switcher > * { scroll-snap-align: start; }
 @media (max-width: 767px) { .nav-links { display: none; } }

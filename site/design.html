@@ -534,11 +534,12 @@
 
     // ---------------------------------------------------------------- motion
     const CURVES = [["spring", "--ease-spring", "--dur-spring", "Default for movement"], ["spring-bouncy", "--ease-spring-bouncy", "--dur-spring", "After a flick or drag"], ["out", "--ease-out", "--dur-slow", "Entering content"], ["standard", "--ease-standard", "--dur-base", "Colour, opacity"]];
-    const bez = { "--ease-out": [.22, 1, .36, 1], "--ease-standard": [.25, .1, .25, 1] };
     function curvePath(v) {
       const raw = cs.getPropertyValue(v).trim(); let pts;
       if (raw.startsWith("linear(")) { const a = raw.slice(7, -1).split(",").map(Number); pts = a.map((y, i) => [i / (a.length - 1), y]); }
-      else { const [x1, y1, x2, y2] = bez[v]; pts = Array.from({ length: 31 }, (_, i) => { const t = i / 30, m = 1 - t; return [3 * m * m * t * x1 + 3 * m * t * t * x2 + t ** 3, 3 * m * m * t * y1 + 3 * m * t * t * y2 + t ** 3]; }); }
+      else { // cubic-bezier(); under reduced motion the springs fall back to a plain curve, so read whatever is set
+        const m = raw.match(/cubic-bezier\(([^)]+)\)/), named = { linear: [0, 0, 1, 1], ease: [.25, .1, .25, 1], "ease-out": [0, 0, .58, 1], "ease-in": [.42, 0, 1, 1], "ease-in-out": [.42, 0, .58, 1] };
+        const [x1, y1, x2, y2] = m ? m[1].split(",").map(Number) : named[raw] || named.linear; pts = Array.from({ length: 31 }, (_, i) => { const t = i / 30, m = 1 - t; return [3 * m * m * t * x1 + 3 * m * t * t * x2 + t ** 3, 3 * m * m * t * y1 + 3 * m * t * t * y2 + t ** 3]; }); }
       return "M" + pts.map(([x, y]) => `${(x * 120).toFixed(1)} ${(60 - y * 50).toFixed(1)}`).join("L");
     }
     $("#motionDemo").insertAdjacentHTML("beforeend", CURVES.map(([k, e, d, u]) =>

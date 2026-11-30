@@ -225,7 +225,7 @@ function thumb(a, glyph = 40) {
   // Fixed 16:9 box (1:1 in compact rows) so nothing jumps while images stream in. No image -> sport glyph.
   const ph = `<span class="news-ph" data-lg="${esc(a.league)}">${leagueGlyph(a.league, glyph)}</span>`;
   const img = a.image?.url
-    ? `<img src="${esc(a.image.url)}" alt="${esc(a.image.alt || "")}" loading="lazy" decoding="async"${a.image.w ? ` width="${a.image.w}" height="${a.image.h}"` : ""}>`
+    ? `<img src="${esc(a.image.url)}" alt="${esc(a.image.alt || "")}" loading="lazy" decoding="async" width="${a.image.w || 1280}" height="${a.image.h || 720}">`
     : "";
   return `<div class="news-thumb${img ? "" : " is-empty"}">${ph}${img}${a.type === "Video" ? PLAY : ""}</div>`;
 }

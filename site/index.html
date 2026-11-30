@@ -56,11 +56,26 @@
         <div class="hero-kicker" id="heroKicker">
           <a class="back-link" id="backAll" href="#/" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4.5L6.5 10l5.5 5.5"/></svg>All sports</a>
           <a class="sport-tag" id="sportTag" href="#/" hidden></a>
-          <p class="freshness t-footnote" id="freshness" aria-live="polite">Loading the latest slate…</p>
+          <p class="freshness t-footnote" id="freshness" aria-live="polite">Loading…</p>
         </div>
         <h1 class="t-hero" id="heroTitle"><span data-brand-tagline>The games worth circling.</span></h1>
         <p class="t-lede" id="lede">Every game in the next two weeks, ranked by hype: what's at stake, how good both sides are, how close it should be, the TV spotlight and the buzz.</p>
       </div>
+      <script>
+        // A sport URL (#/nba) gets its hero before first paint, so nothing reflows when app.js renders (layout shift).
+        // Names mirror LEAGUES in brand.js (tests/test_brand.py checks).
+        (function () {
+          var N = {"nfl":"NFL","cfb":"College Football","nba":"NBA","wnba":"WNBA","mcbb":"College Hoops","nhl":"NHL","mlb":"MLB","epl":"Premier League","ucl":"Champions League","laliga":"LaLiga","seriea":"Serie A","mls":"MLS","ufc":"UFC"};
+          var m = location.hash.match(/^#\/([a-z]+)(\/|$)/), k = m && m[1], name = k && N[k];
+          if (!name) return;
+          var $ = function (id) { return document.getElementById(id); }, b = document.body;
+          b.setAttribute("data-view", "sport"); b.setAttribute("data-lg", k);
+          $("heroTitle").innerHTML = "The biggest <span class=\"accent\">" + name + "</span> games coming up.";
+          $("lede").textContent = "Loading the next " + name + " games, ranked by hype.";
+          $("backAll").hidden = false;
+          $("sportTag").hidden = false; $("sportTag").href = "#/" + k; $("sportTag").textContent = name;
+        })();
+      </script>
 
       <figure class="radar-stage">
         <div class="radar" id="radar" role="group" aria-label="Radar of upcoming games"></div>
