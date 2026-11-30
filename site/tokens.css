@@ -134,6 +134,15 @@
   --blur-thick:   saturate(190%) blur(32px);
   --color-scrim:  light-dark(rgb(8 12 36 / .38), rgb(0 0 0 / .58));
 
+  /* ---------------------------------------------------------------- radar (the signature element)
+     The disc sits on the page like a product shot: a soft cobalt glow behind,
+     a deep drop shadow under it and a glassy bezel ring around the rim. */
+  --radar-disc:   light-dark(#FFFFFF, #0F1430);
+  --radar-bezel:  light-dark(rgb(255 255 255 / .6), rgb(255 255 255 / .05));
+  --radar-glow:   light-dark(rgb(37 65 217 / .16), rgb(59 87 236 / .34));
+  --radar-shadow: drop-shadow(0 28px 56px light-dark(rgb(14 21 68 / .16), rgb(0 0 0 / .6))) drop-shadow(0 2px 6px light-dark(rgb(14 21 68 / .08), rgb(0 0 0 / .4)));
+  --color-knob:   #FFFFFF;   /* switch and slider knobs stay white in both themes, as on iOS */
+
   /* ---------------------------------------------------------------- elevation
      Soft, cobalt-tinted shadows in light; in dark, depth comes from lighter
      surfaces plus a 1px top highlight (--edge-highlight). */
@@ -361,5 +370,7 @@
     --shadow-3: 0 4px 12px rgb(14 21 68 / .08), 0 20px 48px rgb(14 21 68 / .12), 0 0 0 1px rgb(14 21 68 / .04);
     --shadow-4: 0 10px 30px rgb(14 21 68 / .14), 0 40px 90px rgb(14 21 68 / .22);
     --edge-highlight: inset 0 1px 0 rgb(255 255 255 / .7);
+    --radar-disc: #FFFFFF; --radar-bezel: rgb(255 255 255 / .6); --radar-glow: rgb(37 65 217 / .16);
+    --radar-shadow: drop-shadow(0 28px 56px rgb(14 21 68 / .16)) drop-shadow(0 2px 6px rgb(14 21 68 / .08));
   }
 }

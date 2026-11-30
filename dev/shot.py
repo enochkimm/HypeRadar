@@ -1,11 +1,9 @@
 import sys, asyncio, pathlib
 from playwright.async_api import async_playwright
 F = pathlib.Path("/home/claude/fonts")
-ARCH = F / "fontsource-variable-archivo-5.3.0/files/archivo-latin-wdth-normal.woff2"
 INTER = F / "fontsource-variable-inter-5.3.0/files/inter-latin-opsz-normal.woff2"
-BS = {w: F / f"fontsource-big-shoulders-display-5.3.0/files/big-shoulders-display-latin-{w}-normal.woff2" for w in (600, 700, 800, 900)}
-CSS = f"@font-face{{font-family:'Archivo';src:url(/__f/arch.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%}}" + \
-    "@font-face{font-family:'Inter';src:url(/__f/inter.woff2) format('woff2');font-weight:100 900}" + "".join(
+BS = {w: F / f"fontsource-big-shoulders-display-5.3.0/files/big-shoulders-display-latin-{w}-normal.woff2" for w in (700, 800, 900)}
+CSS = "@font-face{font-family:'Inter';src:url(/__f/inter.woff2) format('woff2');font-weight:100 900}" + "".join(
     f"@font-face{{font-family:'Big Shoulders Display';src:url(/__f/bs{w}.woff2) format('woff2');font-weight:{w}}}" for w in BS)
 
 async def main(url, out, w, h, actions):
@@ -16,7 +14,7 @@ async def main(url, out, w, h, actions):
             u = route.request.url
             if "/__f/" not in u: return await route.fulfill(body=CSS, content_type="text/css")
             name = u.rsplit("/", 1)[-1]
-            path = ARCH if name == "arch.woff2" else INTER if name == "inter.woff2" else BS[int(name[2:5])]
+            path = INTER if name == "inter.woff2" else BS[int(name[2:5])]
             await route.fulfill(body=path.read_bytes(), content_type="font/woff2")
         await pg.route("**/fonts.googleapis.com/**", fonts)
         await pg.route("**/__f/**", fonts)

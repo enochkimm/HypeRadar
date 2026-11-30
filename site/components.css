@@ -115,14 +115,16 @@
 .chip .n { font-weight: var(--weight-medium); color: var(--color-ink-3); font-variant-numeric: tabular-nums; }
 .chip:where(:hover) { background: var(--color-fill-2); color: var(--color-ink); }
 .chip:where(:active) { transform: scale(.96); }
-.chip[aria-pressed="true"], .chip[aria-checked="true"] {
+a.chip { text-decoration: none; }
+.chip[aria-pressed="true"], .chip[aria-checked="true"], .chip[aria-current="page"] {
   background: var(--color-ink); color: var(--color-bg); box-shadow: none;
 }
-.chip[aria-pressed="true"] .n { color: inherit; opacity: .7; }
-.chip[aria-pressed="true"] .glyph { color: inherit; }
+.chip:is([aria-pressed="true"], [aria-current="page"]) .n { color: inherit; opacity: .7; }
+.chip:is([aria-pressed="true"], [aria-current="page"]) .glyph { color: inherit; }
 /* league chip selected: tint + league accent ring, keeps identity visible */
-.chip[data-league][aria-pressed="true"] { background: var(--lg-tint); color: var(--lg); box-shadow: inset 0 0 0 1.5px var(--lg); }
-.chip[data-league][aria-pressed="true"] .glyph { color: var(--lg); }
+.chip[data-league]:is([aria-pressed="true"], [aria-current="page"]) { background: var(--lg-tint); color: var(--lg); box-shadow: inset 0 0 0 1.5px var(--lg); }
+.chip[data-league]:is([aria-pressed="true"], [aria-current="page"]) .glyph { color: var(--lg); }
+.chip.is-empty { opacity: .55; }   /* league has games, just none in this time window */
 .chip:where(:disabled) { opacity: .4; cursor: default; }
 
 .league-badge {
@@ -237,7 +239,7 @@ img.team-mark { object-fit: contain; background: #fff; padding: 3px; }
 }
 .switch::after {
   content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%;
-  background: #fff; box-shadow: 0 2px 4px rgb(0 0 0 / .18), 0 0 0 .5px rgb(0 0 0 / .06);
+  background: var(--color-knob); box-shadow: 0 2px 4px rgb(0 0 0 / .18), 0 0 0 .5px rgb(0 0 0 / .06);
   transition: transform var(--dur-spring) var(--ease-spring);
 }
 .switch:checked { background: var(--color-accent-fill); }
@@ -385,6 +387,11 @@ img.team-mark { object-fit: contain; background: #fff; padding: 3px; }
 .nav-bar { display: flex; align-items: center; gap: var(--space-4); height: 56px; max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
 .wordmark { display: inline-flex; align-items: center; gap: 10px; color: var(--color-ink); text-decoration: none; font-family: var(--font-display); font-weight: var(--weight-bold); font-size: 1.1875rem; letter-spacing: -0.022em; }
 .wordmark-tile { width: 28px; height: 28px; flex: none; border-radius: 8px; box-shadow: 0 0 0 1px var(--color-separator); }
+/* the mark drawn from tokens (pages can also inline fills, as design.html does) */
+.wordmark-tile .mark-tile  { fill: var(--color-brand); }
+.wordmark-tile .mark-inner { fill: none; stroke: var(--color-on-brand-2); stroke-width: 1.4; opacity: .75; }
+.wordmark-tile .mark-ring  { fill: none; stroke: var(--color-on-brand); stroke-width: 2.2; stroke-linecap: round; }
+.wordmark-tile .mark-blip  { fill: var(--color-signal); }
 .nav-links { display: flex; gap: var(--space-1); margin-left: var(--space-4); }
 .nav-links a { padding: 8px 12px; border-radius: var(--radius-pill); color: var(--color-ink-2); text-decoration: none; font-size: var(--type-footnote-size); font-weight: var(--weight-medium); }
 .nav-links a:hover { color: var(--color-ink); background: var(--color-fill-1); }

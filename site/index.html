@@ -1,48 +1,68 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="ds-base">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HypeRadar: the games worth watching</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- The product name lives in site/brand.js (BRAND). Static copies below are for crawlers and link previews,
+       which don't run JavaScript: keep them in sync when the name changes (tests/test_brand.py checks). -->
+  <title>Circled: the games worth circling</title>
   <meta name="description" content="Every big game in the next two weeks across the NFL, NBA, NHL, MLB, college sports, top soccer leagues and UFC, ranked by hype and explained.">
-  <meta name="theme-color" content="#14205E">
-  <meta property="og:title" content="HypeRadar">
-  <meta property="og:description" content="The week's biggest games, ranked by hype and explained.">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F4F6FA">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#070B1F">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Circled">
+  <meta property="og:title" content="Circled: the games worth circling">
+  <meta property="og:description" content="The biggest games coming up across 13 leagues, ranked by hype and explained.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Circled: the games worth circling">
+  <meta name="twitter:description" content="The biggest games coming up across 13 leagues, ranked by hype and explained.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&family=Big+Shoulders+Display:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Big+Shoulders+Display:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="components.css">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="app.js"></script>
 </head>
-<body>
-  <a class="skip" href="#rundown">Skip to the rundown</a>
+<body data-view="all">
+  <a class="btn btn-primary skip" href="#rundown">Skip to the rundown</a>
 
-  <header class="masthead">
-    <a class="wordmark" href="./" aria-label="HypeRadar home">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" /><circle cx="16" cy="16" r="8.5" /><path d="M16 16 L28 9" /><circle class="blip" cx="22" cy="11.5" r="2.6" /></svg>
-      <span>HypeRadar</span>
-    </a>
-    <p class="freshness" id="freshness" aria-live="polite">Loading the latest slate…</p>
-    <button class="btn btn-ghost" id="tuneBtn" aria-haspopup="dialog" aria-controls="tune">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h9M15 6h2M3 14h3M9 14h8"/><circle cx="13.5" cy="6" r="1.8"/><circle cx="7.5" cy="14" r="1.8"/></svg>
-      Tune the score
-    </button>
-  </header>
+  <nav class="nav" id="nav" aria-label="Primary">
+    <div class="nav-bar">
+      <a class="wordmark" href="#/" data-brand-label aria-label="Circled home">
+        <svg class="wordmark-tile" viewBox="0 0 32 32" aria-hidden="true"><rect class="mark-tile" width="32" height="32" rx="8"/><circle class="mark-inner" cx="16" cy="16" r="5"/><path class="mark-ring" d="M24.1 9.2A10 10 0 1 0 25.5 14.3"/><circle class="mark-blip" cx="25.1" cy="11.8" r="2.7"/></svg>
+        <span data-brand>Circled</span>
+      </a>
+      <a class="nav-sport" id="navSport" href="#/" hidden></a>
+      <div class="nav-actions">
+        <button class="btn btn-sm tune-btn" id="tuneBtn" type="button" aria-haspopup="dialog" aria-controls="tune">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+          <span class="tune-label">Tune the score</span>
+        </button>
+      </div>
+    </div>
+    <div class="sport-switcher" id="leagueChips" aria-label="Sports"></div>
+  </nav>
 
   <main>
-    <section class="hero" aria-labelledby="heroTitle">
+    <section class="hero" id="hero" aria-labelledby="heroTitle">
       <div class="hero-copy">
-        <h1 id="heroTitle">The biggest games coming up, ranked by hype.</h1>
-        <p class="lede" id="lede">Every game in the next two weeks, scored on what's at stake, how good both sides are, how close it should be, who's televising it and how much people are talking about it.</p>
+        <div class="hero-kicker" id="heroKicker">
+          <a class="sport-tag" id="sportTag" href="#/" hidden></a>
+          <p class="freshness t-footnote" id="freshness" aria-live="polite">Loading the latest slate…</p>
+        </div>
+        <h1 class="t-hero" id="heroTitle"><span data-brand-tagline>The games worth circling.</span></h1>
+        <p class="t-lede" id="lede">Every game in the next two weeks, scored on what's at stake, how good both sides are, how close it should be, who's televising it and how much people are talking about it.</p>
       </div>
 
-      <figure class="radar-wrap">
-        <div class="radar" id="radar" role="img" aria-label="Radar of upcoming games"></div>
+      <figure class="radar-stage">
+        <div class="radar" id="radar" role="group" aria-label="Radar of upcoming games"></div>
         <figcaption class="radar-key">
-          <span>Closer to the centre starts sooner.</span>
+          <span>Closer to the centre starts sooner</span>
           <span class="heat-key" aria-hidden="true"><i></i></span>
-          <span>Hotter dot, more hype.</span>
+          <span>Hotter dot, more hype</span>
         </figcaption>
         <div class="tip" id="tip" role="tooltip" hidden></div>
       </figure>
@@ -50,75 +70,95 @@
       <aside class="top-pick" id="topPick" aria-label="Top of the radar"></aside>
     </section>
 
-    <section class="controls" aria-label="Filters">
-      <div class="chips" id="leagueChips" role="group" aria-label="Leagues"></div>
-      <div class="control-row">
-        <div class="seg" id="windowSeg" role="radiogroup" aria-label="Time window">
-          <button role="radio" data-hours="24">24 hours</button>
-          <button role="radio" data-hours="72">3 days</button>
-          <button role="radio" data-hours="168">7 days</button>
-          <button role="radio" data-hours="336">14 days</button>
-        </div>
-        <label class="search">
-          <span class="sr">Search teams</span>
-          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/></svg>
-          <input id="search" type="search" placeholder="Search a team, player or city" autocomplete="off">
-        </label>
-        <div class="toggles">
-          <label class="toggle"><input type="checkbox" id="favOnly"><span>My teams</span></label>
-          <label class="toggle"><input type="checkbox" id="showFinal"><span>Show finished</span></label>
-          <label class="sort">
-            <span class="sr">Sort by</span>
-            <select id="sort">
-              <option value="hype">Sort by hype</option>
-              <option value="time">Sort by start time</option>
-            </select>
-          </label>
-        </div>
-      </div>
-    </section>
+    <!-- Run 3: per-sport news renders here (see dev/HANDOFF.md, Run 2 › Notes for Run 3). Hidden until filled. -->
+    <section class="sport-panel" id="sportPanel" aria-labelledby="sportPanelTitle" hidden></section>
 
-    <section class="rundown" id="rundown" aria-labelledby="rundownTitle">
-      <div class="rundown-head">
-        <h2 id="rundownTitle">The rundown</h2>
+    <section class="rundown" id="rundown" aria-labelledby="rundownTitle" tabindex="-1">
+      <header class="section-head">
+        <h2 class="t-title1" id="rundownTitle">The rundown</h2>
         <p id="count" class="count" aria-live="polite"></p>
+      </header>
+
+      <div class="toolbar" role="group" aria-label="Filters">
+        <div class="segmented" id="windowSeg" role="radiogroup" aria-label="Time window" style="--n:4; --i:2">
+          <span class="segmented-thumb" aria-hidden="true"></span>
+          <button type="button" role="radio" data-hours="24">24 hours</button>
+          <button type="button" role="radio" data-hours="72">3 days</button>
+          <button type="button" role="radio" data-hours="168">7 days</button>
+          <button type="button" role="radio" data-hours="336">14 days</button>
+        </div>
+        <label class="search-field">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/></svg>
+          <span class="sr-only">Search teams</span>
+          <input id="search" type="search" placeholder="Search a team, player or city" autocomplete="off" enterkeyhint="search">
+          <button class="icon-btn clear" id="clearSearch" type="button" aria-label="Clear search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </label>
+        <div class="toolbar-end">
+          <label class="switch-row"><input type="checkbox" role="switch" class="switch" id="favOnly">My teams</label>
+          <label class="switch-row"><input type="checkbox" role="switch" class="switch" id="showFinal">Show finished</label>
+          <div class="segmented" id="sortSeg" role="radiogroup" aria-label="Sort by" style="--n:2; --i:0">
+            <span class="segmented-thumb" aria-hidden="true"></span>
+            <button type="button" role="radio" data-sort="hype">By hype</button>
+            <button type="button" role="radio" data-sort="time">By time</button>
+          </div>
+        </div>
       </div>
+
       <ol class="games" id="games"></ol>
-      <button class="btn more" id="more" hidden>Show more games</button>
+      <button class="btn more" id="more" type="button" hidden>Show more games</button>
     </section>
 
     <section class="method" id="method" aria-labelledby="methodTitle">
-      <h2 id="methodTitle">How the hype score works</h2>
-      <p>Each game gets five signals between 0 and 100. The hype score is their weighted average, and you can change the weights with <button class="linkish" data-open-tune>Tune the score</button>.</p>
-      <dl class="signals-explained" id="signalsExplained"></dl>
+      <header class="section-head is-stacked">
+        <p class="t-eyebrow">How it works</p>
+        <h2 class="t-title1" id="methodTitle">Five signals. One score.<br>Every reason shown.</h2>
+        <p class="t-lede">Each game gets five signals between 0 and 100. The hype score is their weighted average, and you decide the weights.</p>
+        <button class="btn" type="button" data-open-tune>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+          Tune the score
+        </button>
+      </header>
+      <ol class="signal-tiles" id="signalsExplained"></ol>
       <p class="sources">Schedules, records, rankings, odds and TV listings come from ESPN. Buzz comes from Wikipedia page views and Google News coverage. The data refreshes every three hours through GitHub Actions; live scores update in your browser while games are on.</p>
     </section>
   </main>
 
   <footer class="foot">
-    <p>HypeRadar is an open-source project. <a href="https://github.com/enochkimm/HypeRadar">See the code on GitHub</a>, or grab the raw data at <a href="data/hype.json">data/hype.json</a>.</p>
+    <div class="foot-inner">
+      <a class="wordmark" href="#/" data-brand-label aria-label="Circled home">
+        <svg class="wordmark-tile" viewBox="0 0 32 32" aria-hidden="true"><rect class="mark-tile" width="32" height="32" rx="8"/><circle class="mark-inner" cx="16" cy="16" r="5"/><path class="mark-ring" d="M24.1 9.2A10 10 0 1 0 25.5 14.3"/><circle class="mark-blip" cx="25.1" cy="11.8" r="2.7"/></svg>
+        <span data-brand>Circled</span>
+      </a>
+      <p><span data-brand>Circled</span> is an open-source project. <a href="https://github.com/enochkimm/HypeRadar">See the code on GitHub</a>, grab the raw data at <a href="data/hype.json">data/hype.json</a>, or browse the <a href="design.html">design system</a>. Not affiliated with any league, team or data source.</p>
+    </div>
   </footer>
 
-  <dialog class="detail" id="detail" aria-labelledby="detailTitle"></dialog>
+  <dialog class="sheet detail" id="detail" aria-labelledby="detailTitle"></dialog>
 
-  <dialog class="tune" id="tune" aria-labelledby="tuneTitle">
-    <form method="dialog" class="tune-inner">
-      <div class="tune-head">
-        <h2 id="tuneTitle">Tune the score</h2>
-        <button class="icon-btn" value="close" aria-label="Close">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+  <dialog class="sheet tune" id="tune" aria-labelledby="tuneTitle">
+    <form method="dialog" class="tune-form">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 class="t-title3" id="tuneTitle">Tune the score</h2>
+        <button class="icon-btn is-filled" value="close" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
-      <p class="tune-note">Choose what makes a game worth watching to you. The rankings update as you drag.</p>
-      <div class="presets" id="presets" role="group" aria-label="Presets"></div>
-      <div class="sliders" id="sliders"></div>
-      <div class="tune-foot">
-        <button type="button" class="btn btn-ghost" id="resetWeights">Reset to default</button>
+      <div class="sheet-body">
+        <p class="tune-note">Choose what makes a game worth watching to you. The rankings update as you drag.</p>
+        <div class="mix" id="mix" aria-hidden="true"></div>
+        <div class="presets" id="presets" role="group" aria-label="Presets"></div>
+        <div class="sliders" id="sliders"></div>
+      </div>
+      <div class="sheet-foot">
+        <button type="button" class="btn" id="resetWeights">Reset to default</button>
         <button class="btn btn-primary" value="close">Done</button>
       </div>
     </form>
   </dialog>
 
-  <noscript><p class="noscript">HypeRadar needs JavaScript to draw the radar and rank games.</p></noscript>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <noscript><p class="noscript">Circled needs JavaScript to draw the radar and rank games.</p></noscript>
 </body>
 </html>
