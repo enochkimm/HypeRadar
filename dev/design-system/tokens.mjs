@@ -158,7 +158,7 @@ export const OTHER = {
   layout: {
     note: "Page-level measures.",
     tokens: [
-      ["wrap", "1200px", "Content max width."],
+      ["wrap", "1400px", "Content max width."],
       ["gutter", "clamp(20px, 4vw, 48px)", "Page side padding."],
       ["section-gap", "clamp(80px, 10vw, 160px)", "Space between major sections. Apple-scale air: never squeeze it."],
       ["measure", "66ch", "Longest line of body copy."],

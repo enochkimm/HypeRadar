@@ -39,7 +39,6 @@ main > section { max-width: var(--wrap); margin: 0 auto; padding-inline: var(--g
 }
 .nav-sport::before { content: ""; width: 1.5px; height: 20px; margin-right: var(--space-1); border-radius: 1px; background: var(--color-separator-strong); transform: rotate(16deg); }
 .nav-sport:hover { color: var(--lg); background: var(--lg-tint); }
-.nav-sport .glyph { width: 20px; height: 20px; }
 .nav-sport span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @keyframes crumb-in { from { opacity: 0; transform: translateX(calc(-8px * var(--motion-distance))); } }
 /* the selected sport draws its colour along the bottom edge of the nav */

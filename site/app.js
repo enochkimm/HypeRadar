@@ -265,7 +265,7 @@ function renderChips() {
   for (const lg of state.data.leagues) {
     const n = counts[lg.key] || 0, on = state.leagues.has(lg.key);
     if (!lg.count && !on && !hasNews(lg.key)) continue; // off-season sports show up only if they have news
-    chips.push(`<a class="chip${n ? "" : " is-empty"}" href="#/${lg.key}" data-league="${lg.key}" data-lg="${lg.key}"${on ? ' aria-current="page"' : ""}>${leagueGlyph(lg.key, 16)}${esc(lg.name)} <span class="n">${n}</span></a>`);
+    chips.push(`<a class="chip${n ? "" : " is-empty"}" href="#/${lg.key}" data-league="${lg.key}" data-lg="${lg.key}"${on ? ' aria-current="page"' : ""}>${esc(lg.name)} <span class="n">${n}</span></a>`);
   }
   const bar = $("#leagueChips");
   bar.innerHTML = chips.join("");
@@ -304,10 +304,10 @@ function renderHero(games) {
     navSport.href = routeHash([one]);
     navSport.setAttribute("aria-current", "page");
     navSport.setAttribute("aria-label", `${name}: current sport`);
-    navSport.innerHTML = `${leagueGlyph(one, 20)}<span>${esc(LEAGUES[one]?.label || name)}</span>`;
+    navSport.innerHTML = `<span>${esc(LEAGUES[one]?.label || name)}</span>`;
     tag.hidden = false;
     tag.href = routeHash([one]);
-    tag.innerHTML = `${leagueGlyph(one, 16)}${esc(name)}`;
+    tag.textContent = name;
     $("#heroTitle").innerHTML = `The biggest <em class="accent-serif accent">${esc(name)}</em> games coming up.`;
     $("#lede").textContent = !hasAny
       ? `No ${name} games are on the schedule right now. They'll show up here as soon as ESPN lists them.`
