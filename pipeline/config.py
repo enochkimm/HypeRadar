@@ -15,6 +15,13 @@ class League:
     college: bool = False
 
 
+# Product name (working name from the v3 redesign; see docs/NAMING.md). Keep in sync with BRAND in
+# site/brand.js: tests/test_brand.py fails if they drift. The GitHub repo keeps the name HypeRadar.
+BRAND_NAME = "Circled"
+BRAND_TAGLINE = "The games worth circling."
+BRAND_VERSION = "3.0"
+REPO_URL = "https://github.com/enochkimm/HypeRadar"
+
 LEAGUES = [
     League("nfl", "football", "nfl", "NFL", "nfl"),
     League("cfb", "football", "college-football", "College Football", "college", params=(("groups", "80"),), college=True),

@@ -4,7 +4,9 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-USER_AGENT = "HypeRadar/2.0 (https://github.com/enochkimm/HypeRadar; sports hype tracker)"
+from .config import BRAND_NAME, BRAND_VERSION, REPO_URL
+
+USER_AGENT = f"{BRAND_NAME}/{BRAND_VERSION} ({REPO_URL}; sports hype tracker)"
 
 
 def make_session() -> requests.Session:

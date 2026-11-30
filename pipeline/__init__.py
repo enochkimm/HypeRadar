@@ -1,1 +1,1 @@
-"""HypeRadar data pipeline."""
+"""Circled (repo: HypeRadar) data pipeline."""

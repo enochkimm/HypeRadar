@@ -1,11 +1,13 @@
-# HypeRadar
+# Circled
 
-**The biggest games coming up, ranked by hype.** Live at **https://enochkimm.github.io/HypeRadar/**
+**The games worth circling.** The biggest games coming up, ranked by hype. Live at **https://enochkimm.github.io/HypeRadar/**
 
-HypeRadar scans the next two weeks of games across the NFL, NBA, WNBA, NHL, MLB, college football, men's college basketball, the Premier League, Champions League, LaLiga, Serie A, MLS and UFC. It gives every game a hype score from 0 to 100 and tells you why.
+> *Circled* is the working name from the v3 redesign (see [docs/NAMING.md](docs/NAMING.md)); the repository is still called HypeRadar. The name is set in one place for the site (`BRAND` in [`site/brand.js`](site/brand.js)) and one for the pipeline (`BRAND_NAME` in [`pipeline/config.py`](pipeline/config.py)).
+
+Circled scans the next two weeks of games across the NFL, NBA, WNBA, NHL, MLB, college football, men's college basketball, the Premier League, Champions League, LaLiga, Serie A, MLS and UFC. It gives every game a hype score from 0 to 100 and tells you why.
 
 - **The radar** puts every upcoming game on one screen. Each league gets a slice, distance from the centre is how soon the game starts, and the hotter the dot, the bigger the game.
-- **The rundown** ranks games by hype or by start time. Filter by league, time window (24 hours to 14 days) or search for a team, player or city.
+- **The rundown** ranks games by hype or by start time. Pick a sport from the switcher (each sport has its own view and link, like `#/nba`), a time window (24 hours to 14 days) or search for a team, player or city.
 - **Every score explains itself**, with a five-signal breakdown, plain-English reasons ("SEC Championship", "Near coin-flip odds", "Rams searches up 2.3× on Wikipedia"), the betting line, TV, players to watch, the latest headlines and two weeks of search traffic.
 - **Tune the score** to what you care about with sliders or presets (Big stakes, Nail-biters, Best teams, Talk of the town). The rankings update as you drag.
 - **My games**: save games and follow teams. Everything is stored in your browser.
@@ -79,4 +81,4 @@ Add a `League(...)` entry to `LEAGUES` in `pipeline/config.py` using ESPN's spor
 
 The original Streamlit version (Reddit, Mastodon and YouTube scraping plus GPT guesses) is preserved at the [`v1-streamlit`](https://github.com/enochkimm/HypeRadar/tree/v1-streamlit) branch.
 
-Data sources: ESPN's public scoreboard API, the Wikimedia page views API and Google News RSS. HypeRadar isn't affiliated with any of them.
+Data sources: ESPN's public scoreboard API, the Wikimedia page views API and Google News RSS. Circled isn't affiliated with any of them.
