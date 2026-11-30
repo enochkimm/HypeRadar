@@ -10,7 +10,7 @@ v3 evolves the HypeRadar look; it doesn't replace it. The cobalt ink, field grey
 | --- | --- |
 | `site/tokens.css` | Every token as a CSS custom property. Light and dark in one place via `light-dark()`. No selectors except `:root`, `[data-theme]` and the accessibility media queries. |
 | `site/components.css` | The components below, built only from tokens. Low specificity so pages can lay them out freely. |
-| `site/brand.js` | `BRAND` (the product name, in one place), `LEAGUES` (label, name, glyph per league), `leagueGlyph()`, `heatStep()`, `BREAKPOINTS`, `applyBrand()`. |
+| `site/brand.js` | `BRAND` (the product name, in one place), `LEAGUES` (label, name, glyph per league), `leagueGlyph()`, `heatStep()`, `applyBrand()`. |
 | `site/design.html` | The living style guide. `?theme=dark` or `?theme=light` forces a theme for screenshots. |
 | `dev/contrast.py` | Checks 254 colour pairs against WCAG thresholds in both themes. Run it after any colour change. |
 
@@ -143,9 +143,9 @@ Line length: body ≤ `--measure` (66ch); ledes and card text ≤ `--measure-nar
 
 ### Spacing, layout, breakpoints
 
-- Scale: `--space-1` 4 · `2` 8 · `3` 12 · `4` 16 · `5` 20 · `6` 24 · `8` 32 · `10` 40 · `12` 48 · `16` 64 · `20` 80 · `24` 96 · `32` 128.
+- Scale: `--space-1` 4 · `2` 8 · `3` 12 · `4` 16 · `5` 20 · `6` 24 · `8` 32 · `10` 40 · `12` 48 · `16` 64 · `20` 80. Larger gaps use `--section-gap` (64–128px, fluid).
 - `--gutter` clamp(20px, 4vw, 48px) page sides · `--section-gap` clamp(64px, 9vw, 128px) between sections · `--wrap` 1200px · `--hit-min` 44px touch target.
-- Breakpoints (mobile-first, `min-width`): sm 480 · md 768 · lg 1024 · xl 1280. Tokens `--bp-*` are reference values. Use the numbers in `@media` and `BREAKPOINTS` in JS.
+- Breakpoints (mobile-first, `min-width`): sm 480 · md 768 · lg 1024 · xl 1280. Tokens `--bp-*` are reference values (custom properties don't work inside `@media`): use the numbers in `@media` and `matchMedia`.
 
 ### Radii
 
@@ -169,13 +169,13 @@ Line length: body ≤ `--measure` (66ch); ledes and card text ≤ `--measure-nar
 | `--dur-sweep` | 9s | One radar turn |
 | `--ease-spring` | `linear(…)` | Default for anything that moves: damping 1.0, response 0.4s, no overshoot |
 | `--ease-spring-bouncy` | `linear(…)` | Only after a flick or drag: damping 0.8, ~1.5% overshoot |
-| `--ease-out` / `--ease-standard` / `--ease-in` / `--ease-in-out` | cubic-bezier | Entrances / colour and opacity / exits / reversible |
+| `--ease-out` / `--ease-standard` / `--ease-in-out` | cubic-bezier | Entrances / colour and opacity / reversible |
 
 Rules: feedback on pointer-down, never on click. Enter and exit along the same path (the sheet rises from the bottom on phones and drops back there). Animate only `transform` and `opacity`. Multiply translate distances by `--motion-distance`. Under `prefers-reduced-motion` it becomes 0, durations shrink to 150ms, springs become plain `ease`, and the radar sweep and live pulse stop.
 
 ### Layers
 
-`--z-sticky` 100 (filter bar) · `--z-nav` 200 · `--z-popover` 300 (radar tooltip, menus) · `--z-scrim` 400 · `--z-sheet` 500 · `--z-toast` 600 · `--z-skip` 700.
+`--z-nav` 200 · `--z-popover` 300 (radar tooltip, menus) · `--z-toast` 600 · `--z-skip` 700. Sheets are `<dialog>`s in the browser's top layer, so they need no z-index.
 
 ## Components
 

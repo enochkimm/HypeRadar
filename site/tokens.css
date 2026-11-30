@@ -66,7 +66,6 @@
   --color-fill-3:  light-dark(rgb(14 21 68 / .13), rgb(255 255 255 / .16));
   --color-separator:        light-dark(rgb(14 21 68 / .12), rgb(255 255 255 / .11));
   --color-separator-strong: light-dark(rgb(14 21 68 / .24), rgb(255 255 255 / .22));
-  --color-separator-opaque: light-dark(#D9DEE9, #262C4A);
   --color-control-thumb:    light-dark(#FFFFFF, #3A4268);   /* segmented-control thumb */
 
   /* ---------------------------------------------------------------- the heat ramp (hype)
@@ -79,7 +78,6 @@
   --heat-3: #FF9A2E;                        /* 76    hot */
   --heat-4: #F2542D;                        /* 90+   red hot */
   --heat-gradient: linear-gradient(90deg, var(--heat-0), var(--heat-1) 54.5%, var(--heat-2) 55%, var(--heat-3) 76%, var(--heat-4) 90%);
-  --heat-glow: 0 0 0 4px rgb(242 84 45 / .18);  /* ring around a 90+ blip */
 
   /* ---------------------------------------------------------------- score signals (the five-signal breakdown) */
   --signal-stakes:    light-dark(#9A6B00, #F0BF3A);
@@ -162,11 +160,9 @@
   --font-numeric: "Big Shoulders Display", "SF Pro Display", "Arial Narrow", var(--font-display);
   --font-mono:    ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
-  --weight-heavy: 800;
 
   /* Type scale: size / leading / tracking travel together. Tracking tightens
      as size grows (Apple's optical rule); leading tightens too. */
@@ -232,7 +228,6 @@
   --measure-narrow: 46ch;   /* ledes, card text */
 
   /* ---------------------------------------------------------------- spacing (4/8 scale) */
-  --space-0: 0;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -244,12 +239,9 @@
   --space-12: 48px;
   --space-16: 64px;
   --space-20: 80px;
-  --space-24: 96px;
-  --space-32: 128px;
   --gutter: clamp(20px, 4vw, 48px);            /* page side padding */
   --section-gap: clamp(64px, 9vw, 128px);      /* between major sections */
   --wrap: 1200px;                              /* content max width */
-  --wrap-wide: 1440px;
   --hit-min: 44px;                             /* minimum touch target */
 
   /* ---------------------------------------------------------------- radii
@@ -277,7 +269,6 @@
 
   --ease-standard: cubic-bezier(.25, .1, .25, 1);
   --ease-out: cubic-bezier(.22, 1, .36, 1);
-  --ease-in: cubic-bezier(.4, 0, 1, 1);
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
   --ease-spring: linear(0, 0.082, 0.243, 0.413, 0.562, 0.682, 0.774, 0.841, 0.89, 0.925, 0.949, 0.965, 0.977, 0.984, 0.99, 0.993, 0.995, 0.997, 0.998, 0.999, 1);
   --ease-spring-bouncy: linear(0, 0.082, 0.256, 0.448, 0.621, 0.76, 0.861, 0.93, 0.974, 0.999, 1.011, 1.015, 1.015, 1.013, 1.01, 1.007, 1.004, 1.003, 1.001, 1.001, 1);
@@ -285,20 +276,16 @@
   --motion-distance: 1;   /* multiply translate offsets by this; 0 under reduced motion */
 
   /* ---------------------------------------------------------------- layers */
-  --z-base: 0;
-  --z-raised: 1;
-  --z-sticky: 100;     /* sticky filter bar */
   --z-nav: 200;        /* frosted top nav */
   --z-popover: 300;    /* tooltips on the radar, menus */
-  --z-scrim: 400;
-  --z-sheet: 500;      /* dialogs, sheets */
   --z-toast: 600;
   --z-skip: 700;       /* skip link always on top */
 
   /* ---------------------------------------------------------------- breakpoints
-     Custom properties can't be used inside @media, so these are the
-     reference values; use the px numbers in media queries and mirror them in
-     JS (BREAKPOINTS in site/brand.js). Mobile first: min-width queries.
+     Custom properties can't be used inside @media, so these are reference
+     values: use the px numbers in media queries (and in JS matchMedia).
+     Mobile first: min-width queries. Dialogs and sheets sit in the browser's
+     top layer, so they need no z-index.
        sm 480 · md 768 · lg 1024 · xl 1280 */
   --bp-sm: 480px;
   --bp-md: 768px;
@@ -355,7 +342,7 @@
     --color-accent-tint: #E6EBFC; --color-focus: #2541D9;
     --color-live: #C7361A; --color-danger: #B4231A; --color-danger-tint: #FDE8E6; --color-success: #127A3E;
     --color-fill-1: rgb(14 21 68 / .05); --color-fill-2: rgb(14 21 68 / .08); --color-fill-3: rgb(14 21 68 / .13);
-    --color-separator: rgb(14 21 68 / .12); --color-separator-strong: rgb(14 21 68 / .24); --color-separator-opaque: #D9DEE9; --color-control-thumb: #FFFFFF;
+    --color-separator: rgb(14 21 68 / .12); --color-separator-strong: rgb(14 21 68 / .24); --color-control-thumb: #FFFFFF;
     --heat-0: #CBD1E3;
     --signal-stakes: #9A6B00; --signal-quality: #2541D9; --signal-closeness: #6A47E8; --signal-spotlight: #14205E; --signal-buzz: #C7361A;
     --lg-nfl: #C03B41; --lg-nfl-tint: #FFE9E7; --lg-cfb: #8F6304; --lg-cfb-tint: #FCEEDA; --lg-nba: #AD5108; --lg-nba-tint: #FFEBDF;

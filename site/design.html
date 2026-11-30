@@ -522,7 +522,7 @@
       `<figure><span class="num num-l" style="color:var(--color-ink-3)">17<span style="color:var(--color-ink-4)">–</span>21</span><figcaption>live score</figcaption></figure>`;
 
     // ---------------------------------------------------------------- spacing, radii, elevation, materials
-    $("#spaceScale").innerHTML = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24, 32].map((s) => {
+    $("#spaceScale").innerHTML = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20].map((s) => {
       const px = parseInt(cs.getPropertyValue(`--space-${s}`)); return `<div class="space-row"><code>--space-${s}</code><span>${px}px</span><i style="width:${px * 2}px;max-width:100%"></i></div>`;
     }).join("");
     $("#radiusScale").innerHTML = [["xs", "tags"], ["sm", "tiles"], ["md", "rows, thumbs"], ["lg", "cards"], ["xl", "hero, sheets"], ["2xl", "feature tiles"], ["pill", "buttons, chips"]].map(([k, u]) =>
@@ -549,7 +549,7 @@
       [["--dur-instant", "press feedback"], ["--dur-fast", "hover, colour"], ["--dur-base", "toggles, chips"], ["--dur-slow", "cards, sheets"], ["--dur-spring", "spring settle time"], ["--dur-sweep", "radar sweep turn"], ["--press-scale", "scale on :active"]]
         .map(([t, u]) => row([`<code>${t}</code>`, cs.getPropertyValue(t).trim(), u])).join("") + `</tbody>`;
     $("#layerTable").innerHTML = `<thead><tr><th>Layer</th><th>z</th><th>Breakpoint</th><th>min-width</th></tr></thead><tbody>` +
-      [["sticky", "md"], ["nav", "lg"], ["popover", "xl"], ["scrim", "sm"], ["sheet", ""], ["toast", ""], ["skip", ""]].map(([z, b]) =>
+      [["nav", "sm"], ["popover", "md"], ["toast", "lg"], ["skip", "xl"]].map(([z, b]) =>
         row([`<code>--z-${z}</code>`, cs.getPropertyValue(`--z-${z}`).trim(), b ? `<code>--bp-${b}</code>` : "", b ? cs.getPropertyValue(`--bp-${b}`).trim() : ""])).join("") + `</tbody>`;
 
     // ---------------------------------------------------------------- components

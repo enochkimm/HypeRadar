@@ -134,7 +134,6 @@ a.chip { text-decoration: none; }
   white-space: nowrap;
 }
 .league-badge .glyph { width: 14px; height: 14px; stroke-width: 1.8; }
-.league-badge.is-plain { background: none; padding: 0; height: auto; }
 
 /* per-league binding: put data-lg="nfl" on any element to set --lg/--lg-tint */
 [data-lg="nfl"]    { --lg: var(--lg-nfl);    --lg-tint: var(--lg-nfl-tint); }

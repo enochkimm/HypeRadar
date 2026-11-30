@@ -18,9 +18,6 @@ export function applyBrand(root = document) {
   for (const el of root.querySelectorAll("[data-brand-label]")) el.setAttribute("aria-label", `${BRAND.name} home`);
 }
 
-// Mirrors the breakpoint tokens in tokens.css (custom properties can't be used in @media).
-export const BREAKPOINTS = { sm: 480, md: 768, lg: 1024, xl: 1280 };
-
 // Sport identity. Keys match pipeline/config.py LEAGUES. Colours live in tokens.css as
 // --lg-<key> and --lg-<key>-tint. Glyphs are original 20×20 line drawings
 // (stroke: currentColor, stroke-width 1.6, round caps/joins, no fill unless noted):
