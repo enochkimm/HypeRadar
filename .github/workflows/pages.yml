@@ -51,6 +51,10 @@ jobs:
       - uses: actions/configure-pages@v5
         if: github.ref == 'refs/heads/main'
 
+      - name: Version the site's scripts and styles (so browsers never mix old and new files)
+        if: github.ref == 'refs/heads/main'
+        run: python dev/stamp.py site "${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}"
+
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main'
         with:

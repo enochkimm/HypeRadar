@@ -106,6 +106,7 @@ function hype(g) {
 function parseRoute(hash = location.hash) {
   const legacy = hash.match(/^#g=(.+)$/);
   if (legacy) return { sports: null, game: decodeURIComponent(legacy[1]), legacy: true }; // null = keep the current view
+  if (hash.length > 1 && !hash.startsWith("#/")) return { sports: null, game: null, legacy: false }; // a page anchor (#rundown), not a route: keep the view
   const path = hash.startsWith("#/") ? hash.slice(2) : "";
   const segs = path.split("/").filter(Boolean);
   let sports = [], game = null;
@@ -766,6 +767,17 @@ function bind() {
   document.addEventListener("click", (e) => {
     const t = e.target.closest("button, a, [data-open], [data-route], .blip");
     if (!t) return;
+    // In-page links (#rundown, #method) scroll without touching the URL, so a sport page stays a sport page.
+    const href = t.matches("a[href^='#']") && t.getAttribute("href");
+    if (href && href.length > 1 && !href.startsWith("#/")) {
+      const target = document.getElementById(href.slice(1));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        if (target.hasAttribute("tabindex")) target.focus({ preventScroll: true });
+        return;
+      }
+    }
     if (!state.data) { if (t.matches("[data-action]")) act(t.dataset.action); return; }
     if (t.matches("[data-league], [data-all], #sportTag")) {
       return; // plain links: the hashchange handler applies the route
