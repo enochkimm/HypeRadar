@@ -26,7 +26,7 @@
     .g-hero .t-eyebrow { color: var(--color-accent); margin: 0 0 var(--space-4); }
     .g-hero .t-lede { margin: var(--space-6) 0 var(--space-8); }
     .g-hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-    .g-hero .radar { max-width: 520px; margin-left: auto; width: 100%; }
+    .g-hero .radar { max-width: 520px; margin-left: auto; width: 100%; aspect-ratio: 1; }   /* reserve the disc before it draws */
     .g-section { padding-block: var(--section-gap) 0; }
     .g-section > header { max-width: 760px; margin-bottom: var(--space-10); }
     .g-section > header .t-eyebrow { color: var(--color-ink-3); margin: 0 0 var(--space-3); }
@@ -202,7 +202,7 @@
         <p class="t-lede">The system behind <span data-brand>Circled</span>: calm, Apple-like surfaces, the cobalt and scorebug-yellow DNA from HypeRadar, and hype you can read at a glance as heat.</p>
         <div class="g-hero-actions">
           <a class="btn btn-primary btn-lg" href="#components">See the components</a>
-          <a class="btn btn-lg" href="https://github.com/enochkimm/HypeRadar/blob/v3-redesign/docs/DESIGN.md">Read DESIGN.md</a>
+          <a class="btn btn-lg" href="https://github.com/enochkimm/HypeRadar/blob/main/docs/DESIGN.md">Read DESIGN.md</a>
         </div>
       </div>
       <figure class="radar" id="heroRadar" role="img" aria-label="The radar: upcoming games by league, closer to the centre starts sooner, hotter dots have more hype" style="margin:0"></figure>
@@ -345,7 +345,7 @@
   </main>
 
   <footer class="g-wrap g-foot">
-    <p><span data-brand>Circled</span> design system v3. Tokens: <code>site/tokens.css</code>. Components: <code>site/components.css</code>. Name and league glyphs: <code>site/brand.js</code>. Docs: <a href="https://github.com/enochkimm/HypeRadar/blob/v3-redesign/docs/DESIGN.md">docs/DESIGN.md</a>.</p>
+    <p><span data-brand>Circled</span> design system v3. Tokens: <code>site/tokens.css</code>. Components: <code>site/components.css</code>. Name and league glyphs: <code>site/brand.js</code>. Docs: <a href="https://github.com/enochkimm/HypeRadar/blob/main/docs/DESIGN.md">docs/DESIGN.md</a>.</p>
   </footer>
 
   <dialog class="sheet" id="demoSheet" aria-labelledby="demoSheetTitle"></dialog>

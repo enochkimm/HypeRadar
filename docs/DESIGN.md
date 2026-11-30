@@ -215,7 +215,7 @@ Every component is in `components.css` and rendered in both themes in `design.ht
 
 **News card** (`article.news-card` + `data-lg`, `.is-lead`, `.is-compact`, `.is-new`). The headline is the only link (`a.news-link`) and stretches over the whole card, so a card is one tab stop named by its headline; the focus ring draws around the card. The thumbnail is a fixed 16:9 box (1:1 compact) with the league-tint glyph panel underneath, so nothing jumps while images load and a missing or broken image falls back to the glyph. Eyebrow: league badge (always, so no story is ever unlabelled), a type tag only when it says something (Video with a play glyph, Preview, Recap, Column, Feature, ESPN+), the age, and a yellow "New" pill. Video thumbnails get a frosted play button. Foot: an optional team tie-in pill (`.news-game`, heat dot + next game, a real link above the stretched one) and the "ESPN ↗" source. `.is-lead` uses Title 2 and shows the feed's short description; `.is-compact` is a row for the game sheet. Copyright rule: headline, the source's short description and its thumbnail only, always linking out; never article bodies.
 
-**Radar** (`.radar` hooks). App.js draws it. Sectors tinted with each league's `--lg-tint`, the league glyph outside the rim, rings on `--color-separator`, heat-filled blips with a `--color-elevated` stroke, a soft glow ring on 76+ games, and a cobalt sweep wedge that stops under reduced motion. Distance from centre is time to start; blip size and heat are hype.
+**Radar** (`.radar` hooks). `radar.js` draws it. Sectors tinted with each league's `--lg-tint`, the league glyph outside the rim, rings on `--color-separator`, heat-filled blips with a `--color-elevated` stroke, a soft glow ring on 76+ games, and a cobalt sweep wedge that stops under reduced motion. Distance from centre is time to start; blip size and heat are hype. Keyboard: the radar is one tab stop (roving tabindex on the hottest blip); arrow keys move hottest-first, Home/End jump, Enter opens the game. Focus and hover draw a 2px ink stroke and show the tooltip.
 
 ## Accessibility checklist
 
@@ -225,6 +225,9 @@ Every component is in `components.css` and rendered in both themes in `design.ht
 - Touch targets ≥ 44px (36px chips in dense rows, with 8px spacing).
 - `prefers-reduced-motion`, `prefers-reduced-transparency` and `prefers-contrast: more` are all handled in `tokens.css`.
 - Toasts use `role=status`. Sheets are native `<dialog>` with `aria-labelledby`.
+- Groups of many similar items (radar blips) get one tab stop with arrow-key movement, not one stop each.
+- Clamped text (`-webkit-line-clamp`) uses `overflow: clip`, so focusing a link inside it can't scroll the text out of view.
+- No layout shift: reserve space for anything filled in by script (the sport switcher's height, the top-pick row on wide screens, fixed thumbnail boxes, `width`/`height` on every image), and set a sport URL's hero before first paint. `dev/qa.py` reports CLS per view; keep it under 0.1.
 
 ## Applied to the site (Run 2)
 
@@ -243,3 +246,9 @@ Radar signature moment: on first draw and on every sport switch the rings open f
 - **Game sheet:** "Latest news" (compact cards for stories tagging either team or fighter), with Google News kept below as "More headlines".
 - **Freshness:** "Updated X ago" reports the stalest sport on screen. Stories newer than your last visit (per sport, stored locally) or new in a live refresh get the "New" pill; a polite live region announces "N new stories".
 
+
+## Run 4 (cleanup and QA)
+
+- **Modules:** `app.js` (state, routing, rendering, sheets, live scores), `radar.js`, `news.js`, `util.js` (shared helpers: `esc`, `leagueBadge`, heat colours, time formats), `brand.js`. Plain ES modules with `modulepreload`, no build step.
+- **Tokens removed** as unused: `--z-sticky`, `--z-scrim`, `--z-sheet`, `--z-base`, `--z-raised`, `--color-separator-opaque`, `--heat-glow`, `--space-0/24/32`, `--wrap-wide`, `--ease-in`, `--weight-regular`, `--weight-heavy`; also `.league-badge.is-plain` and `BREAKPOINTS` in brand.js. The type-weight tokens for body, callout and footnote and the `--bp-*` values stay: the style guide reads them to document the scale.
+- **QA:** `dev/qa.py` screenshots every view at 1400, 820 and 390 in both themes and checks overflow, console errors, CLS, image sizing, links and accessible names.

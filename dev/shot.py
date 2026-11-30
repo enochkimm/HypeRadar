@@ -41,6 +41,8 @@ async def main(url, out, w, h, actions):
         b = await p.chromium.launch()
         pg = await b.new_page(viewport={"width": w, "height": h}, device_scale_factor=2 if "--dpr2" in sys.argv else 1)
         await prepare(pg, "--fake-images" in sys.argv)
+        freeze = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--freeze=")), None)
+        if freeze: await pg.clock.set_fixed_time(freeze)  # e.g. --freeze=2026-11-30T02:30:00Z for stable "Updated…" text
         logs = []
         pg.on("console", lambda m: logs.append(f"{m.type}: {m.text}"))
         pg.on("pageerror", lambda e: logs.append(f"PAGEERROR: {e}"))
@@ -60,5 +62,5 @@ async def main(url, out, w, h, actions):
         await b.close()
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if a not in ("--full", "--dpr2", "--motion", "--fake-images")]
+    args = [a for a in sys.argv[1:] if a not in ("--full", "--dpr2", "--motion", "--fake-images") and not a.startswith("--freeze=")]
     asyncio.run(main(args[0], args[1], int(args[2]), int(args[3]), args[4:]))
