@@ -1,0 +1,41 @@
+import sys, asyncio, pathlib
+from playwright.async_api import async_playwright
+F = pathlib.Path("/home/claude/fonts")
+ARCH = F / "fontsource-variable-archivo-5.3.0/files/archivo-latin-wdth-normal.woff2"
+BS = {w: F / f"fontsource-big-shoulders-display-5.3.0/files/big-shoulders-display-latin-{w}-normal.woff2" for w in (600, 700, 800, 900)}
+CSS = f"@font-face{{font-family:'Archivo';src:url(/__f/arch.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%}}" + "".join(
+    f"@font-face{{font-family:'Big Shoulders Display';src:url(/__f/bs{w}.woff2) format('woff2');font-weight:{w}}}" for w in BS)
+
+async def main(url, out, w, h, actions):
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        pg = await b.new_page(viewport={"width": w, "height": h}, device_scale_factor=1)
+        async def fonts(route):
+            u = route.request.url
+            if "/__f/" not in u: return await route.fulfill(body=CSS, content_type="text/css")
+            name = u.rsplit("/", 1)[-1]
+            path = ARCH if name == "arch.woff2" else BS[int(name[2:5])]
+            await route.fulfill(body=path.read_bytes(), content_type="font/woff2")
+        await pg.route("**/fonts.googleapis.com/**", fonts)
+        await pg.route("**/__f/**", fonts)
+        await pg.route("**/fonts.gstatic.com/**", lambda r: r.abort())
+        await pg.route("**/a.espncdn.com/**", lambda r: r.abort())
+        await pg.route("**/site.api.espn.com/**", lambda r: r.abort())
+        logs = []
+        pg.on("console", lambda m: logs.append(f"{m.type}: {m.text}"))
+        pg.on("pageerror", lambda e: logs.append(f"PAGEERROR: {e}"))
+        await pg.goto(url, wait_until="networkidle")
+        await pg.emulate_media(reduced_motion="reduce")
+        for a in actions:
+            if a.startswith("click:"): await pg.click(a[6:])
+            elif a.startswith("wait:"): await pg.wait_for_timeout(int(a[5:]))
+            elif a.startswith("eval:"): await pg.evaluate(a[5:])
+        await pg.wait_for_timeout(400)
+        full = "--full" in sys.argv
+        await pg.screenshot(path=out, full_page=full)
+        for l in logs:
+            if "ERR_FAILED" not in l and "Failed to load resource" not in l: print(l)
+        await b.close()
+
+args = [a for a in sys.argv[1:] if a != "--full"]
+asyncio.run(main(args[0], args[1], int(args[2]), int(args[3]), args[4:]))
