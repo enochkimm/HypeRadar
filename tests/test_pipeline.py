@@ -97,3 +97,14 @@ def test_soccer_alias_rivalry():
     g2 = {"league": "cfb", "home": {"name": "Michigan State Spartans", "location": "Michigan State"},
           "away": {"name": "Ohio State Buckeyes", "location": "Ohio State"}}
     assert not scoring.find_rivalry(g2)
+
+
+def test_null_odds_entry_and_network_case():
+    import copy
+    ev = copy.deepcopy(DULL_EVENT)
+    ev["competitions"][0]["odds"] = [None]
+    ev["competitions"][0]["broadcasts"] = [{"market": "national", "names": ["Fox"]}]
+    g = parse_event(ev, LEAGUE_BY_KEY["nfl"])
+    assert g["odds"] is None
+    _, why = scoring.spotlight_score(g)
+    assert "National TV on Fox" in why

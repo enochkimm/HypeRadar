@@ -139,10 +139,12 @@ def thanksgiving(year: int) -> datetime.date:
 def spotlight_score(game: dict) -> tuple[float, list[str]]:
     lg = LEAGUE_BY_KEY[game["league"]]
     nets = game.get("broadcasts") or []
-    national = game.get("nationalTV") or any(n in NATIONAL_NETWORKS for n in nets)
+    national_set = {n.upper() for n in NATIONAL_NETWORKS}
+    marquee_set = {n.upper() for n in MARQUEE_NETWORKS}
+    national = game.get("nationalTV") or any(n.upper() in national_set for n in nets)
     base = LEAGUE_SPOTLIGHT.get(lg.key, 0.12)
     s, why = (max(0.5, base) if national else base), []
-    marquee = [n for n in nets if n in MARQUEE_NETWORKS]
+    marquee = [n for n in nets if n.upper() in marquee_set]
     if marquee:
         s += 0.2
         why.append(f"National TV on {marquee[0]}")

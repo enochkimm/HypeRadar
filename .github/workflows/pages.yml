@@ -39,13 +39,6 @@ jobs:
       - name: Build hype data
         run: python -m pipeline.build
 
-      - name: Dump data to log (branch builds only, for debugging)
-        if: github.ref != 'refs/heads/main'
-        run: |
-          echo "BEGIN-HYPE-DATA"
-          gzip -9c site/data/hype.json | base64 -w 3000
-          echo "END-HYPE-DATA"
-
       - name: Upload data snapshot
         uses: actions/upload-artifact@v5
         with:

@@ -170,10 +170,9 @@ def _moneyline(side_odds: dict | None, odds: dict, which: str):
 
 
 def _odds(comp: dict) -> dict | None:
-    odds_list = comp.get("odds") or []
-    if not odds_list:
+    o = next((x for x in comp.get("odds") or [] if isinstance(x, dict)), None)
+    if not o:
         return None
-    o = odds_list[0]
     out = {
         "details": o.get("details"),
         "spread": _num(o.get("spread")),
