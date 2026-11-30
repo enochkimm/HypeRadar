@@ -9,8 +9,8 @@ __pycache__/
 site/data/hype.json
 
 # Old v1 secrets — never commit
-config.py
-google_nlp_key.json
+/config.py
+/google_nlp_key.json
 .streamlit/secrets.toml
 .env
 
