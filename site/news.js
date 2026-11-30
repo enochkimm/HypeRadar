@@ -213,8 +213,9 @@ function ago(ms) {
   return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date(ms));
 }
 function updatedText(keys) {
-  const live = Math.max(0, ...keys.map((k) => news.liveAt[k] || 0));
-  const at = live || news.generatedAt;
+  // Honest about the stalest sport on screen: a live-refreshed sport counts from its fetch, others from the snapshot.
+  const times = keys.map((k) => news.liveAt[k] || news.generatedAt).filter(Boolean);
+  const at = times.length ? Math.min(...times) : news.generatedAt;
   if (!at) return "";
   const m = Math.round((Date.now() - at) / 60000);
   const when = m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} hr ago` : ago(at);

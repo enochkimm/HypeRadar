@@ -455,7 +455,7 @@ img.team-mark { object-fit: contain; background: #fff; padding: 3px; }
 .news-card:has(.news-link:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 .news-link { color: inherit; text-decoration: none; }
 .news-link:focus-visible { outline: none; }
-.news-card .news-link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.news-card .news-link::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; }
 .news-card:hover .news-title, .news-link:focus-visible { color: var(--color-accent); }
 
 .news-thumb {
@@ -467,7 +467,7 @@ img.team-mark { object-fit: contain; background: #fff; padding: 3px; }
 .news-ph { display: grid; place-items: center; }
 .news-thumb img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; background: var(--color-bg-grouped); }
 .news-play {
-  position: relative; z-index: 2; align-self: end; justify-self: start; margin: var(--space-3); width: 36px; height: 36px; border-radius: 50%;
+  position: relative; z-index: 2; pointer-events: none; align-self: end; justify-self: start; margin: var(--space-3); width: 36px; height: 36px; border-radius: 50%;
   display: grid; place-items: center; background: var(--material-brand); color: var(--color-on-brand);
   -webkit-backdrop-filter: var(--blur-thin); backdrop-filter: var(--blur-thin); box-shadow: var(--shadow-1);
 }
@@ -504,7 +504,7 @@ img.team-mark { object-fit: contain; background: #fff; padding: 3px; }
 .news-src .i { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 /* team tie-in: a real link above the stretched headline link */
 .news-game {
-  position: relative; z-index: 2; display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; min-height: 28px;
+  position: relative; z-index: 4; display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; min-height: 28px;
   padding: 0 var(--space-3) 0 var(--space-2); border-radius: var(--radius-pill); background: var(--color-fill-1);
   color: var(--color-ink-2); text-decoration: none; font-size: var(--type-caption-size); font-weight: var(--weight-semibold);
 }
