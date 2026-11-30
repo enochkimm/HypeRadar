@@ -77,6 +77,6 @@ Add a `League(...)` entry to `LEAGUES` in `pipeline/config.py` using ESPN's spor
 
 ## Version 1
 
-The original Streamlit version (Reddit, Mastodon and YouTube scraping plus GPT guesses) is preserved at the [`v1-streamlit`](https://github.com/enochkimm/HypeRadar/tree/v1-streamlit) tag.
+The original Streamlit version (Reddit, Mastodon and YouTube scraping plus GPT guesses) is preserved at the [`v1-streamlit`](https://github.com/enochkimm/HypeRadar/tree/v1-streamlit) branch.
 
 Data sources: ESPN's public scoreboard API, the Wikimedia page views API and Google News RSS. HypeRadar isn't affiliated with any of them.
