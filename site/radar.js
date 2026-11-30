@@ -1,6 +1,6 @@
-// The radar: the signature element. Every upcoming game is a blip; closer to the centre starts sooner,
-// bigger and hotter blips have more hype. League sectors are tinted with each league's colour, with the
-// glyph and label outside the rim (click to open that sport's view when more than one sport is shown).
+// The radar: every upcoming game is a dot; closer to the centre starts sooner, bigger and hotter dots have
+// more hype. Greys only, apart from the heat scale on the dots. League names sit outside the rim (click to
+// open that sport's view when more than one sport is shown). Games are named in the hover tooltip, not on the disc.
 //
 // renderRadar(el, games, ctx) draws it; bindRadar(el, opts) wires the tooltip and keyboard once.
 
@@ -52,11 +52,9 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
   const out = [];
 
   out.push(`<svg viewBox="${-W} ${-W} ${2 * W} ${2 * W}" xmlns="http://www.w3.org/2000/svg">`);
-  out.push(`<defs><linearGradient id="sweepG" x1="0" y1="0" x2="0" y2="1"><stop class="sweep-stop" offset="0" stop-opacity=".24"/><stop class="sweep-stop" offset="1" stop-opacity="0"/></linearGradient></defs>`);
-  // the disc: drop shadow + glass bezel give it depth on the page
-  out.push(`<g class="disc-wrap"><circle class="disc" r="${R}"/></g><circle class="bezel" r="${R + 5}"/><circle class="bezel-line" r="${R + 10}"/>`);
+  out.push(`<circle class="disc" r="${R}"/>`);
 
-  // league sectors, tinted with each league's identity colour
+  // league sectors: alternate ones get a faint grey wash so neighbours read apart
   leagueKeys.forEach((k, i) => {
     if (sectors === 1) { out.push(`<g data-lg="${k}"><circle class="sector" r="${R}"/></g>`); return; }
     const a = starts[i], b = a + spans[i];
@@ -77,11 +75,7 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
     out.push(`<line class="spoke" x1="0" y1="0" x2="${f(x)}" y2="${f(y)}"/>`);
   });
 
-  // the sweep: the one ambient motion on the page
-  const a0 = -0.55, [sx, sy] = pt(R, a0);
-  out.push(`<g class="sweep"><path class="sweep-wedge" d="M0 0 L${R} 0 A${R} ${R} 0 0 0 ${f(sx)} ${f(sy)} Z" transform="rotate(90)"/><line class="sweep-line" x1="0" y1="0" x2="${R}" y2="0" transform="rotate(90)"/></g>`);
-
-  // league marks outside the rim: glyph + short label, click to open that sport's view
+  // league names outside the rim, click to open that sport's view
   const linked = interactive && sectors > 1;
   leagueKeys.forEach((k, i) => {
     const mid = sectors === 1 ? -Math.PI / 2 : starts[i] + spans[i] / 2;
@@ -89,7 +83,7 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
     const cos = Math.cos(mid), sin = Math.sin(mid);
     const anchor = Math.abs(cos) < 0.3 ? "middle" : cos > 0 ? "start" : "end";
     const [px, py] = pt(R + 16 + 6 * ks, mid);
-    const tw = label.length * 7.4 * ks, gw = 16 * ks, gap = 4;
+    const tw = label.length * 8 * ks, gw = 0, gap = 0;
     let gx, tx;
     if (anchor === "start") { gx = px; tx = px + gw + gap; }
     else if (anchor === "end") { gx = px - gw; tx = px - gw - gap; }
@@ -98,8 +92,7 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
     const hitX = Math.min(gx, anchor === "end" ? tx - tw : tx) - 4, hitW = gw + gap + tw + 8;
     out.push(`<g class="${linked ? "sector-mark" : ""}" data-lg="${k}"${linked ? ` data-route="${k}"` : ""} aria-hidden="true">
       ${linked ? `<rect class="sector-hit" x="${f(hitX)}" y="${f(ty - 14 * ks)}" width="${f(hitW)}" height="${f(20 * ks)}" rx="6"/>` : ""}
-      <g class="sector-glyph" transform="translate(${f(gx)} ${f(ty - 12 * ks)})"><svg width="${f(gw)}" height="${f(gw)}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${LEAGUES[k]?.glyph || ""}"/></svg></g>
-      <text class="sector-label" x="${f(tx)}" y="${f(ty)}" text-anchor="${anchor === "end" ? "end" : "start"}" style="${fs(10)}">${esc(label)}</text></g>`);
+      <text class="sector-label" x="${f(tx)}" y="${f(ty)}" text-anchor="${anchor === "end" ? "end" : "start"}" style="${fs(11)}">${esc(label)}</text></g>`);
   });
 
   out.push(`<circle class="now-ping" r="4"/><circle class="now" r="4"/>`);
@@ -118,34 +111,11 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
     pos[g.id] = [x, y, size];
     const d = Math.round((r / R) * 520); // blips land from the centre outwards
     const label = `${g.away.short} at ${g.home.short}, hype ${Math.round(g.score)}, ${g.status.state === "in" ? "live now" : fmtWhen(startMs(g), now)}`;
-    if (g.score >= 76) out.push(`<circle class="blip-glow" cx="${f(x)}" cy="${f(y)}" r="${f(size + 6)}" style="--d:${d}"/>`);
     if (g.status.state === "in") out.push(`<circle class="live-ring" cx="${f(x)}" cy="${f(y)}" r="${f(size + 4)}" style="--d:${d}"/>`);
     out.push(`<circle class="blip" data-id="${esc(g.id)}" data-rank="${rankOf.get(g.id)}" tabindex="${rankOf.get(g.id) === 0 ? 0 : -1}" role="button" aria-label="${esc(label)}" cx="${f(x)}" cy="${f(y)}" r="${f(size)}" fill="${heatRgb(g.score)}" style="--d:${d};fill:${heatFill(g.score)}"/>`);
   }
   out.push(...ringLabels);
 
-  // label the hottest blips, skipping any label that would collide with one already placed
-  const boxes = [];
-  const hits = (b) => boxes.some((o) => b.x < o.x + o.w && b.x + b.w > o.x && b.y < o.y + o.h && b.y + b.h > o.y);
-  let placed = 0;
-  for (const g of blips) {
-    if (placed >= (ks > 1.4 ? 4 : 7)) break;
-    const [x, y, size] = pos[g.id];
-    const text = `${g.away.abbr}–${g.home.abbr}`;
-    const w = text.length * 6.8 * ks, h = 13 * ks;
-    const options = [
-      { x: x + size + 4, y: y - h / 2, anchor: "start" },
-      { x: x - size - 4 - w, y: y - h / 2, anchor: "end" },
-      { x: x - w / 2, y: y - size - 3 - h, anchor: "middle" },
-      { x: x - w / 2, y: y + size + 3, anchor: "middle" },
-    ];
-    const spot = options.find((b) => !hits({ ...b, w, h }) && Math.hypot(b.x + w / 2, b.y + h / 2) < R - 4);
-    if (!spot) continue;
-    boxes.push({ ...spot, w, h });
-    placed++;
-    const tx = spot.anchor === "start" ? spot.x : spot.anchor === "end" ? spot.x + w : spot.x + w / 2;
-    out.push(`<text class="blip-label" x="${f(tx)}" y="${f(spot.y + h - 3 * ks)}" text-anchor="${spot.anchor}" style="${fs(11)}">${esc(text)}</text>`);
-  }
   out.push(`</svg>`);
 
   el.classList.toggle("is-intro", !!intro);

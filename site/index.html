@@ -7,8 +7,8 @@
        which don't run JavaScript: keep them in sync when the name changes (tests/test_brand.py checks). -->
   <title>Circled: the games worth circling</title>
   <meta name="description" content="Every big game in the next two weeks across the NFL, NBA, NHL, MLB, college sports, top soccer leagues and UFC, ranked by hype and explained.">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F5F7">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B0B0E">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FBFAF8">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0E0E10">
   <meta name="color-scheme" content="light dark">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Circled">
@@ -33,20 +33,27 @@
 <body data-view="all">
   <a class="btn btn-primary skip" href="#rundown">Skip to the rundown</a>
 
+  <header class="site-head" id="siteHead">
+    <div class="site-head-bar">
+      <a class="wordmark" href="#/" data-brand-label aria-label="Circled home"><svg class="wordmark-tile" viewBox="0 0 32 32" aria-hidden="true"><rect class="mark-tile" width="32" height="32" rx="8"/><circle class="mark-inner" cx="16" cy="16" r="5"/><path class="mark-ring" d="M24.1 9.2A10 10 0 1 0 25.5 14.3"/><circle class="mark-blip" cx="25.1" cy="11.8" r="2.7"/></svg><span data-brand>Circled</span></a>
+      <nav class="site-links" aria-label="Sections">
+        <a href="#rundown">Rundown</a>
+        <a href="#method">How it works</a>
+        <a href="https://github.com/enochkimm/HypeRadar">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
   <main>
     <section class="hero" id="hero" aria-labelledby="heroTitle">
       <div class="hero-copy">
-        <div class="hero-kicker" id="heroKicker">
-          <a class="back-link" id="backAll" href="#/" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4.5L6.5 10l5.5 5.5"/></svg>All sports</a>
-          <a class="sport-tag" id="sportTag" href="#/" hidden></a>
-          <p class="freshness t-footnote" id="freshness" aria-live="polite">Loading…</p>
-        </div>
         <h1 class="t-hero" id="heroTitle">The games worth <em class="accent-serif">circling</em>.</h1>
-        <p class="t-lede" id="lede">Every game in the next two weeks, ranked by hype: what's at stake, how good both sides are, how close it should be, the TV spotlight and the buzz.</p>
+        <p class="t-lede" id="lede">Every game in the next two weeks, ranked by hype.</p>
         <div class="hero-actions">
-          <a class="btn btn-soft btn-lg" href="#rundown">See the rundown</a>
-          <button class="btn btn-plain btn-lg" type="button" data-open-tune>Tune the score</button>
+          <a class="btn btn-primary btn-lg btn-hero" href="#rundown">See the rundown</a>
+          <button class="text-link" type="button" data-open-tune>Tune the score</button>
         </div>
+        <p class="freshness" id="freshness" aria-live="polite">Loading…</p>
       </div>
       <nav class="sport-switcher" id="leagueChips" aria-label="Choose a sport"></nav>
       <script>
@@ -58,14 +65,13 @@
           if (!name) return;
           var $ = function (id) { return document.getElementById(id); }, b = document.body;
           b.setAttribute("data-view", "sport"); b.setAttribute("data-lg", k);
-          $("heroTitle").innerHTML = "The biggest <em class=\"accent-serif accent\">" + name + "</em> games coming up.";
+          $("heroTitle").textContent = "The biggest " + name + " games coming up.";
           $("lede").textContent = "Loading the next " + name + " games, ranked by hype.";
-          $("backAll").hidden = false;
-          $("sportTag").hidden = false; $("sportTag").href = "#/" + k; $("sportTag").textContent = name;
         })();
       </script>
 
       <div class="hero-stage">
+      <aside class="top-pick" id="topPick" aria-label="Top game"></aside>
       <figure class="radar-stage">
         <div class="radar" id="radar" role="group" aria-label="Radar of upcoming games"></div>
         <figcaption class="radar-key">
@@ -76,7 +82,6 @@
         <div class="tip" id="tip" role="tooltip" hidden></div>
       </figure>
 
-      <aside class="top-pick" id="topPick" aria-label="Top of the radar"></aside>
       </div>
     </section>
 
@@ -85,7 +90,7 @@
 
     <section class="rundown" id="rundown" aria-labelledby="rundownTitle" tabindex="-1">
       <header class="section-head">
-        <h2 class="t-title1" id="rundownTitle">The <em class="accent-serif">rundown</em></h2>
+        <h2 class="t-title1" id="rundownTitle">Rundown</h2>
         <p id="count" class="count" aria-live="polite"></p>
         <div class="segmented" id="sortSeg" role="radiogroup" aria-label="Sort by" style="--n:2; --i:0">
           <span class="segmented-thumb" aria-hidden="true"></span>
@@ -109,8 +114,8 @@
           <button class="icon-btn clear" id="clearSearch" type="button" aria-label="Clear search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </label>
         <div class="toolbar-end">
-          <label class="switch-row"><input type="checkbox" role="switch" class="switch" id="favOnly">My teams</label>
-          <label class="switch-row"><input type="checkbox" role="switch" class="switch" id="showFinal">Show finished</label>
+          <label class="check-row"><input type="checkbox" class="check" id="favOnly">My teams</label>
+          <label class="check-row"><input type="checkbox" class="check" id="showFinal">Show finished</label>
         </div>
       </div>
 
@@ -119,21 +124,18 @@
     </section>
 
     <section class="method" id="method" aria-labelledby="methodTitle">
-      <header class="section-head is-centered">
-        <h2 class="t-title1" id="methodTitle">Five signals. One <em class="accent-serif">score</em>.</h2>
-        <p class="t-lede">Each game gets five signals between 0 and 100. The hype score is their weighted average, and you decide the weights.</p>
+      <header class="section-head is-stacked">
+        <h2 class="t-title1" id="methodTitle">How the score works</h2>
+        <p class="section-sub">Each game is rated from 0 to 100 on the five things below. The hype score is a weighted average of them, and you can change the weights.</p>
       </header>
       <div class="method-grid">
         <div class="method-list">
           <div class="accordion" id="signalsExplained"></div>
-          <button class="btn" type="button" data-open-tune>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
-            Tune the score
-          </button>
+          <button class="text-link" type="button" data-open-tune>Change the weights</button>
         </div>
         <figure class="method-visual" id="methodVisual"></figure>
       </div>
-      <p class="sources">Schedules, records, rankings, odds and TV listings come from ESPN. Buzz comes from Wikipedia page views and Google News coverage. News stories come from ESPN's public news feed: we show the headline, ESPN's short summary and thumbnail, and link to the full story on ESPN. The data refreshes every three hours through GitHub Actions; live scores update in your browser while games are on.</p>
+      <p class="sources">Schedules, records, rankings, odds, TV listings and news come from ESPN. Buzz comes from Wikipedia page views and Google News. Games refresh every three hours, and live scores update while you watch.</p>
     </section>
   </main>
 
@@ -144,11 +146,11 @@
           <svg class="wordmark-tile" viewBox="0 0 32 32" aria-hidden="true"><rect class="mark-tile" width="32" height="32" rx="8"/><circle class="mark-inner" cx="16" cy="16" r="5"/><path class="mark-ring" d="M24.1 9.2A10 10 0 1 0 25.5 14.3"/><circle class="mark-blip" cx="25.1" cy="11.8" r="2.7"/></svg>
           <span data-brand>Circled</span>
         </a>
-        <p>The biggest games coming up across 13 leagues, ranked by hype and explained. Refreshed every three hours.</p>
+        <p>Upcoming games across 13 leagues, ranked by hype. Refreshed every three hours.</p>
       </div>
       <nav aria-label="Explore">
         <h2>Explore</h2>
-        <ul><li><a href="#rundown">The rundown</a></li><li><a href="#method">How the score works</a></li><li><a href="design.html">Design system</a></li></ul>
+        <ul><li><a href="#rundown">Rundown</a></li><li><a href="#method">How it works</a></li><li><a href="design.html">Design system</a></li></ul>
       </nav>
       <nav aria-label="Project">
         <h2>Project</h2>
@@ -170,7 +172,7 @@
         </button>
       </div>
       <div class="sheet-body">
-        <p class="tune-note">Choose what makes a game worth watching to you. The rankings update as you drag.</p>
+        <p class="tune-note">Drag to choose what matters to you. The list re-ranks as you go.</p>
         <div class="mix" id="mix" aria-hidden="true"></div>
         <div class="presets" id="presets" role="group" aria-label="Presets"></div>
         <div class="sliders" id="sliders"></div>

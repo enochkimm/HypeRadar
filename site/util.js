@@ -10,8 +10,8 @@ export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&a
 export const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
 export const leagueLabel = (k) => LEAGUES[k]?.label || String(k).toUpperCase();
-/** League colour + glyph + short label (DESIGN.md: colour never travels alone). */
-export const leagueBadge = (k) => `<span class="league-badge" data-lg="${esc(k)}">${leagueGlyph(k, 14)}${esc(leagueLabel(k))}</span>`;
+/** League identity: a small grey uppercase label (no colour, no glyph). */
+export const leagueBadge = (k) => `<span class="lg-label">${esc(leagueLabel(k))}</span>`;
 
 // ------------------------------------------------------------------ heat
 // Hype as heat: cool blues below 55, then yellow → orange → red; the jump at 55 is deliberate.

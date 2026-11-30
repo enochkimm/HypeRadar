@@ -1,6 +1,14 @@
 # Circled design system
 
-**Layout update (Nov 30 2026).** No top bar: the frosted sticky nav is gone and the page opens straight into the hero. The sport picker sits under the hero buttons, and its chips are text only (no league icons). Content width is 80% of the window, capped at 1600px; phones keep 20px edges.
+**v4 (Nov 30 2026): neutral, Bluum-clean.** The visual layer was rebuilt so it stops reading as AI-generated. Data, scoring and fetching are unchanged.
+
+- **Colour:** off-white page `#FBFAF8`, white cards, greys `#6E6E73` / `#7A7A7F`, ink `#1D1D1F`, hairlines `rgba(0,0,0,.08)`. Colour appears in exactly two places: the primary button (soft blue `#CFDCEA` with ink text) and the hype heat scale (a thin bar under scores, the radar dots, the game sheet's ring). League and signal colours are gone; league identity is a small grey uppercase label. Dark mode follows the same rules on a neutral near-black.
+- **Type:** one system sans. Display 64/44/28, body 17, meta 13, labels 11/500 caps. 600 for headings, nothing bolder. Instrument Serif italic only for "circling" in the hero.
+- **Shape:** 16px cards and images, 12px buttons; the pill shape only on the hero's main button and the segmented controls. One soft shadow or a hairline, never both.
+- **Layout:** a minimal sticky header (wordmark, Rundown, How it works, GitHub; hairline once scrolled). Content max 1080px; sections 80–144px apart. No grey wrapper panels.
+- **Components:** sport filter as plain text tabs (leagues with no games hidden); top game as a white card with full team names, a big ink score and a heat bar, reasons as one grey line; the radar in greys with no labels on the disc; news as picture + one meta line + a two-line headline; rundown rows with no chips and names that wrap instead of truncating; checkboxes instead of switches.
+- **Motion:** a 250ms fade with an 8px rise (rows, the radar redraw). No sweep, glows or bounces.
+- `dev/acceptance.py` checks the rules on every screen: allowed colours only, no truncated team names, at most one pill per screen besides the segmented control.
 
 **v3.2 (Nov 30 2026).** The design system now lives as a design system artifact named "Circled" (tokens, brand book, 23 components with live previews, logo and league glyphs). Its token source is `dev/design-system/tokens.mjs`; `node dev/design-system/sitetokens.mjs` regenerates `site/tokens.css` from it and `node dev/design-system/contrast.mjs` checks every text and colour pair in both themes. `site/components.css` is the system's component stylesheet.
 

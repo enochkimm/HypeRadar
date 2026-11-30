@@ -16,7 +16,7 @@
 //   #g=<id>            v2 deep link: still opens the game, then rewrites to the new form
 
 import { BRAND, applyBrand, LEAGUES, leagueGlyph, heatStep } from "./brand.js";
-import { $, $$, esc, leagueBadge, fmtWhen, fmtDay, fmtAgo, fmtCountdown, timeFmt, longDateFmt } from "./util.js";
+import { $, $$, esc, leagueBadge, leagueLabel as leagueLabelText, fmtWhen, fmtDay, fmtAgo, fmtCountdown, timeFmt, longDateFmt } from "./util.js";
 import { renderRadar, bindRadar } from "./radar.js";
 
 // The italic serif accent (design system: .accent-serif): the last word of a headline, set in the serif.
@@ -28,11 +28,11 @@ const STORE_KEY = "hyperadar:v2"; // kept from v2 so saved games, follows and we
 const PAGE = 40;
 
 const SIGNALS = [
-  { key: "stakes", label: "Stakes", desc: "Postseason, finals, rivalries, title fights and conference games." },
-  { key: "quality", label: "Quality", desc: "How good both sides are, from records and rankings." },
-  { key: "closeness", label: "Closeness", desc: "How even it should be, from the betting line or the records." },
-  { key: "spotlight", label: "Spotlight", desc: "National TV, marquee networks, prime-time and holiday slots." },
-  { key: "buzz", label: "Buzz", desc: "Wikipedia traffic to both teams and news coverage this week." },
+  { key: "stakes", label: "Stakes", desc: "Playoffs, finals, rivalries, title fights and conference games score higher." },
+  { key: "quality", label: "Quality", desc: "How good both teams are, based on records and rankings." },
+  { key: "closeness", label: "Closeness", desc: "How even the game should be, based on the betting line or the records." },
+  { key: "spotlight", label: "Spotlight", desc: "Whether it's on national TV or in a prime-time or holiday slot." },
+  { key: "buzz", label: "Buzz", desc: "How much people are reading about both teams this week, from Wikipedia and Google News." },
 ];
 
 const PRESETS = [
@@ -262,11 +262,11 @@ function renderChips() {
   for (const g of windowGames()) counts[g.league] = (counts[g.league] || 0) + 1;
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   const all = !state.leagues.size;
-  const chips = [`<a class="chip" href="#/" data-all="all"${all ? ' aria-current="page"' : ""}>All sports <span class="n">${total}</span></a>`];
+  const chips = [`<a class="tab" href="#/" data-all="all"${all ? ' aria-current="page"' : ""}>All <span class="n">${total}</span></a>`];
   for (const lg of state.data.leagues) {
     const n = counts[lg.key] || 0, on = state.leagues.has(lg.key);
-    if (!lg.count && !on && !hasNews(lg.key)) continue; // off-season sports show up only if they have news
-    chips.push(`<a class="chip${n ? "" : " is-empty"}" href="#/${lg.key}" data-league="${lg.key}" data-lg="${lg.key}"${on ? ' aria-current="page"' : ""}>${esc(lg.name)} <span class="n">${n}</span></a>`);
+    if (!n && !on) continue; // only sports with games in this window
+    chips.push(`<a class="tab" href="#/${lg.key}" data-league="${lg.key}"${on ? ' aria-current="page"' : ""}>${esc(lg.name)} <span class="n">${n}</span></a>`);
   }
   const bar = $("#leagueChips");
   bar.innerHTML = chips.join("");
@@ -297,29 +297,23 @@ function renderHero(games) {
   const win = WINDOW_LABEL[state.hours];
   const liveText = live ? `, ${live} live now` : "";
 
-  const tag = $("#sportTag");
-  $("#backAll").hidden = !sports.length;
   if (one) {
     const name = leagueName(one), hasAny = state.data.leagueMap[one]?.count;
-    tag.hidden = false;
-    tag.href = routeHash([one]);
-    tag.textContent = name;
-    $("#heroTitle").innerHTML = `The biggest <em class="accent-serif accent">${esc(name)}</em> games coming up.`;
+    $("#heroTitle").textContent = `The biggest ${name} games coming up.`;
     $("#lede").textContent = !hasAny
       ? `No ${name} games are on the schedule right now. They'll show up here as soon as ESPN lists them.`
       : n || live
         ? `${n} game${n === 1 ? "" : "s"} in the next ${win}${liveText}, ranked by hype.`
-        : `Nothing in the next ${win}. Try a longer window below, or see every sport.`;
+        : `Nothing in the next ${win}. Try a longer window in the rundown.`;
     document.title = `${name} · ${BRAND.name}`;
   } else {
-    tag.hidden = true;
     if (sports.length) {
       $("#heroTitle").textContent = `The biggest ${sports.map(leagueName).join(" and ")} games coming up.`;
     } else {
       $("#heroTitle").innerHTML = accentLast(BRAND.tagline);
     }
     const leagueCount = state.data.leagues.filter((l) => l.count).length;
-    $("#lede").textContent = `Every game in the next two weeks across ${leagueCount} leagues, ranked by hype: what's at stake, how good both sides are, how close it should be, the TV spotlight and the buzz.`;
+    $("#lede").textContent = `Every game in the next two weeks across ${leagueCount} leagues, ranked by hype.`;
     document.title = `${BRAND.name}: ${BRAND.tagline.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}`;
   }
 }
@@ -329,7 +323,7 @@ function renderFreshness() {
   const stale = state.now - gen > 8 * 3600000;
   const el = $("#freshness");
   el.classList.toggle("is-stale", stale);
-  el.textContent = `${stale ? "Data may be out of date: last updated" : "Updated"} ${fmtAgo(gen)}`;
+  el.textContent = `${stale ? "Data may be out of date. Last updated" : "Updated"} ${fmtAgo(gen)}`;
 }
 
 // ------------------------------------------------------------------ render: top pick
@@ -337,6 +331,8 @@ function renderFreshness() {
 const reasonsFor = (g, n = 3) => (g.reasons || []).slice(0, n);
 
 let methodTop = null;   // the top game, drawn as the example in "How it works"
+const recordOf = (s) => [s.rank ? `#${s.rank}` : "", s.record?.summary || ""].filter(Boolean).join(" · ");
+const heatBar = (score) => `<span class="heat-bar" data-heat="${heatStep(score)}" style="--v:${Math.round(score)}" aria-hidden="true"><i></i></span>`;
 function renderTopPick(games) {
   const up = games.filter((g) => g.status.state !== "post");
   const el = $("#topPick");
@@ -344,31 +340,31 @@ function renderTopPick(games) {
   el.hidden = false;
   const [top, ...rest] = state.sort === "hype" ? up : up.slice().sort((a, b) => b.score - a.score);
   methodTop = top;
-  const ac = sideColor(top.away, "var(--color-signal)"), hc = sideColor(top.home, "var(--heat-4)");
   const isLive = top.status.state === "in";
-  const team = (s) => `<div class="team">${teamMark(s)}<span class="team-name">${esc(s.short)}</span> <small>${[s.rank ? `#${s.rank}` : "", s.record?.summary || ""].filter(Boolean).map(esc).join(" · ")}</small></div>`;
-  const meta = [isLive ? `Live: ${top.status.detail}` : fmtWhen(startMs(top)), top.broadcasts?.slice(0, 2).join(" / "), top.venue].filter(Boolean).map(esc).join(" · ");
-  const kicker = [isLive ? "Live and top of the radar" : "Top of the radar", top.eventName].filter(Boolean).map(esc).join(" · ");
-  const showBadge = !viewSport();
+  const team = (s) => `<div class="team">${teamMark(s)}<span class="team-name">${esc(s.short || s.name)}</span>${recordOf(s) ? `<small>${esc(recordOf(s))}</small>` : ""}</div>`;
+  const meta = [isLive ? `Live, ${top.status.detail}` : fmtWhen(startMs(top)), top.broadcasts?.slice(0, 2).join(" / "), top.venue].filter(Boolean).map(esc).join(" · ");
+  const kicker = [leagueLabelText(top.league), isLive ? "Top game, live now" : "Top game", top.eventName].filter(Boolean).map(esc).join(" · ");
+  const why = reasonsFor(top).map((r) => r.text).join(" · ");
+  const s0 = Math.round(top.score);
   el.innerHTML = `
-    <article class="pick-card" data-open="${esc(top.id)}" style="--away-c:${esc(ac)};--home-c:${esc(hc)}" aria-label="${esc(`Top of the radar: ${top.away.name} at ${top.home.name}, hype ${Math.round(top.score)}`)}">
-      <div class="kicker">${badge(top.league)}<span class="t-footnote">${kicker}</span></div>
+    <article class="pick-card" data-open="${esc(top.id)}" aria-label="${esc(`Top game: ${top.away.name} at ${top.home.name}, hype ${s0}`)}">
+      <p class="kicker">${kicker}</p>
       <div class="pick-card-main">
         <div class="teams">${team(top.away)}${team(top.home)}</div>
-        <div class="score"><span class="num">${Math.round(top.score)}</span><span>Hype score</span></div>
+        <div class="score"><span class="num">${s0}</span>${heatBar(top.score)}<span class="score-label">Hype score</span></div>
       </div>
-      ${reasonsFor(top).length ? `<ul class="why">${reasonsFor(top).map((r) => `<li>${esc(r.text)}</li>`).join("")}</ul>` : ""}
+      ${why ? `<p class="why">${esc(why)}</p>` : ""}
       <p class="meta">${meta}</p>
       <div class="actions">
-        <button class="btn btn-signal" type="button" data-open="${esc(top.id)}">Why it's No. 1</button>
-        ${top.status.state === "pre" ? `<button class="btn btn-on-brand" type="button" data-ics="${esc(top.id)}">${ICON.cal}Add to calendar</button>` : ""}
+        ${top.status.state === "pre" ? `<button class="btn btn-primary" type="button" data-ics="${esc(top.id)}">${ICON.cal}Add to calendar</button>` : ""}
+        <button class="text-link" type="button" data-open="${esc(top.id)}">Why it's No. 1</button>
       </div>
     </article>
-    ${rest.length ? `<div class="runners-wrap"><h3 id="nextTitle">Next on the radar</h3><ol class="runners" aria-labelledby="nextTitle">${rest.slice(0, 4).map((g) => `
+    ${rest.length ? `<div class="runners-wrap"><h3 id="nextTitle">Up next</h3><ol class="runners" aria-labelledby="nextTitle">${rest.slice(0, 4).map((g) => `
       <li><button class="runner" type="button" data-open="${esc(g.id)}">
         <span class="num">${Math.round(g.score)}</span>
         <span><span class="r-title">${esc(g.away.short)} at ${esc(g.home.short)}</span><span class="r-sub">${g.status.state === "in" ? "Live now" : esc(fmtWhen(startMs(g)))}${g.broadcasts?.[0] ? ` · ${esc(g.broadcasts[0])}` : ""}</span></span>
-        ${showBadge ? badge(g.league) : ""}
+        ${!viewSport() ? badge(g.league) : ""}
       </button></li>`).join("")}
     </ol></div>` : ""}`;
 }
@@ -379,7 +375,7 @@ function sideRow(g, s, which) {
   const other = which === "home" ? g.away : g.home;
   const done = g.status.state === "post", live = g.status.state === "in";
   const lost = (done || live) && s.score != null && other.score != null && +s.score < +other.score;
-  return `<div class="side${lost ? " lost" : ""}">${teamMark(s)}<span class="nm"><span class="full">${esc(s.name)}</span><span class="short">${esc(s.short || s.name)}</span></span>${s.rank ? `<span class="rk">#${s.rank}</span>` : ""}<span class="rec">${esc(s.record?.summary || "")}</span>${g.status.state !== "pre" && s.score != null ? `<span class="sc">${esc(s.score)}</span>` : ""}</div>`;
+  return `<div class="side${lost ? " lost" : ""}">${teamMark(s)}<span class="nm">${esc(s.short || s.name)}</span>${s.rank ? `<span class="rk">#${s.rank}</span>` : ""}<span class="rec">${esc(s.record?.summary || "")}</span>${g.status.state !== "pre" && s.score != null ? `<span class="sc">${esc(s.score)}</span>` : ""}</div>`;
 }
 
 function gameRow(g, rank, i) {
@@ -389,10 +385,10 @@ function gameRow(g, rank, i) {
   const on = state.savedGames.has(g.id);
   return `<li class="game-row${isMine(g) ? " is-fav" : ""}" data-lg="${esc(g.league)}" data-open="${esc(g.id)}" style="--i:${Math.min(i, 24)}">
     <span class="rank num" aria-hidden="true">${rank ?? ""}</span>
-    <div class="hype" data-heat="${heatStep(g.score)}"><span class="num">${s}</span><span class="meter" style="--v:${g.score}"><i></i></span></div>
+    <div class="hype"><span class="num">${s}</span>${heatBar(g.score)}</div>
     <a class="matchup" href="${routeHash([...state.leagues], g.id)}" aria-label="${esc(`${g.away.name} at ${g.home.name}, hype ${s}`)}">${sideRow(g, g.away, "away")}${sideRow(g, g.home, "home")}</a>
-    <div class="game-meta">${statusLine(g)}${tv ? `<span>${esc(tv)}</span>` : ""}${showBadge ? badge(g.league) : ""}${g.eventName ? `<span class="event">${esc(g.eventName)}</span>` : ""}</div>
-    <div class="game-why">${reasonsFor(g, 3).map((r) => `<span class="reason" data-s="${esc(r.signal)}">${esc(r.text)}</span>`).join("")}</div>
+    <div class="game-meta">${showBadge ? badge(g.league) : ""}${statusLine(g)}${tv ? `<span>${esc(tv)}</span>` : ""}${g.eventName ? `<span class="event">${esc(g.eventName)}</span>` : ""}</div>
+    <p class="game-why">${esc(reasonsFor(g, 3).map((r) => r.text).join(" · "))}</p>
     <button class="icon-btn" type="button" data-save="${esc(g.id)}" aria-pressed="${on}" aria-label="${on ? "Remove from my games" : "Save to my games"}">${ICON.star}</button>
   </li>`;
 }
@@ -457,13 +453,21 @@ function renderMethod() {
   box.dataset.ready = "1";
   box.innerHTML = SIGNALS.map((s) => {
     const pct = Math.round((100 * w[s.key]) / total);
-    return `<details class="acc" data-sig="${s.key}"${s.key === open ? " open" : ""}><summary><span class="acc-dot" aria-hidden="true"></span>${s.label}<span class="acc-meta" aria-label="${pct} percent of the score">${pct}%</span></summary><div class="acc-body">${s.desc}</div></details>`;
+    return `<details class="acc" data-sig="${s.key}"${s.key === open ? " open" : ""}><summary>${s.label}<span class="acc-meta" aria-label="${pct} percent of the score">${pct}%</span></summary><div class="acc-body">${s.desc}</div></details>`;
   }).join("");
   const vis = $("#methodVisual");
   if (vis) vis.innerHTML = methodTop
-    ? `<div class="pentagon">${pentagon(methodTop)}</div><figcaption>${esc(methodTop.away.short)} at ${esc(methodTop.home.short)}, the top game right now, broken into its five signals.</figcaption>`
+    ? `<div class="pentagon">${pentagon(methodTop)}</div><figcaption>How the top game, ${esc(methodTop.away.short)} at ${esc(methodTop.home.short)}, rates on each one.</figcaption>`
     : "";
 }
+// the header gets its hairline once the page has scrolled
+{
+  const head = document.getElementById("siteHead");
+  const onScroll = () => head?.classList.toggle("is-scrolled", window.scrollY > 4);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+}
+
 // one explainer open at a time
 document.addEventListener("toggle", (e) => {
   const d = e.target;
@@ -779,7 +783,7 @@ function bind() {
       }
     }
     if (!state.data) { if (t.matches("[data-action]")) act(t.dataset.action); return; }
-    if (t.matches("[data-league], [data-all], #sportTag")) {
+    if (t.matches("[data-league], [data-all]")) {
       return; // plain links: the hashchange handler applies the route
     } else if (t.matches("[data-route]")) {
       location.hash = routeHash([t.dataset.route]);
