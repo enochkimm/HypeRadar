@@ -439,28 +439,89 @@ img.team-mark { object-fit: contain; background: #fff; padding: 3px; }
 .state .btn { margin-top: var(--space-2); }
 .state.is-error .state-icon { background: var(--color-danger-tint); color: var(--color-danger); box-shadow: none; }
 
-/* ---------------------------------------------------------------- news card (Run 3)
-   Source + age eyebrow, a 3-line headline, the league badge. Thumbnail optional:
-   without an image, a tinted panel with the league glyph keeps the grid even. */
+/* ---------------------------------------------------------------- news card
+   An <article> whose headline link stretches over the whole card (one tab stop, the headline is the
+   accessible name). Thumbnail box is a fixed 16:9 (1:1 when compact) so nothing jumps while images
+   load; the sport glyph panel sits underneath and shows when there's no image or it fails.
+   Eyebrow: league badge, type tag (Video, Recap…), age, "New". Works on a plain <a class="news-card"> too. */
 .news-card {
-  display: grid; grid-template-rows: auto 1fr; overflow: hidden;
-  border-radius: var(--radius-lg); background: var(--color-elevated); box-shadow: var(--shadow-1);
+  position: relative; display: flex; flex-direction: column; overflow: hidden; min-width: 0;
+  border-radius: var(--radius-lg); background: var(--color-elevated); box-shadow: var(--shadow-1), var(--edge-highlight);
   color: inherit; text-decoration: none;
   transition: transform var(--dur-slow) var(--ease-spring), box-shadow var(--dur-slow) var(--ease-standard);
 }
-.news-card:hover { transform: translateY(calc(-2px * var(--motion-distance))); box-shadow: var(--shadow-2); }
+.news-card:hover { transform: translateY(calc(-2px * var(--motion-distance))); box-shadow: var(--shadow-2), var(--edge-highlight); }
 .news-card:active { transform: scale(.985); }
-.news-thumb { aspect-ratio: 16 / 9; display: grid; place-items: center; background: var(--lg-tint, var(--color-bg-grouped)); color: var(--lg, var(--color-ink-3)); }
-.news-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.news-card:has(.news-link:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.news-link { color: inherit; text-decoration: none; }
+.news-link:focus-visible { outline: none; }
+.news-card .news-link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.news-card:hover .news-title, .news-link:focus-visible { color: var(--color-accent); }
+
+.news-thumb {
+  position: relative; flex: none; aspect-ratio: 16 / 9; overflow: hidden; display: grid;
+  background: var(--lg-tint, var(--color-bg-grouped)); color: var(--lg, var(--color-ink-3));
+}
+.news-thumb > * { grid-area: 1 / 1; }
 .news-thumb .glyph { width: 40px; height: 40px; stroke-width: 1.3; opacity: .9; }
-.news-body { display: grid; align-content: start; gap: var(--space-2); padding: var(--space-4) var(--space-5) var(--space-5); }
-.news-eyebrow { display: flex; align-items: center; gap: var(--space-2); font-size: var(--type-caption-size); color: var(--color-ink-3); font-weight: var(--weight-medium); }
-.news-title { margin: 0; font: var(--weight-semibold) var(--type-headline-size)/1.28 var(--font-display); letter-spacing: -0.014em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-wrap: pretty; }
-.news-card:hover .news-title { color: var(--color-accent); }
-.news-card.is-compact { grid-template-rows: none; grid-template-columns: 88px 1fr; }
-.news-card.is-compact .news-thumb { aspect-ratio: 1; height: 100%; }
-.news-card.is-compact .news-title { font-size: var(--type-callout-size); -webkit-line-clamp: 2; }
-.news-card.is-compact .news-body { padding: var(--space-3) var(--space-4); }
+.news-ph { display: grid; place-items: center; }
+.news-thumb img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; background: var(--color-bg-grouped); }
+.news-play {
+  position: relative; z-index: 2; align-self: end; justify-self: start; margin: var(--space-3); width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--material-brand); color: var(--color-on-brand);
+  -webkit-backdrop-filter: var(--blur-thin); backdrop-filter: var(--blur-thin); box-shadow: var(--shadow-1);
+}
+.news-play svg { width: 18px; height: 18px; fill: currentColor; stroke: none; margin-left: 2px; }
+
+.news-body { flex: 1; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) var(--space-5) var(--space-4); }
+.news-eyebrow {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-height: 22px;
+  font-size: var(--type-caption-size); line-height: var(--type-caption-leading); color: var(--color-ink-3); font-weight: var(--weight-medium);
+}
+.news-type {
+  display: inline-flex; align-items: center; gap: 3px; color: var(--color-ink-2);
+  font: var(--type-eyebrow-weight) var(--type-eyebrow-size)/1 var(--font-text); letter-spacing: var(--type-eyebrow-tracking); text-transform: uppercase;
+}
+.news-type .i { width: 12px; height: 12px; fill: currentColor; stroke: none; }
+.news-type.is-video { color: var(--color-accent); }
+.news-type.is-plus { color: var(--color-ink-3); }
+.news-new {
+  display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: var(--radius-pill);
+  background: var(--color-signal); color: var(--color-on-signal);
+  font: var(--type-eyebrow-weight) 10px/1 var(--font-text); letter-spacing: var(--type-eyebrow-tracking); text-transform: uppercase;
+}
+.news-title {
+  margin: 0; font: var(--weight-semibold) var(--type-headline-size)/1.28 var(--font-display); letter-spacing: -0.014em;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-wrap: pretty;
+  transition: color var(--dur-fast) var(--ease-standard);
+}
+.news-desc {
+  margin: 0; color: var(--color-ink-2); font-size: var(--type-callout-size); line-height: var(--type-callout-leading);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; max-width: var(--measure);
+}
+.news-foot { margin-top: auto; padding-top: var(--space-1); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 28px; }
+.news-src { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; color: var(--color-ink-3); font-size: var(--type-caption-size); font-weight: var(--weight-semibold); }
+.news-src .i { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+/* team tie-in: a real link above the stretched headline link */
+.news-game {
+  position: relative; z-index: 2; display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; min-height: 28px;
+  padding: 0 var(--space-3) 0 var(--space-2); border-radius: var(--radius-pill); background: var(--color-fill-1);
+  color: var(--color-ink-2); text-decoration: none; font-size: var(--type-caption-size); font-weight: var(--weight-semibold);
+}
+.news-game span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.news-game .when { color: var(--color-ink-3); font-weight: var(--weight-medium); }
+.news-game .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--heat, var(--heat-1)); }
+.news-game:hover { background: var(--color-fill-2); color: var(--color-ink); }
+.news-game:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.news-card.is-new { box-shadow: var(--shadow-1), var(--edge-highlight), inset 0 3px 0 var(--color-signal); }
+
+.news-card.is-compact { flex-direction: row; align-items: stretch; }
+.news-card.is-compact .news-thumb { width: 88px; aspect-ratio: 1; align-self: start; }
+.news-card.is-compact .news-thumb .glyph { width: 28px; height: 28px; }
+.news-card.is-compact .news-body { padding: var(--space-3) var(--space-4); gap: var(--space-1); justify-content: center; }
+.news-card.is-compact .news-title { font-size: var(--type-callout-size); line-height: 1.3; -webkit-line-clamp: 2; }
+.news-card.is-compact .news-play { width: 28px; height: 28px; margin: var(--space-2); }
+.news-card.is-compact .news-play svg { width: 14px; height: 14px; }
 
 /* ---------------------------------------------------------------- radar (signature element)
    Styling hooks for the radar SVG (app.js draws it). Sectors are tinted per

@@ -50,6 +50,7 @@
     <section class="hero" id="hero" aria-labelledby="heroTitle">
       <div class="hero-copy">
         <div class="hero-kicker" id="heroKicker">
+          <a class="back-link" id="backAll" href="#/" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4.5L6.5 10l5.5 5.5"/></svg>All sports</a>
           <a class="sport-tag" id="sportTag" href="#/" hidden></a>
           <p class="freshness t-footnote" id="freshness" aria-live="polite">Loading the latest slate…</p>
         </div>
@@ -70,8 +71,8 @@
       <aside class="top-pick" id="topPick" aria-label="Top of the radar"></aside>
     </section>
 
-    <!-- Run 3: per-sport news renders here (see dev/HANDOFF.md, Run 2 › Notes for Run 3). Hidden until filled. -->
-    <section class="sport-panel" id="sportPanel" aria-labelledby="sportPanelTitle" hidden></section>
+    <!-- News (site/news.js): "Latest" by sport on the all-sports view; lead story, latest list and grid on a sport view. -->
+    <section class="sport-panel news" id="sportPanel" aria-labelledby="sportPanelTitle" hidden></section>
 
     <section class="rundown" id="rundown" aria-labelledby="rundownTitle" tabindex="-1">
       <header class="section-head">
@@ -119,7 +120,7 @@
         </button>
       </header>
       <ol class="signal-tiles" id="signalsExplained"></ol>
-      <p class="sources">Schedules, records, rankings, odds and TV listings come from ESPN. Buzz comes from Wikipedia page views and Google News coverage. The data refreshes every three hours through GitHub Actions; live scores update in your browser while games are on.</p>
+      <p class="sources">Schedules, records, rankings, odds and TV listings come from ESPN. Buzz comes from Wikipedia page views and Google News coverage. News stories come from ESPN's public news feed: we show the headline, ESPN's short summary and thumbnail, and link to the full story on ESPN. The data refreshes every three hours through GitHub Actions; live scores update in your browser while games are on.</p>
     </section>
   </main>
 

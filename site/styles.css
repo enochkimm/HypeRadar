@@ -185,8 +185,100 @@ li + li .runner::before { content: ""; position: absolute; top: 0; left: 64px; r
 .runner .r-title { display: block; font-weight: var(--weight-semibold); font-size: var(--type-callout-size); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .runner .r-sub { display: block; font-size: var(--type-footnote-size); color: var(--color-ink-3); }
 
-/* ---------------------------------------------------------------- sport panel (Run 3 fills it with news) */
+/* ---------------------------------------------------------------- news (#sportPanel, filled by news.js) */
 .sport-panel { padding-block: 0 var(--space-16); }
+.news-head { align-items: center; }
+.news-head .t-eyebrow { flex-basis: 100%; display: flex; align-items: center; gap: var(--space-2); }
+.news-head .news-sport { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--lg); }
+.news-head .news-sport .glyph { width: 16px; height: 16px; }
+.sport-panel[data-mode="sport"] .news-head .t-eyebrow { color: var(--lg); }
+.news-updated { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-ink-3); font-size: var(--type-callout-size); font-weight: var(--weight-medium); }
+.news-live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-success); }
+
+/* all sports: one row of stories per sport */
+.news-groups { display: grid; gap: var(--space-10); }
+.news-group-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); padding-bottom: var(--space-3); box-shadow: inset 0 -2px 0 var(--lg-tint); }
+.news-group-head h3 { display: inline-flex; align-items: center; gap: var(--space-3); font: var(--type-title3-weight) var(--type-title3-size)/var(--type-title3-leading) var(--font-display); letter-spacing: var(--type-title3-tracking); }
+.news-group-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-sm); background: var(--lg-tint); color: var(--lg); }
+.news-group-mark .glyph { width: 20px; height: 20px; }
+.news-more-link { flex: none; display: inline-flex; align-items: center; min-height: var(--hit-min); color: var(--lg); font-weight: var(--weight-semibold); font-size: var(--type-callout-size); text-decoration: none; }
+.news-more-link:hover { color: var(--lg); text-decoration: underline; }
+.news-more-link .short { display: none; }
+@media (max-width: 767px) { .news-more-link .long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .news-more-link .short { display: inline; } }
+.news-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5); }
+.news-row .news-title, .news-grid .news-title { min-height: calc(3 * 1.28em); }
+.news-expand { margin: var(--space-10) auto 0; display: flex; }
+
+/* one sport: lead + latest list, then a grid */
+.news-top { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.news-card.is-lead .news-body { padding: var(--space-5) var(--space-6) var(--space-5); gap: var(--space-3); }
+.news-card.is-lead .news-title { font: var(--type-title2-weight) var(--type-title2-size)/var(--type-title2-leading) var(--font-display); letter-spacing: var(--type-title2-tracking); -webkit-line-clamp: 3; text-wrap: balance; }
+.news-card.is-lead .news-thumb .glyph { width: 56px; height: 56px; }
+.latest { border-radius: var(--radius-lg); background: var(--color-elevated); box-shadow: var(--shadow-1), var(--edge-highlight); padding: var(--space-5) var(--space-5) var(--space-3); }
+.latest-title { font: var(--type-headline-weight) var(--type-headline-size)/var(--type-headline-leading) var(--font-display); letter-spacing: var(--type-headline-tracking); padding-bottom: var(--space-3); box-shadow: inset 0 -2px 0 var(--lg); display: inline-block; }
+.latest-list { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
+.latest-item { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3) 0; }
+.latest-item + .latest-item { box-shadow: inset 0 1px 0 var(--color-separator); }
+.latest-time { color: var(--color-ink-3); font-size: var(--type-footnote-size); font-weight: var(--weight-medium); padding-top: 2px; font-variant-numeric: tabular-nums; }
+.latest-item .news-link { display: block; font-weight: var(--weight-semibold); font-size: var(--type-callout-size); line-height: var(--type-callout-leading); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; border-radius: var(--radius-xs); }
+.latest-item .news-link:hover { color: var(--color-accent); }
+.latest-item .news-link:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; color: inherit; }
+.latest-meta { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1); }
+.latest-meta:empty { display: none; }
+.latest-item.is-new .latest-time { color: var(--color-ink); font-weight: var(--weight-bold); }
+.latest-empty { color: var(--color-ink-3); padding: var(--space-4) 0; }
+.news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); margin-top: var(--space-6); }
+.news-credit { margin-top: var(--space-5); color: var(--color-ink-3); font-size: var(--type-footnote-size); }
+
+/* the sport view's way back */
+.back-link {
+  display: inline-flex; align-items: center; gap: var(--space-1); height: 28px; padding: 0 var(--space-3) 0 var(--space-2);
+  border-radius: var(--radius-pill); background: var(--color-fill-1); color: var(--color-ink-2); text-decoration: none;
+  font-size: var(--type-footnote-size); font-weight: var(--weight-semibold);
+}
+.back-link:hover { background: var(--color-fill-2); color: var(--color-ink); }
+.back-link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+/* game sheet: related stories */
+.d-note { color: var(--color-ink-3); font-size: var(--type-footnote-size); margin: calc(-1 * var(--space-1)) 0 var(--space-3); }
+.d-news-list { display: grid; gap: var(--space-3); }
+.d-news-list .news-card { box-shadow: none; background: var(--color-bg-grouped); }
+.d-news-list .news-card:hover { box-shadow: var(--shadow-1); }
+
+@media (max-width: 1023px) {
+  .news-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .news-top { grid-template-columns: minmax(0, 1fr); }
+  .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .news-groups { gap: var(--space-8); }
+  .news-group-head h3 { font-size: var(--type-headline-size); }
+  .news-group-mark { width: 30px; height: 30px; }
+  /* phones: each sport is a swipeable row, cards keep one size */
+  .news-row {
+    display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 78%; gap: var(--space-3);
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter);
+    margin-inline: calc(-1 * var(--gutter)); padding: var(--space-1) var(--gutter) var(--space-3); scrollbar-width: none;
+  }
+  .news-row::-webkit-scrollbar { display: none; }
+  .news-row > * { scroll-snap-align: start; }
+  .news-card.is-lead .news-body { padding: var(--space-4) var(--space-5); }
+  .news-card.is-lead .news-title { font-size: var(--type-title3-size); line-height: var(--type-title3-leading); }
+  .news-card.is-lead .news-desc { -webkit-line-clamp: 2; }
+  .latest { padding: var(--space-4) var(--space-4) var(--space-2); }
+  .latest-item { grid-template-columns: 56px minmax(0, 1fr); }
+  /* the grid becomes compact rows: same size, half the scroll */
+  .news-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .news-grid .news-card { flex-direction: row; }
+  .news-grid .news-thumb { width: 112px; aspect-ratio: 1; align-self: stretch; height: auto; }
+  .news-grid .news-thumb .glyph { width: 28px; height: 28px; }
+  .news-grid .news-body { padding: var(--space-3) var(--space-4); gap: var(--space-1); }
+  .news-grid .news-title { font-size: var(--type-callout-size); line-height: 1.3; min-height: 0; }
+  .news-grid .news-foot { min-height: 0; }
+  .news-grid .news-game { display: none; }
+  .news-grid .news-src { display: none; }
+  .news-grid .news-play { width: 28px; height: 28px; margin: var(--space-2); }
+}
 
 /* ---------------------------------------------------------------- section heads */
 .section-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-8); }

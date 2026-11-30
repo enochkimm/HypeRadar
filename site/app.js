@@ -5,16 +5,18 @@
 //   render() ............... hero (sport identity), radar, top pick, rundown, method tiles
 //   detail / tune sheets ... <dialog class="sheet">
 //   live scores ............ progressive enhancement from ESPN while games are on
+//   news ................... site/news.js fills #sportPanel and the sheet's "Latest news" (see connectNews)
 //
 // Routes (hash based, so GitHub Pages needs no rewrites):
 //   #/                 all sports
-//   #/nba              one sport: the sport view (Run 3 adds that sport's news to it)
+//   #/nba              one sport: the sport view (radar, news and rundown for that sport)
 //   #/nba+nhl          several sports (still parsed; the switcher itself is single-select)
 //   #/g/<id>           a game's detail sheet over the all-sports view
 //   #/nba/g/<id>       a game's detail sheet over the NBA view
 //   #g=<id>            v2 deep link: still opens the game, then rewrites to the new form
 
 import { BRAND, applyBrand, LEAGUES, leagueGlyph, heatStep } from "./brand.js";
+import { connectNews, hasNews, relatedTo, compactCard } from "./news.js";
 
 const DATA_URL = "data/hype.json";
 const STORE_KEY = "hyperadar:v2"; // kept from v2 so saved games, follows and weights survive the redesign
@@ -329,7 +331,7 @@ function renderChips() {
   const chips = [`<a class="chip" href="#/" data-all="all"${all ? ' aria-current="page"' : ""}>All sports <span class="n">${total}</span></a>`];
   for (const lg of state.data.leagues) {
     const n = counts[lg.key] || 0, on = state.leagues.has(lg.key);
-    if (!lg.count && !on) continue; // off-season leagues stay out of the switcher
+    if (!lg.count && !on && !hasNews(lg.key)) continue; // off-season sports show up only if they have news
     chips.push(`<a class="chip${n ? "" : " is-empty"}" href="#/${lg.key}" data-league="${lg.key}" data-lg="${lg.key}"${on ? ' aria-current="page"' : ""}>${leagueGlyph(lg.key, 16)}${esc(lg.name)} <span class="n">${n}</span></a>`);
   }
   const bar = $("#leagueChips");
@@ -362,6 +364,7 @@ function renderHero(games) {
   const liveText = live ? `, ${live} live now` : "";
 
   const navSport = $("#navSport"), tag = $("#sportTag");
+  $("#backAll").hidden = !sports.length;
   if (one) {
     const name = leagueName(one), hasAny = state.data.leagueMap[one]?.count;
     navSport.hidden = false;
@@ -802,7 +805,8 @@ function openDetail(id, { updateUrl = true } = {}) {
         </section>
         <section class="d-section"><h4>Game info</h4><dl class="inset-list facts">${facts.join("")}</dl></section>
         ${leaders.length ? `<section class="d-section"><h4>Players to watch</h4><ul class="inset-list leaders">${leaders.map((l) => `<li><b>${esc(l.name)} <span>${esc(l.team)}</span></b><span>${esc(l.value)} ${esc(l.stat)}</span></li>`).join("")}</ul></section>` : ""}
-        ${g.news?.headlines?.length ? `<section class="d-section"><h4>In the news</h4><ul class="inset-list heads">${g.news.headlines.map((h) => `<li><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.title)}</a><span>${esc(h.source)}${h.published ? ` · ${esc(fmtAgo(Date.parse(h.published)))}` : ""}</span></li>`).join("")}</ul></section>` : ""}
+        ${relatedSection(g)}
+        ${g.news?.headlines?.length ? `<section class="d-section"><h4>${relatedTo(g, 1).length ? "More headlines" : "In the news"}</h4><ul class="inset-list heads">${g.news.headlines.map((h) => `<li><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.title)}</a><span>${esc(h.source)}${h.published ? ` · ${esc(fmtAgo(Date.parse(h.published)))}` : ""}</span></li>`).join("")}</ul></section>` : ""}
       </div>
       <div class="d-col">
         <section class="d-section"><h4>Signal breakdown</h4><div class="d-card pentagon">${pentagon(g)}</div></section>
@@ -818,6 +822,36 @@ function openDetail(id, { updateUrl = true } = {}) {
   if (!dlg.open) { dlg.showModal(); dlg.scrollTop = 0; }
   if (updateUrl) setRoute(routeHash([...state.leagues], id));
   return true;
+}
+
+function relatedSection(g) {
+  const items = relatedTo(g, 4);
+  if (!items.length) return "";
+  const who = g.home.athlete ? "either fighter" : "either team";
+  return `<section class="d-section d-news"><h4>Latest news</h4><p class="d-note">ESPN stories that mention ${who}.</p><div class="d-news-list">${items.map(compactCard).join("")}</div></section>`;
+}
+
+// For news cards: the next game on the radar for a team (or fighter) a story tags.
+function findGame(a) {
+  const leagues = [a.league, ...(a.also || [])];
+  const tags = a.teams || [], people = a.athletes || [];
+  if (!tags.length && !people.length) return null;
+  const now = Date.now();
+  let best = null;
+  for (const g of state.data.games) {
+    if (!leagues.includes(g.league) || g.status.state === "post" || startMs(g) > now + 14 * 86400000) continue;
+    const pool = g.home.athlete ? people : tags;
+    const hit = pool.some((t) => ["home", "away"].some((s) => (t.id && t.id === String(g[s].id)) || (t.name && t.name === g[s].name)));
+    if (hit && (!best || startMs(g) < startMs(best))) best = g;
+  }
+  if (!best) return null;
+  const live = best.status.state === "in";
+  return {
+    href: routeHash([...state.leagues], best.id),
+    label: best.home.athlete ? `${best.away.short || best.away.name} vs ${best.home.short || best.home.name}` : `${best.away.short} at ${best.home.short}`,
+    when: live ? "Live" : fmtWhen(startMs(best)),
+    heat: heatStep(hype(best)),
+  };
 }
 
 function closeDetail() {
@@ -1077,6 +1111,15 @@ async function boot() {
   $("#favOnly").checked = state.mine;
   $("#showFinal").checked = state.showFinal;
   applyRoute({ first: true });
+  connectNews({
+    leagueMap: state.data.leagueMap,
+    findGame,
+    onChange: () => {
+      keepFocus(() => renderChips());
+      const dlg = $("#detail");
+      if (dlg.open && dlg.dataset.id && !$(".d-news", dlg) && relatedTo(state.byId[dlg.dataset.id] || {}, 1).length) openDetail(dlg.dataset.id, { updateUrl: false });
+    },
+  });
   liveLoop();
 }
 
