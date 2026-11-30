@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import re
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 from .config import League
@@ -14,18 +15,30 @@ log = logging.getLogger(__name__)
 BASE = "https://site.api.espn.com/apis/site/v2/sports/{sport}/{slug}/scoreboard"
 
 
-def fetch_league(league: League, start: datetime, end: datetime) -> list[dict]:
-    """Return normalised games for one league between start and end (UTC)."""
-    params = {"dates": f"{start:%Y%m%d}-{end:%Y%m%d}", "limit": "1000", **dict(league.params)}
+def _fetch_day(league: League, day: datetime) -> list[dict]:
+    params = {"dates": f"{day:%Y%m%d}", "limit": "300", **dict(league.params)}
     url = BASE.format(sport=league.sport, slug=league.slug)
     try:
-        data = get_json(url, params=params)
-    except Exception as exc:  # one broken league should never sink the whole run
-        log.warning("ESPN %s failed: %s", league.key, exc)
+        return get_json(url, params=params).get("events", []) or []
+    except Exception as exc:  # one bad day/league should never sink the whole run
+        log.warning("ESPN %s %s failed: %s", league.key, f"{day:%Y-%m-%d}", exc)
         return []
 
-    games = []
-    for event in data.get("events", []) or []:
+
+def fetch_league(league: League, start: datetime, end: datetime) -> list[dict]:
+    """Return normalised games for one league between start and end (UTC), one request per day."""
+    days, d = [], start.replace(hour=0, minute=0, second=0, microsecond=0)
+    while d <= end:
+        days.append(d)
+        d += timedelta(days=1)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        batches = list(pool.map(lambda day: _fetch_day(league, day), days))
+
+    games, seen = [], set()
+    for event in (e for batch in batches for e in batch):
+        if event.get("id") in seen:
+            continue
+        seen.add(event.get("id"))
         try:
             game = parse_event(event, league)
         except Exception as exc:
