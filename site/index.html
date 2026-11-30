@@ -33,23 +33,6 @@
 <body data-view="all">
   <a class="btn btn-primary skip" href="#rundown">Skip to the rundown</a>
 
-  <nav class="nav" id="nav" aria-label="Primary">
-    <div class="nav-bar">
-      <a class="wordmark" href="#/" data-brand-label aria-label="Circled home">
-        <svg class="wordmark-tile" viewBox="0 0 32 32" aria-hidden="true"><rect class="mark-tile" width="32" height="32" rx="8"/><circle class="mark-inner" cx="16" cy="16" r="5"/><path class="mark-ring" d="M24.1 9.2A10 10 0 1 0 25.5 14.3"/><circle class="mark-blip" cx="25.1" cy="11.8" r="2.7"/></svg>
-        <span data-brand>Circled</span>
-      </a>
-      <a class="nav-sport" id="navSport" href="#/" hidden></a>
-      <div class="nav-actions">
-        <button class="btn btn-sm tune-btn" id="tuneBtn" type="button" aria-haspopup="dialog" aria-controls="tune">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
-          <span class="tune-label">Tune the score</span>
-        </button>
-      </div>
-    </div>
-    <div class="sport-switcher" id="leagueChips" aria-label="Sports"></div>
-  </nav>
-
   <main>
     <section class="hero" id="hero" aria-labelledby="heroTitle">
       <div class="hero-copy">
@@ -65,6 +48,7 @@
           <button class="btn btn-plain btn-lg" type="button" data-open-tune>Tune the score</button>
         </div>
       </div>
+      <nav class="sport-switcher" id="leagueChips" aria-label="Choose a sport"></nav>
       <script>
         // A sport URL (#/nba) gets its hero before first paint, so nothing reflows when app.js renders (layout shift).
         // Names mirror LEAGUES in brand.js (tests/test_brand.py checks).

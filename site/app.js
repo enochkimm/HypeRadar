@@ -150,7 +150,7 @@ function applyRoute({ first = false } = {}) {
   }
 }
 
-// After a sport switch from the sticky switcher, keep the reader in the list rather than dumping them mid-page.
+// After a sport switch (from the picker under the hero, or a link further down), keep the reader in the list rather than dumping them mid-page.
 function keepRundownInView() {
   const top = $("#rundown").getBoundingClientRect().top;
   if (top < 0) $("#rundown").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -296,15 +296,10 @@ function renderHero(games) {
   const win = WINDOW_LABEL[state.hours];
   const liveText = live ? `, ${live} live now` : "";
 
-  const navSport = $("#navSport"), tag = $("#sportTag");
+  const tag = $("#sportTag");
   $("#backAll").hidden = !sports.length;
   if (one) {
     const name = leagueName(one), hasAny = state.data.leagueMap[one]?.count;
-    navSport.hidden = false;
-    navSport.href = routeHash([one]);
-    navSport.setAttribute("aria-current", "page");
-    navSport.setAttribute("aria-label", `${name}: current sport`);
-    navSport.innerHTML = `<span>${esc(LEAGUES[one]?.label || name)}</span>`;
     tag.hidden = false;
     tag.href = routeHash([one]);
     tag.textContent = name;
@@ -316,7 +311,6 @@ function renderHero(games) {
         : `Nothing in the next ${win}. Try a longer window below, or see every sport.`;
     document.title = `${name} · ${BRAND.name}`;
   } else {
-    navSport.hidden = true;
     tag.hidden = true;
     if (sports.length) {
       $("#heroTitle").textContent = `The biggest ${sports.map(leagueName).join(" and ")} games coming up.`;
@@ -773,7 +767,7 @@ function bind() {
     const t = e.target.closest("button, a, [data-open], [data-route], .blip");
     if (!t) return;
     if (!state.data) { if (t.matches("[data-action]")) act(t.dataset.action); return; }
-    if (t.matches("[data-league], [data-all], #navSport, #sportTag")) {
+    if (t.matches("[data-league], [data-all], #sportTag")) {
       return; // plain links: the hashchange handler applies the route
     } else if (t.matches("[data-route]")) {
       location.hash = routeHash([t.dataset.route]);
@@ -804,7 +798,7 @@ function bind() {
       navigator.clipboard?.writeText(url).then(() => toast("Link copied"), () => toast(url));
     } else if (t.matches("[data-close]")) {
       closeDetail();
-    } else if (t.matches("[data-open-tune]") || t.id === "tuneBtn") {
+    } else if (t.matches("[data-open-tune]")) {
       renderTune(); $("#tune").showModal();
     } else if (t.matches("[data-preset]")) {
       const p = PRESETS.find((x) => x.name === t.dataset.preset);

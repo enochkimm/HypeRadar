@@ -378,17 +378,7 @@ img.team-mark { object-fit: contain; background: #fff; padding: 3px; }
   @keyframes ds-sheet-up { from { transform: translateY(calc(100% * var(--motion-distance))); opacity: calc(1 - var(--motion-distance)); } }
 }
 
-/* ---------------------------------------------------------------- frosted nav + sport switcher
-   Sticky at the top; content scrolls under the material. The sport switcher is
-   the nav's second tier: a scrolling row of league chips with soft edge fades. */
-.nav {
-  position: sticky; top: 0; z-index: var(--z-nav);
-  background: var(--material-regular);
-  -webkit-backdrop-filter: var(--blur-regular); backdrop-filter: var(--blur-regular);
-  box-shadow: 0 1px 0 var(--color-separator);
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .nav { background: var(--material-solid); } }
-.nav-bar { display: flex; align-items: center; gap: var(--space-4); height: 56px; max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+/* ---------------------------------------------------------------- wordmark (footer, style guide) */
 .wordmark { display: inline-flex; align-items: center; gap: 10px; color: var(--color-ink); text-decoration: none; font-family: var(--font-display); font-weight: var(--weight-bold); font-size: 1.1875rem; letter-spacing: -0.022em; }
 .wordmark-tile { width: 28px; height: 28px; flex: none; border-radius: 8px; box-shadow: 0 0 0 1px var(--color-separator); }
 /* the mark drawn from tokens (pages can also inline fills, as design.html does) */
@@ -396,23 +386,29 @@ img.team-mark { object-fit: contain; background: #fff; padding: 3px; }
 .wordmark-tile .mark-inner { fill: none; stroke: var(--color-on-brand-2); stroke-width: 1.4; opacity: .75; }
 .wordmark-tile .mark-ring  { fill: none; stroke: var(--color-on-brand); stroke-width: 2.2; stroke-linecap: round; }
 .wordmark-tile .mark-blip  { fill: var(--color-signal); }
-.nav-links { display: flex; gap: var(--space-1); margin-left: var(--space-4); }
-.nav-links a { padding: 8px 12px; border-radius: var(--radius-pill); color: var(--color-ink-2); text-decoration: none; font-size: var(--type-footnote-size); font-weight: var(--weight-medium); }
-.nav-links a:hover { color: var(--color-ink); background: var(--color-fill-1); }
-.nav-links a[aria-current="page"] { color: var(--color-ink); font-weight: var(--weight-semibold); }
-.nav-actions { display: flex; align-items: center; gap: var(--space-1); margin-left: auto; }
+
+/* ---------------------------------------------------------------- sport picker
+   Sits in the page under the hero (no sticky bar). Wide screens: centred chips that wrap.
+   Phones: one row that scrolls sideways, edge to edge, with soft fades. */
 .sport-switcher {
-  display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
-  max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter) var(--space-3);
-  scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter);
-  -webkit-mask: linear-gradient(90deg, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
-          mask: linear-gradient(90deg, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
+  display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2);
+  max-width: 1080px; margin-inline: auto;
+  min-height: calc(36px * 2 + var(--space-2));   /* two rows reserved before the chips render (no layout shift) */
+  align-content: flex-start;
 }
-.sport-switcher::-webkit-scrollbar { display: none; }
-.sport-switcher { padding-top: 6px; margin-top: -6px; min-height: calc(6px + 36px + var(--space-3)); }   /* room for focus rings; height reserved before the chips render (no layout shift) */
 .sport-switcher .chip:focus-visible { outline-offset: 1px; }
-.sport-switcher > * { scroll-snap-align: start; }
-@media (max-width: 767px) { .nav-links { display: none; } }
+@media (max-width: 767px) {
+  .sport-switcher {
+    flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+    max-width: none; min-height: calc(6px + 36px + 6px);
+    margin-inline: calc(-1 * var(--gutter)); padding: 6px var(--gutter);
+    scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter);
+    -webkit-mask: linear-gradient(90deg, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
+            mask: linear-gradient(90deg, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
+  }
+  .sport-switcher::-webkit-scrollbar { display: none; }
+  .sport-switcher > * { scroll-snap-align: start; }
+}
 
 /* ---------------------------------------------------------------- toast
    One line, bottom centre, auto-dismiss after 4s; announces via role="status". */

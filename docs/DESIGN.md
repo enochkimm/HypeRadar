@@ -1,5 +1,7 @@
 # Circled design system
 
+**Layout update (Nov 30 2026).** No top bar: the frosted sticky nav is gone and the page opens straight into the hero. The sport picker sits under the hero buttons, and its chips are text only (no league icons). Content width is 80% of the window, capped at 1600px; phones keep 20px edges.
+
 **v3.2 (Nov 30 2026).** The design system now lives as a design system artifact named "Circled" (tokens, brand book, 23 components with live previews, logo and league glyphs). Its token source is `dev/design-system/tokens.mjs`; `node dev/design-system/sitetokens.mjs` regenerates `site/tokens.css` from it and `node dev/design-system/contrast.mjs` checks every text and colour pair in both themes. `site/components.css` is the system's component stylesheet.
 
 What v3.2 changed, tuned against Apple, Flite, the ChatGPT download page and Bluum:
@@ -224,7 +226,7 @@ Every component is in `components.css` and rendered in both themes in `design.ht
 
 **Sheet** (`dialog.sheet` > `.sheet-grabber` + `.sheet-head` + `.sheet-body` + `.sheet-foot`). A centred card from 768px up, a bottom sheet with a grabber below that. The header is thick material, sticky while the body scrolls. Backdrop is `--color-scrim` with a 4px blur. Enters on `--ease-spring`. Clicking the backdrop or Escape closes it. Use it for game detail and "Tune the score".
 
-**Frosted nav + sport switcher** (`nav.nav` > `.nav-bar` + `.sport-switcher`). Sticky regular material with a hairline. 56px bar: wordmark, section links (hidden below 768px), actions. The sport switcher is its second tier: a horizontally scrolling, snap-aligned row of league chips with soft edge fades (mask), so the sport filter is always one tap away. On the main site it replaces the v2 sticky filter block's chip row.
+**Sport picker** (`nav.sport-switcher`). Sits in the page right under the hero buttons; there is no top bar. From 768px up it is a centred block of league chips that wraps (two rows reserved before the chips load, so nothing shifts). Below 768px it is one edge-to-edge row that scrolls sideways with soft edge fades. Chips are text only (league name and game count); the selected league takes its own colour.
 
 **Toast** (`.toast[role=status]`). Brand material pill, bottom centre above the safe area, yellow check icon, one short line, auto-dismiss after 4s. Enters with the bouncy spring (it's a "thrown" confirmation).
 
