@@ -67,6 +67,7 @@
   --color-separator:        light-dark(rgb(14 21 68 / .12), rgb(255 255 255 / .11));
   --color-separator-strong: light-dark(rgb(14 21 68 / .24), rgb(255 255 255 / .22));
   --color-separator-opaque: light-dark(#D9DEE9, #262C4A);
+  --color-control-thumb:    light-dark(#FFFFFF, #3A4268);   /* segmented-control thumb */
 
   /* ---------------------------------------------------------------- the heat ramp (hype)
      Unchanged from v2 so the score still reads the same: cool blues under 55,
@@ -345,7 +346,7 @@
     --color-accent-tint: #E6EBFC; --color-focus: #2541D9;
     --color-live: #C7361A; --color-danger: #B4231A; --color-danger-tint: #FDE8E6; --color-success: #127A3E;
     --color-fill-1: rgb(14 21 68 / .05); --color-fill-2: rgb(14 21 68 / .08); --color-fill-3: rgb(14 21 68 / .13);
-    --color-separator: rgb(14 21 68 / .12); --color-separator-strong: rgb(14 21 68 / .24); --color-separator-opaque: #D9DEE9;
+    --color-separator: rgb(14 21 68 / .12); --color-separator-strong: rgb(14 21 68 / .24); --color-separator-opaque: #D9DEE9; --color-control-thumb: #FFFFFF;
     --heat-0: #CBD1E3;
     --signal-stakes: #9A6B00; --signal-quality: #2541D9; --signal-closeness: #6A47E8; --signal-spotlight: #14205E; --signal-buzz: #C7361A;
     --lg-nfl: #C03B41; --lg-nfl-tint: #FFE9E7; --lg-cfb: #8F6304; --lg-cfb-tint: #FCEEDA; --lg-nba: #AD5108; --lg-nba-tint: #FFEBDF;

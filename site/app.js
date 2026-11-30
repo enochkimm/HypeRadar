@@ -1,5 +1,7 @@
 // HypeRadar front end. No build step: plain ES modules, data from data/hype.json.
 
+import { applyBrand } from "./brand.js"; // product name lives in brand.js (BRAND.name)
+
 const DATA_URL = "data/hype.json";
 const STORE_KEY = "hyperadar:v2";
 const PAGE = 40;
@@ -708,6 +710,7 @@ function fromHash() {
 const SHORT = { "College Football": "CFB", "College Hoops": "NCAAB", "Premier League": "EPL", "Champions League": "UCL", "LaLiga": "LaLiga", "Serie A": "Serie A" };
 
 async function boot() {
+  applyBrand(); // no-op until Run 2 marks the wordmark etc. with [data-brand]
   bind();
   renderMethod();
   $("#sort").value = state.sort;

@@ -1,0 +1,476 @@
+/* ==========================================================================
+   Components, v3  ·  built only from tokens.css · specs in docs/DESIGN.md
+   --------------------------------------------------------------------------
+   Low specificity on purpose (single classes, :where() for states) so pages
+   can adjust layout without fighting the components. Run 2 applies these to
+   index.html and retires the overlapping rules in styles.css.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- foundations */
+.ds-base {
+  font-family: var(--font-text);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-leading);
+  letter-spacing: var(--type-body-tracking);
+  color: var(--color-ink);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "cv11", "ss01";  /* Inter: straight-sided 1 and open digits; ignored by SF */
+}
+:where(.ds-base) :focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* type roles */
+.t-hero, .t-title1, .t-title2, .t-title3, .t-headline { font-family: var(--font-display); margin: 0; text-wrap: balance; }
+.t-hero     { font-size: var(--type-hero-size);     line-height: var(--type-hero-leading);     letter-spacing: var(--type-hero-tracking);     font-weight: var(--type-hero-weight); }
+.t-title1   { font-size: var(--type-title1-size);   line-height: var(--type-title1-leading);   letter-spacing: var(--type-title1-tracking);   font-weight: var(--type-title1-weight); }
+.t-title2   { font-size: var(--type-title2-size);   line-height: var(--type-title2-leading);   letter-spacing: var(--type-title2-tracking);   font-weight: var(--type-title2-weight); }
+.t-title3   { font-size: var(--type-title3-size);   line-height: var(--type-title3-leading);   letter-spacing: var(--type-title3-tracking);   font-weight: var(--type-title3-weight); }
+.t-headline { font-size: var(--type-headline-size); line-height: var(--type-headline-leading); letter-spacing: var(--type-headline-tracking); font-weight: var(--type-headline-weight); }
+.t-body     { font-size: var(--type-body-size);     line-height: var(--type-body-leading);     letter-spacing: var(--type-body-tracking); }
+.t-callout  { font-size: var(--type-callout-size);  line-height: var(--type-callout-leading);  letter-spacing: var(--type-callout-tracking); }
+.t-footnote { font-size: var(--type-footnote-size); line-height: var(--type-footnote-leading); letter-spacing: var(--type-footnote-tracking); }
+.t-caption  { font-size: var(--type-caption-size);  line-height: var(--type-caption-leading);  letter-spacing: var(--type-caption-tracking); font-weight: var(--type-caption-weight); }
+.t-eyebrow  { font-size: var(--type-eyebrow-size);  line-height: var(--type-eyebrow-leading);  letter-spacing: var(--type-eyebrow-tracking); font-weight: var(--type-eyebrow-weight); text-transform: uppercase; }
+.t-lede     { font-size: clamp(1.1875rem, 1rem + .6vw, 1.5rem); line-height: 1.38; letter-spacing: -0.012em; color: var(--color-ink-2); max-width: var(--measure-narrow); text-wrap: pretty; }
+.ink-2 { color: var(--color-ink-2); }
+.ink-3 { color: var(--color-ink-3); }
+
+/* numerals: the scorebug voice */
+.num {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 800;
+  line-height: var(--num-leading);
+  letter-spacing: 0;
+}
+.num-xl { font-size: var(--num-xl); font-weight: 900; }
+.num-l  { font-size: var(--num-l);  font-weight: 900; }
+.num-m  { font-size: var(--num-m); }
+.num-s  { font-size: var(--num-s); }
+.num-xs { font-size: var(--num-xs); font-weight: 700; }
+
+/* glyph helper: svg from brand.js leagueGlyph() */
+.glyph { display: block; flex: none; }
+
+/* ---------------------------------------------------------------- buttons
+   Pill, 44px tall (36 small). Press feedback on :active (pointer-down), not click. */
+.btn {
+  --btn-bg: var(--color-fill-2);
+  --btn-ink: var(--color-ink);
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: var(--hit-min); padding: 0 var(--space-5);
+  border: 0; border-radius: var(--radius-pill);
+  background: var(--btn-bg); color: var(--btn-ink);
+  font: var(--weight-semibold) var(--type-callout-size)/1 var(--font-text);
+  letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard), transform var(--dur-instant) var(--ease-out), box-shadow var(--dur-fast) var(--ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+.btn svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.btn:where(:hover) { --btn-bg: var(--color-fill-3); }
+.btn:where(:active) { transform: scale(var(--press-scale)); }
+.btn:where(:disabled, [aria-disabled="true"]) { opacity: .4; cursor: not-allowed; transform: none; }
+.btn-primary { --btn-bg: var(--color-accent-fill); --btn-ink: var(--color-on-accent); }
+.btn-primary:where(:hover) { --btn-bg: var(--color-accent-fill-hover); }
+.btn-signal { --btn-bg: var(--color-signal); --btn-ink: var(--color-on-signal); }   /* only on brand surfaces */
+.btn-signal:where(:hover) { --btn-bg: #FFDD66; }
+.btn-on-brand { --btn-bg: rgb(255 255 255 / .14); --btn-ink: var(--color-on-brand); }
+.btn-on-brand:where(:hover) { --btn-bg: rgb(255 255 255 / .22); }
+.btn-plain { --btn-bg: transparent; --btn-ink: var(--color-accent); padding: 0 var(--space-3); }
+.btn-plain:where(:hover) { --btn-bg: var(--color-accent-tint); }
+.btn-danger { --btn-bg: var(--color-danger-tint); --btn-ink: var(--color-danger); }
+.btn-sm { min-height: 36px; padding: 0 var(--space-4); font-size: var(--type-footnote-size); }
+.btn-lg { min-height: 52px; padding: 0 var(--space-8); font-size: var(--type-body-size); }
+
+.icon-btn {
+  display: inline-grid; place-items: center; width: var(--hit-min); height: var(--hit-min); flex: none;
+  border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--color-ink-2); cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast), transform var(--dur-instant) var(--ease-out);
+}
+.icon-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn:where(:hover) { background: var(--color-fill-2); color: var(--color-ink); }
+.icon-btn:where(:active) { transform: scale(.92); }
+.icon-btn.is-filled { background: var(--color-fill-2); }
+.icon-btn[aria-pressed="true"] { color: var(--color-ink); }
+.icon-btn[aria-pressed="true"] svg { fill: var(--color-signal); stroke: var(--color-ink); }
+
+/* ---------------------------------------------------------------- chips + badges */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  min-height: 36px; padding: 0 var(--space-3) 0 var(--space-3);
+  border: 0; border-radius: var(--radius-pill);
+  background: var(--color-fill-1); color: var(--color-ink-2);
+  font: var(--weight-semibold) var(--type-footnote-size)/1 var(--font-text); letter-spacing: 0;
+  cursor: pointer; white-space: nowrap;
+  box-shadow: inset 0 0 0 1px var(--color-separator);
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-instant) var(--ease-out);
+}
+.chip .glyph { width: 16px; height: 16px; color: var(--lg, currentColor); }
+.chip .n { font-weight: var(--weight-medium); color: var(--color-ink-3); font-variant-numeric: tabular-nums; }
+.chip:where(:hover) { background: var(--color-fill-2); color: var(--color-ink); }
+.chip:where(:active) { transform: scale(.96); }
+.chip[aria-pressed="true"], .chip[aria-checked="true"] {
+  background: var(--color-ink); color: var(--color-bg); box-shadow: none;
+}
+.chip[aria-pressed="true"] .n { color: inherit; opacity: .7; }
+.chip[aria-pressed="true"] .glyph { color: inherit; }
+/* league chip selected: tint + league accent ring, keeps identity visible */
+.chip[data-league][aria-pressed="true"] { background: var(--lg-tint); color: var(--lg); box-shadow: inset 0 0 0 1.5px var(--lg); }
+.chip[data-league][aria-pressed="true"] .glyph { color: var(--lg); }
+.chip:where(:disabled) { opacity: .4; cursor: default; }
+
+.league-badge {
+  display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px 0 6px;
+  border-radius: var(--radius-pill); background: var(--lg-tint); color: var(--lg);
+  font: var(--type-eyebrow-weight) var(--type-eyebrow-size)/1 var(--font-text); letter-spacing: var(--type-eyebrow-tracking); text-transform: uppercase;
+  white-space: nowrap;
+}
+.league-badge .glyph { width: 14px; height: 14px; stroke-width: 1.8; }
+.league-badge.is-plain { background: none; padding: 0; height: auto; }
+
+/* per-league binding: put data-lg="nfl" on any element to set --lg/--lg-tint */
+[data-lg="nfl"]    { --lg: var(--lg-nfl);    --lg-tint: var(--lg-nfl-tint); }
+[data-lg="cfb"]    { --lg: var(--lg-cfb);    --lg-tint: var(--lg-cfb-tint); }
+[data-lg="nba"]    { --lg: var(--lg-nba);    --lg-tint: var(--lg-nba-tint); }
+[data-lg="wnba"]   { --lg: var(--lg-wnba);   --lg-tint: var(--lg-wnba-tint); }
+[data-lg="mcbb"]   { --lg: var(--lg-mcbb);   --lg-tint: var(--lg-mcbb-tint); }
+[data-lg="nhl"]    { --lg: var(--lg-nhl);    --lg-tint: var(--lg-nhl-tint); }
+[data-lg="mlb"]    { --lg: var(--lg-mlb);    --lg-tint: var(--lg-mlb-tint); }
+[data-lg="epl"]    { --lg: var(--lg-epl);    --lg-tint: var(--lg-epl-tint); }
+[data-lg="ucl"]    { --lg: var(--lg-ucl);    --lg-tint: var(--lg-ucl-tint); }
+[data-lg="laliga"] { --lg: var(--lg-laliga); --lg-tint: var(--lg-laliga-tint); }
+[data-lg="seriea"] { --lg: var(--lg-seriea); --lg-tint: var(--lg-seriea-tint); }
+[data-lg="mls"]    { --lg: var(--lg-mls);    --lg-tint: var(--lg-mls-tint); }
+[data-lg="ufc"]    { --lg: var(--lg-ufc);    --lg-tint: var(--lg-ufc-tint); }
+
+.reason {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px;
+  border-radius: var(--radius-pill); background: var(--color-fill-1);
+  font-size: var(--type-footnote-size); line-height: 1.3; color: var(--color-ink-2);
+}
+.reason::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--sig, var(--color-ink-3)); flex: none; }
+.reason[data-s="stakes"]    { --sig: var(--signal-stakes); }
+.reason[data-s="quality"]   { --sig: var(--signal-quality); }
+.reason[data-s="closeness"] { --sig: var(--signal-closeness); }
+.reason[data-s="spotlight"] { --sig: var(--signal-spotlight); }
+.reason[data-s="buzz"]      { --sig: var(--signal-buzz); }
+
+.live-badge { display: inline-flex; align-items: center; gap: 6px; color: var(--color-live); font: var(--type-eyebrow-weight) var(--type-eyebrow-size)/1 var(--font-text); letter-spacing: var(--type-eyebrow-tracking); text-transform: uppercase; }
+.live-badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--heat-4); animation: ds-pulse 1.6s var(--ease-in-out) infinite; }
+@keyframes ds-pulse { 50% { opacity: .35; } }
+
+/* heat meter + dot */
+.meter { display: block; width: 56px; height: 5px; border-radius: var(--radius-pill); background: var(--color-fill-2); overflow: hidden; }
+.meter > i { display: block; height: 100%; width: calc(var(--v, 0) * 1%); border-radius: inherit; background: var(--heat, var(--heat-2)); }
+.heat-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--heat, var(--heat-2)); flex: none; }
+[data-heat="0"] { --heat: var(--heat-0); }
+[data-heat="1"] { --heat: var(--heat-1); }
+[data-heat="2"] { --heat: var(--heat-2); }
+[data-heat="3"] { --heat: var(--heat-3); }
+[data-heat="4"] { --heat: var(--heat-4); }
+
+/* team monogram (used when a logo is missing; logos sit on the same 28px circle) */
+.team-mark {
+  width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: var(--team, var(--color-ink-2)); color: #fff;
+  font: 700 10px/1 var(--font-text); letter-spacing: .02em;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08);
+}
+img.team-mark { object-fit: contain; background: #fff; padding: 3px; }
+
+/* ---------------------------------------------------------------- segmented control
+   <div class="segmented" role="radiogroup" style="--n:4; --i:2"> <span class="segmented-thumb"></span> <button role="radio">…
+   JS sets --i to the checked index; the thumb slides on a spring. */
+.segmented {
+  --pad: 3px;
+  position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  padding: var(--pad); border-radius: var(--radius-pill); background: var(--color-fill-2);
+  isolation: isolate;
+}
+.segmented-thumb {
+  position: absolute; z-index: -1; top: var(--pad); bottom: var(--pad); left: var(--pad);
+  width: calc((100% - 2 * var(--pad)) / var(--n, 2));
+  transform: translateX(calc(var(--i, 0) * 100%));
+  border-radius: var(--radius-pill); background: var(--color-control-thumb);
+  box-shadow: 0 1px 3px rgb(14 21 68 / .12), 0 0 0 .5px rgb(14 21 68 / .06);
+  transition: transform var(--dur-spring) var(--ease-spring);
+}
+.segmented button {
+  min-height: 32px; padding: 0 var(--space-4); border: 0; background: none; border-radius: var(--radius-pill);
+  font: var(--weight-medium) var(--type-footnote-size)/1 var(--font-text); color: var(--color-ink-2); cursor: pointer; white-space: nowrap;
+  transition: color var(--dur-fast);
+}
+.segmented button[aria-checked="true"] { color: var(--color-ink); font-weight: var(--weight-semibold); }
+.segmented button:focus-visible { outline-offset: -1px; }
+
+/* ---------------------------------------------------------------- search field */
+.search-field { position: relative; display: flex; align-items: center; min-width: 0; }
+.search-field > svg { position: absolute; left: 14px; width: 18px; height: 18px; fill: none; stroke: var(--color-ink-3); stroke-width: 1.9; stroke-linecap: round; pointer-events: none; }
+.search-field input {
+  width: 100%; min-height: var(--hit-min); padding: 0 44px 0 42px;
+  border: 0; border-radius: var(--radius-pill); background: var(--color-fill-2); color: var(--color-ink);
+  font: var(--type-callout-size)/1.2 var(--font-text); letter-spacing: -0.005em;
+  transition: background-color var(--dur-fast), box-shadow var(--dur-fast);
+  -webkit-appearance: none; appearance: none;
+}
+.search-field input::placeholder { color: var(--color-ink-3); }
+.search-field input:hover { background: var(--color-fill-3); }
+.search-field input:focus { outline: none; background: var(--color-elevated); box-shadow: 0 0 0 3px var(--color-focus); }
+.search-field input::-webkit-search-cancel-button { display: none; }
+.search-field .clear { position: absolute; right: 4px; width: 36px; height: 36px; }
+.search-field .clear svg { width: 16px; height: 16px; }
+.search-field input:placeholder-shown ~ .clear { display: none; }
+
+/* ---------------------------------------------------------------- switch (toggle)
+   <label class="switch-row"><span>My teams</span><input type="checkbox" role="switch" class="switch"></label> */
+.switch-row { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--hit-min); cursor: pointer; font-size: var(--type-callout-size); font-weight: var(--weight-medium); }
+.switch {
+  -webkit-appearance: none; appearance: none; margin: 0; flex: none; cursor: pointer;
+  position: relative; width: 46px; height: 28px; border-radius: var(--radius-pill);
+  background: var(--color-fill-3); transition: background-color var(--dur-base) var(--ease-standard);
+}
+.switch::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 4px rgb(0 0 0 / .18), 0 0 0 .5px rgb(0 0 0 / .06);
+  transition: transform var(--dur-spring) var(--ease-spring);
+}
+.switch:checked { background: var(--color-accent-fill); }
+.switch:checked::after { transform: translateX(18px); }
+.switch:active::after { width: 28px; }
+.switch:checked:active::after { transform: translateX(14px); }
+.switch:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.switch:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ---------------------------------------------------------------- game row (the rundown)
+   Columns: hype | matchup | when + where | why | save. Collapses to 3 rows on phones. */
+.game-row {
+  position: relative; display: grid; align-items: center; gap: var(--space-2) var(--space-5);
+  grid-template-columns: 64px minmax(200px, 1.3fr) minmax(150px, .8fr) minmax(0, 1.3fr) var(--hit-min);
+  padding: var(--space-4) var(--space-3); border-radius: var(--radius-md);
+  transition: background-color var(--dur-fast) var(--ease-standard);
+  cursor: pointer;
+}
+.game-row + .game-row::before { content: ""; position: absolute; top: 0; left: var(--space-3); right: var(--space-3); height: 1px; background: var(--color-separator); }
+.game-row:hover { background: var(--color-elevated); box-shadow: var(--shadow-1); }
+.game-row:hover::before, .game-row:hover + .game-row::before { opacity: 0; }
+.game-row .hype { display: grid; gap: 6px; justify-items: start; }
+.game-row .hype .num { font-size: var(--num-m); }
+.matchup { display: grid; gap: 6px; min-width: 0; }
+.side { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.side .nm { font-weight: var(--weight-semibold); font-size: var(--type-body-size); letter-spacing: -0.012em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side .rk { font-size: var(--type-caption-size); font-weight: var(--weight-bold); color: var(--color-ink-3); }
+.side .rec { font-size: var(--type-footnote-size); color: var(--color-ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.side .sc { margin-left: auto; font-family: var(--font-numeric); font-weight: 800; font-size: var(--num-s); line-height: 1; }
+.side.lost .nm, .side.lost .sc { color: var(--color-ink-3); }
+.game-meta { display: grid; justify-items: start; gap: 4px; font-size: var(--type-footnote-size); color: var(--color-ink-2); }
+.game-meta b { color: var(--color-ink); font-weight: var(--weight-semibold); font-size: var(--type-callout-size); }
+.game-why { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.game-row.is-fav { box-shadow: inset 3px 0 0 var(--color-signal); }
+
+@media (max-width: 1023px) {
+  .game-row { grid-template-columns: 56px minmax(0, 1fr) minmax(120px, auto) var(--hit-min); }
+  .game-row .game-why { grid-column: 2 / -1; grid-row: 2; }
+}
+@media (max-width: 767px) {
+  .game-row { grid-template-columns: 52px minmax(0, 1fr) var(--hit-min); gap: var(--space-2) var(--space-3); padding: var(--space-4) var(--space-2); }
+  .game-row .hype .num { font-size: 2rem; }
+  .game-row .meter { width: 44px; }
+  .game-row .game-meta { grid-column: 2 / 3; grid-row: 2; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: center; }
+  .game-row .game-why { grid-column: 2 / -1; grid-row: 3; }
+  .game-row .icon-btn { grid-column: 3; grid-row: 1; }
+}
+
+/* ---------------------------------------------------------------- game card (grids, carousels, "my games") */
+.game-card {
+  position: relative; display: grid; gap: var(--space-4); padding: var(--space-5);
+  border-radius: var(--radius-lg); background: var(--color-elevated); box-shadow: var(--shadow-1);
+  color: inherit; text-decoration: none; overflow: hidden;
+  transition: transform var(--dur-slow) var(--ease-spring), box-shadow var(--dur-slow) var(--ease-standard);
+}
+.game-card:hover { transform: translateY(calc(-2px * var(--motion-distance))); box-shadow: var(--shadow-2); }
+.game-card:active { transform: scale(.985); }
+.game-card-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.game-card .when { font-size: var(--type-footnote-size); color: var(--color-ink-3); }
+.game-card-body { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: var(--space-4); }
+.game-card .teams { display: grid; gap: var(--space-2); min-width: 0; }
+.game-card .score-ring { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; position: relative; }
+.game-card .score-ring::before {  /* heat arc: conic fill proportional to the score */
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(var(--heat) calc(var(--v) * 1%), var(--color-fill-2) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+          mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+}
+.game-card .score-ring .num { font-size: 1.75rem; }
+.game-card .top-reason { font-size: var(--type-footnote-size); color: var(--color-ink-2); margin: 0; padding-top: var(--space-3); border-top: 1px solid var(--color-separator); }
+
+/* ---------------------------------------------------------------- hero top-pick card
+   The one brand surface on the page: cobalt ink with a heat glow in the corner,
+   a scorebug-yellow numeral and the two teams' colours as a hairline at the top. */
+.pick-card {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; gap: var(--space-5); padding: var(--space-8) var(--space-8) var(--space-6);
+  border-radius: var(--radius-xl); color: var(--color-on-brand);
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgb(242 84 45 / .38), transparent 55%),
+    radial-gradient(80% 70% at 85% 10%, rgb(255 210 63 / .22), transparent 60%),
+    linear-gradient(160deg, var(--color-brand-2), var(--color-brand) 60%);
+  box-shadow: var(--shadow-3), var(--edge-highlight);
+}
+.pick-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--away-c, var(--color-signal)) 50%, var(--home-c, var(--heat-4)) 50%); }
+.pick-card .kicker { display: flex; align-items: center; gap: var(--space-2); color: var(--color-on-brand-2); }
+.pick-card .kicker .league-badge { --lg: #fff; --lg-tint: rgb(255 255 255 / .14); }
+.pick-card-main { display: grid; grid-template-columns: 1fr auto; gap: var(--space-6); align-items: start; }
+.pick-card .teams { display: grid; gap: var(--space-3); min-width: 0; }
+.pick-card .team { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-display); font-weight: var(--weight-bold); font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem); line-height: 1.05; letter-spacing: -0.024em; }
+.pick-card .team .team-mark { width: 40px; height: 40px; font-size: 12px; box-shadow: 0 0 0 2px rgb(255 255 255 / .9); }
+.pick-card .team small { font: var(--weight-medium) var(--type-footnote-size)/1 var(--font-text); letter-spacing: 0; color: var(--color-on-brand-2); }
+.pick-card .score { text-align: right; }
+.pick-card .score .num { display: block; font-size: var(--num-xl); color: var(--color-signal); }
+.pick-card .score span { font-size: var(--type-caption-size); color: var(--color-on-brand-2); }
+.pick-card .meta { margin: 0; font-size: var(--type-callout-size); color: var(--color-on-brand-2); }
+.pick-card .why { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.pick-card .why li { padding: 6px 12px; border-radius: var(--radius-pill); background: rgb(255 255 255 / .1); font-size: var(--type-footnote-size); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
+.pick-card .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+@media (max-width: 767px) {
+  .pick-card { padding: var(--space-6) var(--space-5) var(--space-5); border-radius: var(--radius-lg); }
+  .pick-card-main { grid-template-columns: 1fr; }
+  .pick-card .score { text-align: left; order: -1; display: flex; align-items: baseline; gap: var(--space-2); }
+  .pick-card .score .num { font-size: 4.5rem; }
+}
+
+/* ---------------------------------------------------------------- sheet / dialog
+   <dialog class="sheet">: centred card ≥768px, bottom sheet on phones.
+   Enters on a spring from where it will exit (bottom on phones). */
+.sheet {
+  width: min(720px, calc(100vw - 32px)); max-height: min(86vh, 900px); padding: 0; border: 0;
+  border-radius: var(--radius-xl); background: var(--color-elevated-2); color: var(--color-ink);
+  box-shadow: var(--shadow-4), var(--edge-highlight); overflow: auto; overscroll-behavior: contain;
+}
+.sheet::backdrop { background: var(--color-scrim); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.sheet[open] { animation: ds-sheet-in var(--dur-spring) var(--ease-spring); }
+.sheet[open]::backdrop { animation: ds-fade var(--dur-base) var(--ease-standard); }
+@keyframes ds-sheet-in { from { opacity: 0; transform: translateY(calc(24px * var(--motion-distance))) scale(calc(1 - .02 * var(--motion-distance))); } }
+@keyframes ds-fade { from { opacity: 0; } }
+.sheet-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-4) var(--space-4) var(--space-4) var(--space-6); background: var(--material-thick); -webkit-backdrop-filter: var(--blur-regular); backdrop-filter: var(--blur-regular); box-shadow: 0 1px 0 var(--color-separator); }
+.sheet-body { padding: var(--space-6); }
+.sheet-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); padding: var(--space-4) var(--space-6) var(--space-6); }
+.sheet-grabber { display: none; width: 36px; height: 5px; border-radius: 3px; background: var(--color-fill-3); margin: 8px auto 0; }
+@media (max-width: 767px) {
+  .sheet { width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; max-height: 92vh; }
+  .sheet[open] { animation-name: ds-sheet-up; }
+  .sheet-grabber { display: block; }
+  @keyframes ds-sheet-up { from { transform: translateY(calc(100% * var(--motion-distance))); opacity: calc(1 - var(--motion-distance)); } }
+}
+
+/* ---------------------------------------------------------------- frosted nav + sport switcher
+   Sticky at the top; content scrolls under the material. The sport switcher is
+   the nav's second tier: a scrolling row of league chips with soft edge fades. */
+.nav {
+  position: sticky; top: 0; z-index: var(--z-nav);
+  background: var(--material-regular);
+  -webkit-backdrop-filter: var(--blur-regular); backdrop-filter: var(--blur-regular);
+  box-shadow: 0 1px 0 var(--color-separator);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .nav { background: var(--material-solid); } }
+.nav-bar { display: flex; align-items: center; gap: var(--space-4); height: 56px; max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+.wordmark { display: inline-flex; align-items: center; gap: 10px; color: var(--color-ink); text-decoration: none; font-family: var(--font-display); font-weight: var(--weight-bold); font-size: 1.1875rem; letter-spacing: -0.022em; }
+.wordmark-tile { width: 28px; height: 28px; flex: none; }
+.nav-links { display: flex; gap: var(--space-1); margin-left: var(--space-4); }
+.nav-links a { padding: 8px 12px; border-radius: var(--radius-pill); color: var(--color-ink-2); text-decoration: none; font-size: var(--type-footnote-size); font-weight: var(--weight-medium); }
+.nav-links a:hover { color: var(--color-ink); background: var(--color-fill-1); }
+.nav-links a[aria-current="page"] { color: var(--color-ink); font-weight: var(--weight-semibold); }
+.nav-actions { display: flex; align-items: center; gap: var(--space-1); margin-left: auto; }
+.sport-switcher {
+  display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+  max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter) var(--space-3);
+  scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
+          mask: linear-gradient(90deg, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
+}
+.sport-switcher::-webkit-scrollbar { display: none; }
+.sport-switcher > * { scroll-snap-align: start; }
+@media (max-width: 767px) { .nav-links { display: none; } }
+
+/* ---------------------------------------------------------------- toast
+   One line, bottom centre, auto-dismiss after 4s; announces via role="status". */
+.toast {
+  position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); z-index: var(--z-toast);
+  display: inline-flex; align-items: center; gap: var(--space-3); max-width: calc(100vw - 32px);
+  padding: 12px 18px 12px 14px; border-radius: var(--radius-pill);
+  background: var(--material-brand); color: var(--color-on-brand);
+  -webkit-backdrop-filter: var(--blur-regular); backdrop-filter: var(--blur-regular);
+  box-shadow: var(--shadow-3); font-size: var(--type-callout-size); font-weight: var(--weight-medium);
+  transform: translateX(-50%);
+  animation: ds-toast-in var(--dur-spring) var(--ease-spring-bouncy);
+}
+.toast svg { width: 20px; height: 20px; fill: none; stroke: var(--color-signal); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.toast.is-static { position: static; transform: none; animation: none; }
+.toast[hidden] { display: none; }
+@keyframes ds-toast-in { from { opacity: 0; transform: translateX(-50%) translateY(calc(16px * var(--motion-distance))) scale(calc(1 - .04 * var(--motion-distance))); } }
+
+/* ---------------------------------------------------------------- empty + error states */
+.state {
+  display: grid; justify-items: center; gap: var(--space-3); text-align: center;
+  padding: var(--space-12) var(--space-6); border-radius: var(--radius-lg); background: var(--color-bg-grouped);
+}
+.state-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--color-elevated); color: var(--color-ink-2); box-shadow: var(--shadow-1); }
+.state-icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.state h3 { margin: var(--space-2) 0 0; font: var(--type-headline-weight) var(--type-headline-size)/var(--type-headline-leading) var(--font-display); letter-spacing: var(--type-headline-tracking); }
+.state p { margin: 0; max-width: 40ch; color: var(--color-ink-2); font-size: var(--type-callout-size); }
+.state .btn { margin-top: var(--space-2); }
+.state.is-error .state-icon { background: var(--color-danger-tint); color: var(--color-danger); box-shadow: none; }
+
+/* ---------------------------------------------------------------- news card (Run 3)
+   Source + age eyebrow, a 3-line headline, the league badge. Thumbnail optional:
+   without an image, a tinted panel with the league glyph keeps the grid even. */
+.news-card {
+  display: grid; grid-template-rows: auto 1fr; overflow: hidden;
+  border-radius: var(--radius-lg); background: var(--color-elevated); box-shadow: var(--shadow-1);
+  color: inherit; text-decoration: none;
+  transition: transform var(--dur-slow) var(--ease-spring), box-shadow var(--dur-slow) var(--ease-standard);
+}
+.news-card:hover { transform: translateY(calc(-2px * var(--motion-distance))); box-shadow: var(--shadow-2); }
+.news-card:active { transform: scale(.985); }
+.news-thumb { aspect-ratio: 16 / 9; display: grid; place-items: center; background: var(--lg-tint, var(--color-bg-grouped)); color: var(--lg, var(--color-ink-3)); }
+.news-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.news-thumb .glyph { width: 40px; height: 40px; stroke-width: 1.3; opacity: .9; }
+.news-body { display: grid; align-content: start; gap: var(--space-2); padding: var(--space-4) var(--space-5) var(--space-5); }
+.news-eyebrow { display: flex; align-items: center; gap: var(--space-2); font-size: var(--type-caption-size); color: var(--color-ink-3); font-weight: var(--weight-medium); }
+.news-title { margin: 0; font: var(--weight-semibold) var(--type-headline-size)/1.28 var(--font-display); letter-spacing: -0.014em; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-wrap: pretty; }
+.news-card:hover .news-title { color: var(--color-accent); }
+.news-card.is-compact { grid-template-rows: none; grid-template-columns: 88px 1fr; }
+.news-card.is-compact .news-thumb { aspect-ratio: 1; height: 100%; }
+.news-card.is-compact .news-title { font-size: var(--type-callout-size); -webkit-line-clamp: 2; }
+.news-card.is-compact .news-body { padding: var(--space-3) var(--space-4); }
+
+/* ---------------------------------------------------------------- radar (signature element)
+   Styling hooks for the radar SVG (app.js draws it). Sectors are tinted per
+   league, blips are heat-filled, the sweep is a soft conic wedge. */
+.radar svg { width: 100%; height: auto; display: block; overflow: visible; }
+.radar .disc { fill: var(--color-elevated); }
+.radar .ring { fill: none; stroke: var(--color-separator); stroke-width: 1; }
+.radar .ring.outer { stroke: var(--color-separator-strong); stroke-width: 1.25; }
+.radar .spoke { stroke: var(--color-separator); stroke-width: 1; }
+.radar .sector { fill: var(--lg-tint); opacity: .55; }
+.radar .sector-glyph { color: var(--lg); }
+.radar .sector-label { font: 700 10px var(--font-text); letter-spacing: .07em; fill: var(--lg); }
+.radar .ring-label { font: 500 10px var(--font-text); fill: var(--color-ink-3); }
+.radar .blip { stroke: var(--color-elevated); stroke-width: 1.5; transition: r var(--dur-fast) var(--ease-out); cursor: pointer; }
+.radar .blip:hover, .radar .blip:focus-visible { stroke: var(--color-ink); stroke-width: 2; outline: none; }
+.radar .blip-glow { fill: var(--heat-4); opacity: .18; }
+.radar .now { fill: var(--color-ink); }
+.radar .sweep { transform-origin: 0 0; animation: ds-sweep var(--dur-sweep) linear infinite; pointer-events: none; }
+@keyframes ds-sweep { to { transform: rotate(360deg); } }
+
+/* ---------------------------------------------------------------- reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .radar .sweep { animation: none; opacity: 0; }
+  .live-badge::before { animation: none; }
+  .game-card:hover, .news-card:hover { transform: none; }
+}
