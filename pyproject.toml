@@ -1,7 +1,7 @@
 [project]
 name = "hyperadar"
-version = "2.0.0"
-description = "Which upcoming games are worth watching, and why."
+version = "3.0.0"
+description = "Circled: which upcoming games are worth watching, and why (hype score + per-sport news)."
 requires-python = ">=3.10"
 dependencies = ["requests>=2.32"]
 

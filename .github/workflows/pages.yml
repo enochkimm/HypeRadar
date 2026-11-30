@@ -36,14 +36,16 @@ jobs:
       - name: Test
         run: pytest -q
 
-      - name: Build hype data
+      - name: Build hype data and news feed
         run: python -m pipeline.build
 
       - name: Upload data snapshot
         uses: actions/upload-artifact@v5
         with:
           name: hype-data
-          path: site/data/hype.json
+          path: |
+            site/data/hype.json
+            site/data/news.json
           retention-days: 7
 
       - uses: actions/configure-pages@v5

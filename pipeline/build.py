@@ -2,6 +2,7 @@
 
     python -m pipeline.build                 # all leagues, writes site/data/hype.json
     python -m pipeline.build --leagues nfl,nba --no-news
+    python -m pipeline.build --no-feed       # skip the per-league news feed (site/data/news.json)
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import buzz, espn, scoring
+from . import buzz, espn, news, scoring
 from .config import LEAGUES, LOOKAHEAD_DAYS, LOOKBACK_HOURS, NEWS_TOP_N, WEIGHTS
 
 log = logging.getLogger("hyperadar")
@@ -93,10 +94,17 @@ def main():
     ap.add_argument("--leagues", help="comma-separated league keys (default: all)")
     ap.add_argument("--no-news", action="store_true", help="skip Google News lookups")
     ap.add_argument("--no-wiki", action="store_true", help="skip Wikipedia lookups")
+    ap.add_argument("--no-feed", action="store_true", help="skip the per-league ESPN news feed (news.json)")
     ap.add_argument("--out", type=Path, default=OUT)
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)-7s %(message)s", datefmt="%H:%M:%S")
-    payload = build(args.leagues.split(",") if args.leagues else None, not args.no_news, not args.no_wiki, args.out)
+    keys = args.leagues.split(",") if args.leagues else None
+    payload = build(keys, not args.no_news, not args.no_wiki, args.out)
+    if not args.no_feed:
+        try:  # the news feed is a bonus: never let it sink the hype build
+            news.build_news(keys, args.out.parent / "news.json")
+        except Exception as exc:
+            log.error("News feed failed: %s", exc, exc_info=True)
 
     print("\nTop 10 right now:")
     for i, g in enumerate(payload["games"][:10], 1):

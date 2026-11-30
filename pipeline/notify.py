@@ -1,4 +1,4 @@
-"""Optional Telegram digest of the top games. Runs only when TELEGRAM_TOKEN and TELEGRAM_CHAT_ID are set.
+"""Optional Telegram digest of the top games (sent under the product name, config.BRAND_NAME). Runs only when TELEGRAM_TOKEN and TELEGRAM_CHAT_ID are set.
 
     python -m pipeline.notify --site https://enochkimm.github.io/HypeRadar/
 """
@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from .build import OUT
-from .config import LEAGUE_BY_KEY
+from .config import BRAND_NAME, LEAGUE_BY_KEY
 from .http import SESSION
 
 
@@ -24,7 +24,7 @@ def digest(payload: dict, site: str | None, hours: int = 48, top: int = 5) -> st
     nowiso = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     games = [g for g in payload["games"] if nowiso <= g["start"] <= cutoff and g["status"]["state"] == "pre"][:top]
     tz = ZoneInfo(os.environ.get("HYPE_TZ", "America/New_York"))
-    lines = [f"<b>HypeRadar: the next {hours} hours</b>", ""]
+    lines = [f"<b>{BRAND_NAME}: the next {hours} hours</b>", ""]
     for i, g in enumerate(games, 1):
         t = datetime.fromisoformat(g["start"].replace("Z", "+00:00")).astimezone(tz)
         tv = f" · {g['broadcasts'][0]}" if g.get("broadcasts") else ""
@@ -36,7 +36,7 @@ def digest(payload: dict, site: str | None, hours: int = 48, top: int = 5) -> st
     if not games:
         lines.append("Nothing on the radar in this window.")
     if site:
-        lines += ["", f'<a href="{site}">Open HypeRadar</a>']
+        lines += ["", f'<a href="{site}">Open {BRAND_NAME}</a>']
     return "\n".join(lines)
 
 
