@@ -18,6 +18,9 @@
 import { BRAND, applyBrand, LEAGUES, leagueGlyph, heatStep } from "./brand.js";
 import { $, $$, esc, leagueBadge, fmtWhen, fmtDay, fmtAgo, fmtCountdown, timeFmt, longDateFmt } from "./util.js";
 import { renderRadar, bindRadar } from "./radar.js";
+
+// The italic serif accent (design system: .accent-serif): the last word of a headline, set in the serif.
+const accentLast = (t) => { const m = String(t).match(/^(.*\s)(\S+?)([.!?]?)$/); return m ? `${esc(m[1])}<em class="accent-serif">${esc(m[2])}</em>${esc(m[3])}` : esc(t); };
 import { connectNews, hasNews, relatedTo, compactCard } from "./news.js";
 
 const DATA_URL = "data/hype.json";
@@ -305,7 +308,7 @@ function renderHero(games) {
     tag.hidden = false;
     tag.href = routeHash([one]);
     tag.innerHTML = `${leagueGlyph(one, 16)}${esc(name)}`;
-    $("#heroTitle").innerHTML = `The biggest <span class="accent">${esc(name)}</span> games coming up.`;
+    $("#heroTitle").innerHTML = `The biggest <em class="accent-serif accent">${esc(name)}</em> games coming up.`;
     $("#lede").textContent = !hasAny
       ? `No ${name} games are on the schedule right now. They'll show up here as soon as ESPN lists them.`
       : n || live
@@ -318,7 +321,7 @@ function renderHero(games) {
     if (sports.length) {
       $("#heroTitle").textContent = `The biggest ${sports.map(leagueName).join(" and ")} games coming up.`;
     } else {
-      $("#heroTitle").innerHTML = `<span data-brand-tagline>${esc(BRAND.tagline)}</span>`;
+      $("#heroTitle").innerHTML = accentLast(BRAND.tagline);
     }
     const leagueCount = state.data.leagues.filter((l) => l.count).length;
     $("#lede").textContent = `Every game in the next two weeks across ${leagueCount} leagues, ranked by hype: what's at stake, how good both sides are, how close it should be, the TV spotlight and the buzz.`;
@@ -338,12 +341,14 @@ function renderFreshness() {
 
 const reasonsFor = (g, n = 3) => (g.reasons || []).slice(0, n);
 
+let methodTop = null;   // the top game, drawn as the example in "How it works"
 function renderTopPick(games) {
   const up = games.filter((g) => g.status.state !== "post");
   const el = $("#topPick");
-  if (!up.length) { el.innerHTML = ""; el.hidden = true; return; }
+  if (!up.length) { el.innerHTML = ""; el.hidden = true; methodTop = null; return; }
   el.hidden = false;
   const [top, ...rest] = state.sort === "hype" ? up : up.slice().sort((a, b) => b.score - a.score);
+  methodTop = top;
   const ac = sideColor(top.away, "var(--color-signal)"), hc = sideColor(top.home, "var(--heat-4)");
   const isLive = top.status.state === "in";
   const team = (s) => `<div class="team">${teamMark(s)}<span class="team-name">${esc(s.short)}</span> <small>${[s.rank ? `#${s.rank}` : "", s.record?.summary || ""].filter(Boolean).map(esc).join(" · ")}</small></div>`;
@@ -364,7 +369,7 @@ function renderTopPick(games) {
         ${top.status.state === "pre" ? `<button class="btn btn-on-brand" type="button" data-ics="${esc(top.id)}">${ICON.cal}Add to calendar</button>` : ""}
       </div>
     </article>
-    ${rest.length ? `<div class="runners-wrap"><h3 class="t-eyebrow" id="nextTitle">Next on the radar</h3><ol class="runners" aria-labelledby="nextTitle">${rest.slice(0, 4).map((g) => `
+    ${rest.length ? `<div class="runners-wrap"><h3 id="nextTitle">Next on the radar</h3><ol class="runners" aria-labelledby="nextTitle">${rest.slice(0, 4).map((g) => `
       <li><button class="runner" type="button" data-open="${esc(g.id)}">
         <span class="num">${Math.round(g.score)}</span>
         <span><span class="r-title">${esc(g.away.short)} at ${esc(g.home.short)}</span><span class="r-sub">${g.status.state === "in" ? "Live now" : esc(fmtWhen(startMs(g)))}${g.broadcasts?.[0] ? ` · ${esc(g.broadcasts[0])}` : ""}</span></span>
@@ -452,10 +457,23 @@ function renderList(games, animate) {
 
 function renderMethod() {
   const w = weights(), total = weightTotal(w);
-  $("#signalsExplained").innerHTML = SIGNALS.map((s) => `<li class="signal-tile" data-sig="${s.key}">
-    <div class="top"><span class="dot" aria-hidden="true"></span><span class="share num" aria-label="${Math.round((100 * w[s.key]) / total)} percent of the score">${Math.round((100 * w[s.key]) / total)}<small>%</small></span></div>
-    <h3>${s.label}</h3><p>${s.desc}</p></li>`).join("");
+  const box = $("#signalsExplained");
+  const open = box.querySelector("details[open]")?.dataset.sig ?? (box.dataset.ready ? null : SIGNALS[0].key);
+  box.dataset.ready = "1";
+  box.innerHTML = SIGNALS.map((s) => {
+    const pct = Math.round((100 * w[s.key]) / total);
+    return `<details class="acc" data-sig="${s.key}"${s.key === open ? " open" : ""}><summary><span class="acc-dot" aria-hidden="true"></span>${s.label}<span class="acc-meta" aria-label="${pct} percent of the score">${pct}%</span></summary><div class="acc-body">${s.desc}</div></details>`;
+  }).join("");
+  const vis = $("#methodVisual");
+  if (vis) vis.innerHTML = methodTop
+    ? `<div class="pentagon">${pentagon(methodTop)}</div><figcaption>${esc(methodTop.away.short)} at ${esc(methodTop.home.short)}, the top game right now, broken into its five signals.</figcaption>`
+    : "";
 }
+// one explainer open at a time
+document.addEventListener("toggle", (e) => {
+  const d = e.target;
+  if (d.matches?.("#signalsExplained details") && d.open) for (const o of $$("#signalsExplained details")) if (o !== d) o.open = false;
+}, true);
 
 // Run 3 hook: the sport view's extra content (news) goes in #sportPanel. This keeps it hidden and
 // announces the current view; news.js can listen for "circled:view" instead of patching render().

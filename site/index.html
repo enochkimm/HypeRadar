@@ -7,8 +7,8 @@
        which don't run JavaScript: keep them in sync when the name changes (tests/test_brand.py checks). -->
   <title>Circled: the games worth circling</title>
   <meta name="description" content="Every big game in the next two weeks across the NFL, NBA, NHL, MLB, college sports, top soccer leagues and UFC, ranked by hype and explained.">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F4F6FA">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#070B1F">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F5F7">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B0B0E">
   <meta name="color-scheme" content="light dark">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Circled">
@@ -20,7 +20,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Big+Shoulders+Display:wght@700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="components.css">
   <link rel="stylesheet" href="styles.css">
@@ -58,8 +58,12 @@
           <a class="sport-tag" id="sportTag" href="#/" hidden></a>
           <p class="freshness t-footnote" id="freshness" aria-live="polite">Loading…</p>
         </div>
-        <h1 class="t-hero" id="heroTitle"><span data-brand-tagline>The games worth circling.</span></h1>
+        <h1 class="t-hero" id="heroTitle">The games worth <em class="accent-serif">circling</em>.</h1>
         <p class="t-lede" id="lede">Every game in the next two weeks, ranked by hype: what's at stake, how good both sides are, how close it should be, the TV spotlight and the buzz.</p>
+        <div class="hero-actions">
+          <a class="btn btn-soft btn-lg" href="#rundown">See the rundown</a>
+          <button class="btn btn-plain btn-lg" type="button" data-open-tune>Tune the score</button>
+        </div>
       </div>
       <script>
         // A sport URL (#/nba) gets its hero before first paint, so nothing reflows when app.js renders (layout shift).
@@ -70,13 +74,14 @@
           if (!name) return;
           var $ = function (id) { return document.getElementById(id); }, b = document.body;
           b.setAttribute("data-view", "sport"); b.setAttribute("data-lg", k);
-          $("heroTitle").innerHTML = "The biggest <span class=\"accent\">" + name + "</span> games coming up.";
+          $("heroTitle").innerHTML = "The biggest <em class=\"accent-serif accent\">" + name + "</em> games coming up.";
           $("lede").textContent = "Loading the next " + name + " games, ranked by hype.";
           $("backAll").hidden = false;
           $("sportTag").hidden = false; $("sportTag").href = "#/" + k; $("sportTag").textContent = name;
         })();
       </script>
 
+      <div class="hero-stage">
       <figure class="radar-stage">
         <div class="radar" id="radar" role="group" aria-label="Radar of upcoming games"></div>
         <figcaption class="radar-key">
@@ -88,6 +93,7 @@
       </figure>
 
       <aside class="top-pick" id="topPick" aria-label="Top of the radar"></aside>
+      </div>
     </section>
 
     <!-- News (site/news.js): "Latest" by sport on the all-sports view; lead story, latest list and grid on a sport view. -->
@@ -95,7 +101,7 @@
 
     <section class="rundown" id="rundown" aria-labelledby="rundownTitle" tabindex="-1">
       <header class="section-head">
-        <h2 class="t-title1" id="rundownTitle">The rundown</h2>
+        <h2 class="t-title1" id="rundownTitle">The <em class="accent-serif">rundown</em></h2>
         <p id="count" class="count" aria-live="polite"></p>
         <div class="segmented" id="sortSeg" role="radiogroup" aria-label="Sort by" style="--n:2; --i:0">
           <span class="segmented-thumb" aria-hidden="true"></span>
@@ -129,27 +135,42 @@
     </section>
 
     <section class="method" id="method" aria-labelledby="methodTitle">
-      <header class="section-head is-stacked">
-        <p class="t-eyebrow">How it works</p>
-        <h2 class="t-title1" id="methodTitle">Five signals. One score.<br>Every reason shown.</h2>
+      <header class="section-head is-centered">
+        <h2 class="t-title1" id="methodTitle">Five signals. One <em class="accent-serif">score</em>.</h2>
         <p class="t-lede">Each game gets five signals between 0 and 100. The hype score is their weighted average, and you decide the weights.</p>
-        <button class="btn" type="button" data-open-tune>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
-          Tune the score
-        </button>
       </header>
-      <ol class="signal-tiles" id="signalsExplained"></ol>
+      <div class="method-grid">
+        <div class="method-list">
+          <div class="accordion" id="signalsExplained"></div>
+          <button class="btn" type="button" data-open-tune>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+            Tune the score
+          </button>
+        </div>
+        <figure class="method-visual" id="methodVisual"></figure>
+      </div>
       <p class="sources">Schedules, records, rankings, odds and TV listings come from ESPN. Buzz comes from Wikipedia page views and Google News coverage. News stories come from ESPN's public news feed: we show the headline, ESPN's short summary and thumbnail, and link to the full story on ESPN. The data refreshes every three hours through GitHub Actions; live scores update in your browser while games are on.</p>
     </section>
   </main>
 
-  <footer class="foot">
-    <div class="foot-inner">
-      <a class="wordmark" href="#/" data-brand-label aria-label="Circled home">
-        <svg class="wordmark-tile" viewBox="0 0 32 32" aria-hidden="true"><rect class="mark-tile" width="32" height="32" rx="8"/><circle class="mark-inner" cx="16" cy="16" r="5"/><path class="mark-ring" d="M24.1 9.2A10 10 0 1 0 25.5 14.3"/><circle class="mark-blip" cx="25.1" cy="11.8" r="2.7"/></svg>
-        <span data-brand>Circled</span>
-      </a>
-      <p><span data-brand>Circled</span> is an open-source project. <a href="https://github.com/enochkimm/HypeRadar">See the code on GitHub</a>, grab the raw data at <a href="data/hype.json">data/hype.json</a>, or browse the <a href="design.html">design system</a>. Not affiliated with any league, team or data source.</p>
+  <footer class="site-foot">
+    <div class="site-foot-inner">
+      <div>
+        <a class="big-mark" href="#/" data-brand-label aria-label="Circled home">
+          <svg class="wordmark-tile" viewBox="0 0 32 32" aria-hidden="true"><rect class="mark-tile" width="32" height="32" rx="8"/><circle class="mark-inner" cx="16" cy="16" r="5"/><path class="mark-ring" d="M24.1 9.2A10 10 0 1 0 25.5 14.3"/><circle class="mark-blip" cx="25.1" cy="11.8" r="2.7"/></svg>
+          <span data-brand>Circled</span>
+        </a>
+        <p>The biggest games coming up across 13 leagues, ranked by hype and explained. Refreshed every three hours.</p>
+      </div>
+      <nav aria-label="Explore">
+        <h2>Explore</h2>
+        <ul><li><a href="#rundown">The rundown</a></li><li><a href="#method">How the score works</a></li><li><a href="design.html">Design system</a></li></ul>
+      </nav>
+      <nav aria-label="Project">
+        <h2>Project</h2>
+        <ul><li><a href="https://github.com/enochkimm/HypeRadar">Code on GitHub</a></li><li><a href="data/hype.json">Raw game data</a></li><li><a href="data/news.json">Raw news data</a></li></ul>
+      </nav>
+      <p class="fine"><span data-brand>Circled</span> is an open-source project, not affiliated with any league, team or data source.</p>
     </div>
   </footer>
 

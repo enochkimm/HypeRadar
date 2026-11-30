@@ -1,233 +1,163 @@
 /* ==========================================================================
-   Design tokens, v3  ·  see docs/DESIGN.md for how to use them
-   --------------------------------------------------------------------------
-   One file, no build step. Every colour is written once as
-   light-dark(<light>, <dark>), so the theme follows `color-scheme`:
-     - by default the page follows the OS (prefers-color-scheme),
-     - <html data-theme="light|dark"> forces a theme,
-     - any element can set data-theme to render a subtree in the other theme
-       (the style guide uses this to show both themes side by side).
-   Browsers without light-dark() (pre-2024) get the light theme from the
-   @supports block at the bottom.
+   Circled design tokens, v3.2. GENERATED from the design system (tokens.json):
+   edit the design system, then regenerate; don't hand-edit values here.
+   Every colour is light-dark(<light>, <dark>), so the theme follows color-scheme:
+   the OS by default, <html data-theme="light|dark"> to force one.
    ========================================================================== */
 
 :root {
   color-scheme: light dark;
 
-  /* ---------------------------------------------------------------- surfaces
-     bg          the page ("field grey" in light, near-black cobalt in dark)
-     bg-grouped  sunken areas: grouped lists, inputs, wells
-     elevated    cards, rows on hover, popovers
-     elevated-2  sheets and dialogs (one step lighter in dark, like iOS) */
-  --color-bg:          light-dark(#F4F6FA, #070B1F);
-  --color-bg-grouped:  light-dark(#ECEFF5, #0C1128);
-  --color-elevated:    light-dark(#FFFFFF, #11162E);
-  --color-elevated-2:  light-dark(#FFFFFF, #1A2040);
-
-  /* ---------------------------------------------------------------- ink (text + icons)
-     ink    primary text           ≥ 13:1 on every surface
-     ink-2  secondary text         ≥ 7:1
-     ink-3  tertiary, metadata     ≥ 4.5:1 (AA for small text) on every surface
-     ink-4  disabled, decoration   never for information */
-  --color-ink:    light-dark(#0E1544, #F3F5FC);
-  --color-ink-2:  light-dark(#3F4669, #B9C0D9);
-  --color-ink-3:  light-dark(#5E6586, #8F96B5);
-  --color-ink-4:  light-dark(#A2A8BE, #4E5576);
-
-  /* ---------------------------------------------------------------- brand
-     brand        cobalt ink: the hero top-pick card, the wordmark tile
-     signal       scorebug yellow: highlights ON brand/ink surfaces only
-     accent       cobalt for links, focus and the primary button */
-  --color-brand:          light-dark(#14205E, #18267A);
-  --color-brand-2:        light-dark(#1C2C7C, #22329A);   /* hover / gradient end */
-  --color-on-brand:       #FFFFFF;
-  --color-on-brand-2:     #C9D1F2;                         /* secondary text on brand */
-  --color-signal:         #FFD23F;
-  --color-on-signal:      #14205E;
-  --color-accent:         light-dark(#2541D9, #8DA2FF);    /* text + icons */
-  --color-accent-hover:   light-dark(#1A33B5, #AEBDFF);
-  --color-accent-fill:    light-dark(#2541D9, #3B57EC);    /* filled button background */
+  /* ---------------------------------------------------------------- colour (surfaces, ink, brand, accent, status, fills, materials, heat, signals, radar) */
+  --color-bg: light-dark(#F5F5F7, #0B0B0E);
+  --color-bg-grouped: light-dark(#EFEFF3, #131317);
+  --color-elevated: light-dark(#FFFFFF, #1C1C20);
+  --color-elevated-2: light-dark(#FFFFFF, #26262B);
+  --color-ink: light-dark(#1D1D1F, #F5F5F7);
+  --color-ink-2: light-dark(#48484C, #C7C7CC);
+  --color-ink-3: light-dark(#68686D, #98989E);
+  --color-ink-4: light-dark(#AEAEB2, #4A4A50);
+  --color-brand: light-dark(#14205E, #18267A);
+  --color-brand-2: light-dark(#1C2C7C, #22329A);
+  --color-on-brand: #FFFFFF;
+  --color-on-brand-2: #C9D1F2;
+  --color-signal: #FFD23F;
+  --color-on-signal: #14205E;
+  --color-accent: light-dark(#2541D9, #8DA2FF);
+  --color-accent-hover: light-dark(#1A33B5, #AEBDFF);
+  --color-accent-fill: light-dark(#2541D9, #3B57EC);
   --color-accent-fill-hover: light-dark(#1A33B5, #4762EF);
-  --color-on-accent:      #FFFFFF;
-  --color-accent-tint:    light-dark(#E6EBFC, rgb(141 162 255 / .16));
-  --color-focus:          light-dark(#2541D9, #8DA2FF);
-
-  /* ---------------------------------------------------------------- status */
-  --color-live:        light-dark(#C7361A, #FF8466);   /* "LIVE" text; dot uses heat-4 */
-  --color-danger:      light-dark(#B4231A, #FF7D73);
-  --color-danger-tint: light-dark(#FDE8E6, rgb(255 125 115 / .14));
-  --color-success:     light-dark(#127A3E, #5FD08A);
-
-  /* ---------------------------------------------------------------- fills + separators
-     Translucent so they work on any surface. Fills back chips, the segmented
-     track and icon-button hovers; separators are hairlines. */
-  --color-fill-1:  light-dark(rgb(14 21 68 / .05), rgb(255 255 255 / .06));
-  --color-fill-2:  light-dark(rgb(14 21 68 / .08), rgb(255 255 255 / .10));
-  --color-fill-3:  light-dark(rgb(14 21 68 / .13), rgb(255 255 255 / .16));
-  --color-separator:        light-dark(rgb(14 21 68 / .12), rgb(255 255 255 / .11));
-  --color-separator-strong: light-dark(rgb(14 21 68 / .24), rgb(255 255 255 / .22));
-  --color-control-thumb:    light-dark(#FFFFFF, #3A4268);   /* segmented-control thumb */
-
-  /* ---------------------------------------------------------------- the heat ramp (hype)
-     Unchanged from v2 so the score still reads the same: cool blues under 55,
-     then a deliberate jump to yellow, orange, red. Heat is a FILL (radar
-     blips, meters, glows). It never carries text: the number stays ink. */
-  --heat-0: light-dark(#CBD1E3, #3A4266);   /* 0     cold */
-  --heat-1: #6F85E0;                        /* 54    cool */
-  --heat-2: #FFD23F;                        /* 55    warm (the jump) */
-  --heat-3: #FF9A2E;                        /* 76    hot */
-  --heat-4: #F2542D;                        /* 90+   red hot */
-  --heat-gradient: linear-gradient(90deg, var(--heat-0), var(--heat-1) 54.5%, var(--heat-2) 55%, var(--heat-3) 76%, var(--heat-4) 90%);
-
-  /* ---------------------------------------------------------------- score signals (the five-signal breakdown) */
-  --signal-stakes:    light-dark(#9A6B00, #F0BF3A);
-  --signal-quality:   light-dark(#2541D9, #8DA2FF);
+  --color-on-accent: #FFFFFF;
+  --color-accent-tint: light-dark(#E8ECFC, rgb(141 162 255 / 0.16));
+  --color-accent-tint-hover: light-dark(#DCE2FA, rgb(141 162 255 / 0.24));
+  --color-focus: light-dark(#2541D9, #8DA2FF);
+  --color-live: light-dark(#C7361A, #FF8466);
+  --color-danger: light-dark(#B4231A, #FF7D73);
+  --color-danger-tint: light-dark(#FDE8E6, rgb(255 125 115 / 0.14));
+  --color-success: light-dark(#127A3E, #5FD08A);
+  --color-fill-1: light-dark(rgb(118 118 128 / 0.08), rgb(118 118 128 / 0.18));
+  --color-fill-2: light-dark(rgb(118 118 128 / 0.12), rgb(118 118 128 / 0.24));
+  --color-fill-3: light-dark(rgb(118 118 128 / 0.18), rgb(118 118 128 / 0.32));
+  --color-separator: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.12));
+  --color-separator-strong: light-dark(rgb(0 0 0 / 0.22), rgb(255 255 255 / 0.24));
+  --color-control-thumb: light-dark(#FFFFFF, #636366);
+  --color-knob: #FFFFFF;
+  --color-scrim: light-dark(rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.56));
+  --material-thin: light-dark(rgb(255 255 255 / 0.55), rgb(28 28 32 / 0.52));
+  --material-regular: light-dark(rgb(250 250 252 / 0.72), rgb(22 22 26 / 0.72));
+  --material-thick: light-dark(rgb(250 250 252 / 0.86), rgb(28 28 32 / 0.86));
+  --material-brand: light-dark(rgb(20 32 94 / 0.8), rgb(24 38 122 / 0.8));
+  --material-solid: light-dark(#F7F7F9, #141417);
+  --heat-0: light-dark(#CBD1E3, #3A4266);
+  --heat-1: #6F85E0;
+  --heat-2: #FFD23F;
+  --heat-3: #FF9A2E;
+  --heat-4: #F2542D;
+  --signal-stakes: light-dark(#9A6B00, #F0BF3A);
+  --signal-quality: light-dark(#2541D9, #8DA2FF);
   --signal-closeness: light-dark(#6A47E8, #B39CFF);
   --signal-spotlight: light-dark(#14205E, #DDE3FA);
-  --signal-buzz:      light-dark(#C7361A, #FF8466);
+  --signal-buzz: light-dark(#C7361A, #FF8466);
+  --radar-disc: light-dark(#FFFFFF, #141417);
+  --radar-bezel: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.05));
+  --radar-glow: light-dark(rgb(37 65 217 / 0.14), rgb(59 87 236 / 0.3));
 
-  /* ---------------------------------------------------------------- sport identity
-     Each league: accent (glyph, label, rule), tint (badge background).
-     Every accent is ≥ 4.5:1 on bg, bg-grouped, elevated AND its tint, in both
-     themes (checked by dev/contrast.py). Colour is never the only cue: each
-     league also has a label and a glyph (site/brand.js). */
-  --lg-nfl:          light-dark(#C03B41, #F58B88);
-  --lg-nfl-tint:     light-dark(#FFE9E7, #3B1C1B);
-  --lg-cfb:          light-dark(#8F6304, #DBA341);
-  --lg-cfb-tint:     light-dark(#FCEEDA, #342305);
-  --lg-nba:          light-dark(#AD5108, #EF945F);
-  --lg-nba-tint:     light-dark(#FFEBDF, #3A1E0E);
-  --lg-wnba:         light-dark(#A246A6, #D890DA);
-  --lg-wnba-tint:    light-dark(#FBEAFB, #331D33);
-  --lg-mcbb:         light-dark(#7E54C5, #B89BF5);
-  --lg-mcbb-tint:    light-dark(#F2ECFF, #29213C);
-  --lg-nhl:          light-dark(#107680, #18C4D3);
-  --lg-nhl-tint:     light-dark(#DAF6FA, #002D32);
-  --lg-mlb:          light-dark(#736E07, #B9B345);
-  --lg-mlb-tint:     light-dark(#F2F2DB, #2A2806);
-  --lg-epl:          light-dark(#247C02, #80C271);
-  --lg-epl-tint:     light-dark(#E6F6E3, #192C14);
-  --lg-ucl:          light-dark(#0B6ACB, #73B1FF);
-  --lg-ucl-tint:     light-dark(#E3F2FF, #15273E);
-  --lg-laliga:       light-dark(#B93B75, #EE89B1);
-  --lg-laliga-tint:  light-dark(#FFE8F1, #391B27);
-  --lg-seriea:       light-dark(#0A72A1, #4DBAF5);
-  --lg-seriea-tint:  light-dark(#DEF4FF, #082A3B);
-  --lg-mls:          light-dark(#007A5C, #44C89E);
-  --lg-mls-tint:     light-dark(#DEF7EC, #052E22);
-  --lg-ufc:          light-dark(#4F5468, #B8BDCB);
-  --lg-ufc-tint:     light-dark(#ECEEF4, #282B33);
+  /* ---------------------------------------------------------------- sport identity */
+  --lg-nfl: light-dark(#C03B41, #F58B88);
+  --lg-nfl-tint: light-dark(#FFE9E7, #3B1C1B);
+  --lg-cfb: light-dark(#8F6304, #DBA341);
+  --lg-cfb-tint: light-dark(#FCEEDA, #342305);
+  --lg-nba: light-dark(#AD5108, #EF945F);
+  --lg-nba-tint: light-dark(#FFEBDF, #3A1E0E);
+  --lg-wnba: light-dark(#A246A6, #D890DA);
+  --lg-wnba-tint: light-dark(#FBEAFB, #331D33);
+  --lg-mcbb: light-dark(#7E54C5, #B89BF5);
+  --lg-mcbb-tint: light-dark(#F2ECFF, #29213C);
+  --lg-nhl: light-dark(#107680, #18C4D3);
+  --lg-nhl-tint: light-dark(#DAF6FA, #002D32);
+  --lg-mlb: light-dark(#736E07, #B9B345);
+  --lg-mlb-tint: light-dark(#F2F2DB, #2A2806);
+  --lg-epl: light-dark(#247C02, #80C271);
+  --lg-epl-tint: light-dark(#E6F6E3, #192C14);
+  --lg-ucl: light-dark(#0B6ACB, #73B1FF);
+  --lg-ucl-tint: light-dark(#E3F2FF, #15273E);
+  --lg-laliga: light-dark(#B93B75, #EE89B1);
+  --lg-laliga-tint: light-dark(#FFE8F1, #391B27);
+  --lg-seriea: light-dark(#0A72A1, #4DBAF5);
+  --lg-seriea-tint: light-dark(#DEF4FF, #082A3B);
+  --lg-mls: light-dark(#007A5C, #44C89E);
+  --lg-mls-tint: light-dark(#DEF7EC, #052E22);
+  --lg-ufc: light-dark(#4F5468, #B8BDCB);
+  --lg-ufc-tint: light-dark(#ECEEF4, #282B33);
+  --heat-gradient: linear-gradient(90deg, var(--heat-0), var(--heat-1) 54.5%, var(--heat-2) 55%, var(--heat-3) 76%, var(--heat-4) 90%);
+  --radar-shadow: drop-shadow(0 28px 56px light-dark(rgb(0 0 0 / .14), rgb(0 0 0 / .6))) drop-shadow(0 2px 6px light-dark(rgb(0 0 0 / .07), rgb(0 0 0 / .4)));
 
-  /* ---------------------------------------------------------------- materials (frosted glass)
-     Recipe: background: var(--material-*); backdrop-filter: var(--blur-*);
-     plus a hairline (--color-separator) where the material meets content.
-     Thicker material = bigger surface. Never stack two materials. */
-  --material-thin:    light-dark(rgb(255 255 255 / .55), rgb(17 22 46 / .52));
-  --material-regular: light-dark(rgb(246 248 252 / .72), rgb(12 17 40 / .70));
-  --material-thick:   light-dark(rgb(250 251 253 / .86), rgb(17 22 46 / .86));
-  --material-brand:   light-dark(rgb(20 32 94 / .78), rgb(24 38 122 / .78));
-  --material-solid:   light-dark(#F7F8FB, #0E1330);   /* reduced transparency / no support */
-  --blur-thin:    saturate(160%) blur(12px);
-  --blur-regular: saturate(180%) blur(20px);
-  --blur-thick:   saturate(190%) blur(32px);
-  --color-scrim:  light-dark(rgb(8 12 36 / .38), rgb(0 0 0 / .58));
+  /* ---------------------------------------------------------------- elevation */
+  --shadow-1: 0 1px 2px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.4)), 0 0 0 1px light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.05));
+  --shadow-2: 0 2px 6px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.35)), 0 8px 24px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.35)), 0 0 0 1px light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.06));
+  --shadow-3: 0 4px 12px light-dark(rgb(0 0 0 / 0.07), rgb(0 0 0 / 0.4)), 0 20px 48px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.5)), 0 0 0 1px light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.07));
+  --shadow-4: 0 10px 30px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.5)), 0 40px 90px light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.6));
+  --edge-highlight: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.07));
 
-  /* ---------------------------------------------------------------- radar (the signature element)
-     The disc sits on the page like a product shot: a soft cobalt glow behind,
-     a deep drop shadow under it and a glassy bezel ring around the rim. */
-  --radar-disc:   light-dark(#FFFFFF, #0F1430);
-  --radar-bezel:  light-dark(rgb(255 255 255 / .6), rgb(255 255 255 / .05));
-  --radar-glow:   light-dark(rgb(37 65 217 / .16), rgb(59 87 236 / .34));
-  --radar-shadow: drop-shadow(0 28px 56px light-dark(rgb(14 21 68 / .16), rgb(0 0 0 / .6))) drop-shadow(0 2px 6px light-dark(rgb(14 21 68 / .08), rgb(0 0 0 / .4)));
-  --color-knob:   #FFFFFF;   /* switch and slider knobs stay white in both themes, as on iOS */
-
-  /* ---------------------------------------------------------------- elevation
-     Soft, cobalt-tinted shadows in light; in dark, depth comes from lighter
-     surfaces plus a 1px top highlight (--edge-highlight). */
-  --shadow-1: 0 1px 2px light-dark(rgb(14 21 68 / .06), rgb(0 0 0 / .4)), 0 0 0 1px light-dark(rgb(14 21 68 / .04), rgb(255 255 255 / .05));
-  --shadow-2: 0 2px 6px light-dark(rgb(14 21 68 / .06), rgb(0 0 0 / .35)), 0 8px 24px light-dark(rgb(14 21 68 / .07), rgb(0 0 0 / .35)), 0 0 0 1px light-dark(rgb(14 21 68 / .04), rgb(255 255 255 / .06));
-  --shadow-3: 0 4px 12px light-dark(rgb(14 21 68 / .08), rgb(0 0 0 / .4)), 0 20px 48px light-dark(rgb(14 21 68 / .12), rgb(0 0 0 / .5)), 0 0 0 1px light-dark(rgb(14 21 68 / .04), rgb(255 255 255 / .07));
-  --shadow-4: 0 10px 30px light-dark(rgb(14 21 68 / .14), rgb(0 0 0 / .5)), 0 40px 90px light-dark(rgb(14 21 68 / .22), rgb(0 0 0 / .6));
-  --edge-highlight: inset 0 1px 0 light-dark(rgb(255 255 255 / .7), rgb(255 255 255 / .07));
-
-  /* ---------------------------------------------------------------- typography
-     SF Pro on Apple devices (system-ui picks Display/Text optical sizes by
-     itself), Inter everywhere else, then the platform UI font.
-     Big Shoulders Display survives for NUMERALS ONLY (hype scores, game
-     scores, ranks, countdowns): it is the scorebug voice. Never for words. */
+  /* ---------------------------------------------------------------- type */
   --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-text:    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-numeric: "Big Shoulders Display", "SF Pro Display", "Arial Narrow", var(--font-display);
-  --font-mono:    ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-
+  --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-numeric: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI Variable Display", "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-serif: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --type-hero-size: clamp(2.75rem, 1.4rem + 4.8vw, 5rem);
+  --type-hero-leading: 1.02;
+  --type-hero-tracking: -0.03em;
+  --type-hero-weight: 600;
+  --type-title1-size: clamp(2.125rem, 1.5rem + 2.4vw, 3.5rem);
+  --type-title1-leading: 1.06;
+  --type-title1-tracking: -0.026em;
+  --type-title1-weight: 600;
+  --type-title2-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.5rem);
+  --type-title2-leading: 1.1;
+  --type-title2-tracking: -0.022em;
+  --type-title2-weight: 600;
+  --type-title3-size: 1.75rem;
+  --type-title3-leading: 1.14;
+  --type-title3-tracking: -0.016em;
+  --type-title3-weight: 600;
+  --type-headline-size: 1.1875rem;
+  --type-headline-leading: 1.26;
+  --type-headline-tracking: -0.012em;
+  --type-headline-weight: 600;
+  --type-body-size: 1.0625rem;
+  --type-body-leading: 1.47;
+  --type-body-tracking: -0.022em;
+  --type-body-weight: 400;
+  --type-callout-size: 0.9375rem;
+  --type-callout-leading: 1.4;
+  --type-callout-tracking: -0.012em;
+  --type-callout-weight: 400;
+  --type-footnote-size: 0.8125rem;
+  --type-footnote-leading: 1.38;
+  --type-footnote-tracking: -0.006em;
+  --type-footnote-weight: 400;
+  --type-caption-size: 0.75rem;
+  --type-caption-leading: 1.33;
+  --type-caption-tracking: 0em;
+  --type-caption-weight: 500;
+  --type-eyebrow-size: 0.6875rem;
+  --type-eyebrow-leading: 1.2;
+  --type-eyebrow-tracking: 0.06em;
+  --type-eyebrow-weight: 700;
+  --accent-scale: 1.08;
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
+  --num-xl: clamp(4.5rem, 3rem + 5vw, 7rem);
+  --num-l: 3.5rem;
+  --num-m: 2.25rem;
+  --num-s: 1.375rem;
+  --num-xs: 1.0625rem;
+  --num-leading: 0.9;
+  --num-tracking: -0.03em;
 
-  /* Type scale: size / leading / tracking travel together. Tracking tightens
-     as size grows (Apple's optical rule); leading tightens too. */
-  --type-hero-size:     clamp(2.75rem, 1.55rem + 4.4vw, 5rem);       /* 44 → 80 */
-  --type-hero-leading:  1.04;
-  --type-hero-tracking: -0.028em;
-  --type-hero-weight:   700;
-
-  --type-title1-size:     clamp(2.125rem, 1.5rem + 2.4vw, 3.5rem);   /* 34 → 56 */
-  --type-title1-leading:  1.07;
-  --type-title1-tracking: -0.024em;
-  --type-title1-weight:   700;
-
-  --type-title2-size:     clamp(1.625rem, 1.3rem + 1.2vw, 2.5rem);   /* 26 → 40 */
-  --type-title2-leading:  1.1;
-  --type-title2-tracking: -0.02em;
-  --type-title2-weight:   700;
-
-  --type-title3-size:     1.5rem;     /* 24 */
-  --type-title3-leading:  1.17;
-  --type-title3-tracking: -0.014em;
-  --type-title3-weight:   600;
-
-  --type-headline-size:     1.1875rem;  /* 19 */
-  --type-headline-leading:  1.26;
-  --type-headline-tracking: -0.01em;
-  --type-headline-weight:   600;
-
-  --type-body-size:     1.0625rem;  /* 17 */
-  --type-body-leading:  1.47;
-  --type-body-tracking: -0.009em;
-  --type-body-weight:   400;
-
-  --type-callout-size:     0.9375rem;  /* 15 */
-  --type-callout-leading:  1.4;
-  --type-callout-tracking: -0.005em;
-  --type-callout-weight:   400;
-
-  --type-footnote-size:     0.8125rem;  /* 13 */
-  --type-footnote-leading:  1.38;
-  --type-footnote-tracking: 0;
-  --type-footnote-weight:   400;
-
-  --type-caption-size:     0.75rem;  /* 12 */
-  --type-caption-leading:  1.33;
-  --type-caption-tracking: 0.01em;
-  --type-caption-weight:   500;
-
-  --type-eyebrow-size:     0.6875rem;  /* 11, uppercase league codes and kickers */
-  --type-eyebrow-leading:  1.2;
-  --type-eyebrow-tracking: 0.07em;
-  --type-eyebrow-weight:   700;
-
-  /* Numerals (Big Shoulders). Tabular, tight, no tracking. */
-  --num-xl: clamp(4.5rem, 3rem + 5vw, 7rem);   /* 72 → 112: hero hype score */
-  --num-l:  3.5rem;    /* 56: dialog score */
-  --num-m:  2.375rem;  /* 38: row hype score */
-  --num-s:  1.5rem;    /* 24: game score in a row */
-  --num-xs: 1.125rem;  /* 18: ranks, mini scores */
-  --num-leading: 0.86;
-
-  --measure: 66ch;          /* longest line of body copy */
-  --measure-narrow: 46ch;   /* ledes, card text */
-
-  /* ---------------------------------------------------------------- spacing (4/8 scale) */
+  /* ---------------------------------------------------------------- space, layout, radii */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -239,54 +169,43 @@
   --space-12: 48px;
   --space-16: 64px;
   --space-20: 80px;
-  --gutter: clamp(20px, 4vw, 48px);            /* page side padding */
-  --section-gap: clamp(64px, 9vw, 128px);      /* between major sections */
-  --wrap: 1200px;                              /* content max width */
-  --hit-min: 44px;                             /* minimum touch target */
+  --space-32: 128px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-2xl: 36px;
+  --radius-pill: 980px;
+  --wrap: 1200px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --section-gap: clamp(80px, 10vw, 160px);
+  --measure: 66ch;
+  --measure-narrow: 46ch;
+  --hit-min: 44px;
+  --press-scale: 0.97;
+  --motion-distance: 1;
 
-  /* ---------------------------------------------------------------- radii
-     Concentric rule: inner radius = outer radius − padding between them. */
-  --radius-xs: 6px;     /* tags, meters */
-  --radius-sm: 10px;    /* inputs (non-pill), small tiles */
-  --radius-md: 14px;    /* rows on hover, news thumbnails */
-  --radius-lg: 20px;    /* cards */
-  --radius-xl: 28px;    /* hero card, sheets */
-  --radius-2xl: 36px;   /* page-level feature tiles */
-  --radius-pill: 999px; /* buttons, chips, segmented, search */
-
-  /* ---------------------------------------------------------------- motion
-     Durations for state changes; springs for things that move. The spring
-     curves are sampled from Apple-style springs with linear():
-       --ease-spring        damping 1.0, response 0.4s (no overshoot, default)
-       --ease-spring-bouncy damping 0.8, response 0.4s (only after a flick/drag)
-     Pair a spring with --dur-spring so the curve has time to settle. */
-  --dur-instant: 100ms;   /* press feedback */
-  --dur-fast: 180ms;      /* hover, colour, small fades */
-  --dur-base: 280ms;      /* toggles, segmented thumb, chips */
-  --dur-slow: 420ms;      /* sheets, cards entering */
-  --dur-spring: 600ms;    /* spring curves (settle time) */
-  --dur-sweep: 9s;        /* radar sweep, one turn */
-
-  --ease-standard: cubic-bezier(.25, .1, .25, 1);
-  --ease-out: cubic-bezier(.22, 1, .36, 1);
-  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  /* ---------------------------------------------------------------- motion, blur, layers */
+  --dur-instant: 100ms;
+  --dur-fast: 180ms;
+  --dur-base: 280ms;
+  --dur-slow: 420ms;
+  --dur-spring: 600ms;
+  --dur-sweep: 9s;
+  --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-spring: linear(0, 0.082, 0.243, 0.413, 0.562, 0.682, 0.774, 0.841, 0.89, 0.925, 0.949, 0.965, 0.977, 0.984, 0.99, 0.993, 0.995, 0.997, 0.998, 0.999, 1);
   --ease-spring-bouncy: linear(0, 0.082, 0.256, 0.448, 0.621, 0.76, 0.861, 0.93, 0.974, 0.999, 1.011, 1.015, 1.015, 1.013, 1.01, 1.007, 1.004, 1.003, 1.001, 1.001, 1);
-  --press-scale: .97;
-  --motion-distance: 1;   /* multiply translate offsets by this; 0 under reduced motion */
-
-  /* ---------------------------------------------------------------- layers */
-  --z-nav: 200;        /* frosted top nav */
-  --z-popover: 300;    /* tooltips on the radar, menus */
+  --blur-thin: saturate(160%) blur(12px);
+  --blur-regular: saturate(180%) blur(20px);
+  --blur-thick: saturate(190%) blur(32px);
+  --z-nav: 200;
+  --z-popover: 300;
   --z-toast: 600;
-  --z-skip: 700;       /* skip link always on top */
-
-  /* ---------------------------------------------------------------- breakpoints
-     Custom properties can't be used inside @media, so these are reference
-     values: use the px numbers in media queries (and in JS matchMedia).
-     Mobile first: min-width queries. Dialogs and sheets sit in the browser's
-     top layer, so they need no z-index.
-       sm 480 · md 768 · lg 1024 · xl 1280 */
+  --z-skip: 700;
+  /* breakpoints (reference values; use the px numbers in media queries): sm 480, md 768, lg 1024, xl 1280 */
   --bp-sm: 480px;
   --bp-md: 768px;
   --bp-lg: 1024px;
@@ -296,68 +215,103 @@
 [data-theme="light"] { color-scheme: light; }
 [data-theme="dark"]  { color-scheme: dark; }
 
-/* ---------------------------------------------------------------- accessibility overrides */
 @media (prefers-reduced-motion: reduce) {
-  :root {
-    --motion-distance: 0;
-    --press-scale: 1;
-    --dur-base: 150ms;
-    --dur-slow: 150ms;
-    --dur-spring: 150ms;
-    --ease-spring: ease;
-    --ease-spring-bouncy: ease;
-  }
+  :root { --motion-distance: 0; --press-scale: 1; --dur-base: 150ms; --dur-slow: 150ms; --dur-spring: 150ms; --ease-spring: ease; --ease-spring-bouncy: ease; }
 }
-
 @media (prefers-reduced-transparency: reduce) {
-  :root {
-    --material-thin: var(--material-solid);
-    --material-regular: var(--material-solid);
-    --material-thick: var(--material-solid);
-    --blur-thin: none;
-    --blur-regular: none;
-    --blur-thick: none;
-  }
+  :root { --material-thin: var(--material-solid); --material-regular: var(--material-solid); --material-thick: var(--material-solid); --blur-thin: none; --blur-regular: none; --blur-thick: none; }
 }
-
 @media (prefers-contrast: more) {
-  :root {
-    --color-ink-2: light-dark(#262C4F, #DCE1F2);
-    --color-ink-3: light-dark(#3F4669, #B9C0D9);
-    --color-separator: light-dark(rgb(14 21 68 / .35), rgb(255 255 255 / .4));
-    --color-separator-strong: light-dark(rgb(14 21 68 / .6), rgb(255 255 255 / .6));
-    --material-regular: var(--material-solid);
-    --material-thick: var(--material-solid);
-  }
+  :root { --color-ink-2: var(--color-ink); --color-ink-3: light-dark(#48484C, #C7C7CC); --color-separator: var(--color-separator-strong); }
 }
 
-/* ---------------------------------------------------------------- fallback: no light-dark() → light theme */
+/* fallback: browsers without light-dark() get the light theme */
 @supports not (color: light-dark(#000, #fff)) {
   :root {
     color-scheme: light;
-    --color-bg: #F4F6FA; --color-bg-grouped: #ECEFF5; --color-elevated: #FFFFFF; --color-elevated-2: #FFFFFF;
-    --color-ink: #0E1544; --color-ink-2: #3F4669; --color-ink-3: #5E6586; --color-ink-4: #A2A8BE;
-    --color-brand: #14205E; --color-brand-2: #1C2C7C;
-    --color-accent: #2541D9; --color-accent-hover: #1A33B5; --color-accent-fill: #2541D9; --color-accent-fill-hover: #1A33B5;
-    --color-accent-tint: #E6EBFC; --color-focus: #2541D9;
-    --color-live: #C7361A; --color-danger: #B4231A; --color-danger-tint: #FDE8E6; --color-success: #127A3E;
-    --color-fill-1: rgb(14 21 68 / .05); --color-fill-2: rgb(14 21 68 / .08); --color-fill-3: rgb(14 21 68 / .13);
-    --color-separator: rgb(14 21 68 / .12); --color-separator-strong: rgb(14 21 68 / .24); --color-control-thumb: #FFFFFF;
+    --color-bg: #F5F5F7;
+    --color-bg-grouped: #EFEFF3;
+    --color-elevated: #FFFFFF;
+    --color-elevated-2: #FFFFFF;
+    --color-ink: #1D1D1F;
+    --color-ink-2: #48484C;
+    --color-ink-3: #68686D;
+    --color-ink-4: #AEAEB2;
+    --color-brand: #14205E;
+    --color-brand-2: #1C2C7C;
+    --color-on-brand: #FFFFFF;
+    --color-on-brand-2: #C9D1F2;
+    --color-signal: #FFD23F;
+    --color-on-signal: #14205E;
+    --color-accent: #2541D9;
+    --color-accent-hover: #1A33B5;
+    --color-accent-fill: #2541D9;
+    --color-accent-fill-hover: #1A33B5;
+    --color-on-accent: #FFFFFF;
+    --color-accent-tint: #E8ECFC;
+    --color-accent-tint-hover: #DCE2FA;
+    --color-focus: #2541D9;
+    --color-live: #C7361A;
+    --color-danger: #B4231A;
+    --color-danger-tint: #FDE8E6;
+    --color-success: #127A3E;
+    --color-fill-1: rgb(118 118 128 / 0.08);
+    --color-fill-2: rgb(118 118 128 / 0.12);
+    --color-fill-3: rgb(118 118 128 / 0.18);
+    --color-separator: rgb(0 0 0 / 0.1);
+    --color-separator-strong: rgb(0 0 0 / 0.22);
+    --color-control-thumb: #FFFFFF;
+    --color-knob: #FFFFFF;
+    --color-scrim: rgb(0 0 0 / 0.32);
+    --material-thin: rgb(255 255 255 / 0.55);
+    --material-regular: rgb(250 250 252 / 0.72);
+    --material-thick: rgb(250 250 252 / 0.86);
+    --material-brand: rgb(20 32 94 / 0.8);
+    --material-solid: #F7F7F9;
     --heat-0: #CBD1E3;
-    --signal-stakes: #9A6B00; --signal-quality: #2541D9; --signal-closeness: #6A47E8; --signal-spotlight: #14205E; --signal-buzz: #C7361A;
-    --lg-nfl: #C03B41; --lg-nfl-tint: #FFE9E7; --lg-cfb: #8F6304; --lg-cfb-tint: #FCEEDA; --lg-nba: #AD5108; --lg-nba-tint: #FFEBDF;
-    --lg-wnba: #A246A6; --lg-wnba-tint: #FBEAFB; --lg-mcbb: #7E54C5; --lg-mcbb-tint: #F2ECFF; --lg-nhl: #107680; --lg-nhl-tint: #DAF6FA;
-    --lg-mlb: #736E07; --lg-mlb-tint: #F2F2DB; --lg-epl: #247C02; --lg-epl-tint: #E6F6E3; --lg-ucl: #0B6ACB; --lg-ucl-tint: #E3F2FF;
-    --lg-laliga: #B93B75; --lg-laliga-tint: #FFE8F1; --lg-seriea: #0A72A1; --lg-seriea-tint: #DEF4FF; --lg-mls: #007A5C; --lg-mls-tint: #DEF7EC;
-    --lg-ufc: #4F5468; --lg-ufc-tint: #ECEEF4;
-    --material-thin: rgb(255 255 255 / .55); --material-regular: rgb(246 248 252 / .72); --material-thick: rgb(250 251 253 / .86);
-    --material-brand: rgb(20 32 94 / .78); --material-solid: #F7F8FB; --color-scrim: rgb(8 12 36 / .38);
-    --shadow-1: 0 1px 2px rgb(14 21 68 / .06), 0 0 0 1px rgb(14 21 68 / .04);
-    --shadow-2: 0 2px 6px rgb(14 21 68 / .06), 0 8px 24px rgb(14 21 68 / .07), 0 0 0 1px rgb(14 21 68 / .04);
-    --shadow-3: 0 4px 12px rgb(14 21 68 / .08), 0 20px 48px rgb(14 21 68 / .12), 0 0 0 1px rgb(14 21 68 / .04);
-    --shadow-4: 0 10px 30px rgb(14 21 68 / .14), 0 40px 90px rgb(14 21 68 / .22);
-    --edge-highlight: inset 0 1px 0 rgb(255 255 255 / .7);
-    --radar-disc: #FFFFFF; --radar-bezel: rgb(255 255 255 / .6); --radar-glow: rgb(37 65 217 / .16);
-    --radar-shadow: drop-shadow(0 28px 56px rgb(14 21 68 / .16)) drop-shadow(0 2px 6px rgb(14 21 68 / .08));
+    --heat-1: #6F85E0;
+    --heat-2: #FFD23F;
+    --heat-3: #FF9A2E;
+    --heat-4: #F2542D;
+    --signal-stakes: #9A6B00;
+    --signal-quality: #2541D9;
+    --signal-closeness: #6A47E8;
+    --signal-spotlight: #14205E;
+    --signal-buzz: #C7361A;
+    --radar-disc: #FFFFFF;
+    --radar-bezel: rgb(255 255 255 / 0.6);
+    --radar-glow: rgb(37 65 217 / 0.14);
+    --lg-nfl: #C03B41;
+    --lg-nfl-tint: #FFE9E7;
+    --lg-cfb: #8F6304;
+    --lg-cfb-tint: #FCEEDA;
+    --lg-nba: #AD5108;
+    --lg-nba-tint: #FFEBDF;
+    --lg-wnba: #A246A6;
+    --lg-wnba-tint: #FBEAFB;
+    --lg-mcbb: #7E54C5;
+    --lg-mcbb-tint: #F2ECFF;
+    --lg-nhl: #107680;
+    --lg-nhl-tint: #DAF6FA;
+    --lg-mlb: #736E07;
+    --lg-mlb-tint: #F2F2DB;
+    --lg-epl: #247C02;
+    --lg-epl-tint: #E6F6E3;
+    --lg-ucl: #0B6ACB;
+    --lg-ucl-tint: #E3F2FF;
+    --lg-laliga: #B93B75;
+    --lg-laliga-tint: #FFE8F1;
+    --lg-seriea: #0A72A1;
+    --lg-seriea-tint: #DEF4FF;
+    --lg-mls: #007A5C;
+    --lg-mls-tint: #DEF7EC;
+    --lg-ufc: #4F5468;
+    --lg-ufc-tint: #ECEEF4;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.06), 0 0 0 1px rgb(0 0 0 / 0.04);
+    --shadow-2: 0 2px 6px rgb(0 0 0 / 0.05), 0 8px 24px rgb(0 0 0 / 0.06), 0 0 0 1px rgb(0 0 0 / 0.04);
+    --shadow-3: 0 4px 12px rgb(0 0 0 / 0.07), 0 20px 48px rgb(0 0 0 / 0.1), 0 0 0 1px rgb(0 0 0 / 0.04);
+    --shadow-4: 0 10px 30px rgb(0 0 0 / 0.12), 0 40px 90px rgb(0 0 0 / 0.2);
+    --edge-highlight: inset 0 1px 0 rgb(255 255 255 / 0.7);
+    --radar-shadow: drop-shadow(0 28px 56px rgb(0 0 0 / .14)) drop-shadow(0 2px 6px rgb(0 0 0 / .07));
   }
 }

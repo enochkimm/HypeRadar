@@ -4,9 +4,9 @@ F = pathlib.Path("/home/claude/fonts")
 # fontsource packages from `npm pack`, extracted anywhere under F (with or without the tarball's package/ folder)
 _font = lambda name: next(F.rglob(name), F / name)
 INTER = _font("inter-latin-opsz-normal.woff2")
-BS = {w: _font(f"big-shoulders-display-latin-{w}-normal.woff2") for w in (700, 800, 900)}
-CSS = "@font-face{font-family:'Inter';src:url(/__f/inter.woff2) format('woff2');font-weight:100 900}" + "".join(
-    f"@font-face{{font-family:'Big Shoulders Display';src:url(/__f/bs{w}.woff2) format('woff2');font-weight:{w}}}" for w in BS)
+SERIF = _font("instrument-serif-latin-400-italic.woff2")   # npm pack @fontsource/instrument-serif
+CSS = ("@font-face{font-family:'Inter';src:url(/__f/inter.woff2) format('woff2');font-weight:100 900}"
+       "@font-face{font-family:'Instrument Serif';font-style:italic;src:url(/__f/serif.woff2) format('woff2');font-weight:400}")
 
 async def prepare(pg, fake_images=False):
     """Serve local fonts, stand in for (or block) ESPN images and block ESPN's API, as the sandbox can't reach them."""
@@ -14,7 +14,7 @@ async def prepare(pg, fake_images=False):
         u = route.request.url
         if "/__f/" not in u: return await route.fulfill(body=CSS, content_type="text/css")
         name = u.rsplit("/", 1)[-1]
-        path = INTER if name == "inter.woff2" else BS[int(name[2:5])]
+        path = INTER if name == "inter.woff2" else SERIF
         await route.fulfill(body=path.read_bytes(), content_type="font/woff2")
     await pg.route("**/fonts.googleapis.com/**", fonts)
     await pg.route("**/__f/**", fonts)

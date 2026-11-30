@@ -1,3 +1,20 @@
+# Circled design system
+
+**v3.2 (Nov 30 2026).** The design system now lives as a Claude Design System artifact named "Circled" (tokens, brand book, 23 components with live previews, logo and league glyphs). Its token source is `dev/design-system/tokens.mjs`; `node dev/design-system/sitetokens.mjs` regenerates `site/tokens.css` from it and `node dev/design-system/contrast.mjs` checks every text and colour pair in both themes. `site/components.css` is the system's component stylesheet.
+
+What v3.2 changed, tuned against Apple, Flite, the ChatGPT download page and Bluum:
+
+- One typeface family for words and numbers (SF Pro, Inter elsewhere) with tabular figures. Big Shoulders is retired.
+- Neutral Apple greys for the grounds (`#F5F5F7` / `#0B0B0E`) and ink (`#1D1D1F`); cobalt stays for the top-pick card and the primary button, yellow for the blip and highlights.
+- One italic serif word (Instrument Serif) in hero and section headlines: "The games worth *circling*."
+- A centered hero with a soft pill button, then one big rounded stage tile holding the radar and the top pick.
+- News pictures as tiles with the caption below (no card box), quiet underlined section links, an accordion explainer beside the top game's signal pentagon, and a tinted footer with the name set large.
+- 22px cards, 28px tiles, 980px pills, more space between sections.
+
+The notes below describe v3 and still apply except where v3.2 changed them.
+
+---
+
 # Circled design system (v3)
 
 *Working name: **Circled** (see [NAMING.md](NAMING.md)). Living style guide: [`site/design.html`](../site/design.html), which renders every token and component in light and dark.*

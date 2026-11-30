@@ -281,7 +281,7 @@ function pickLead(list) {
 
 function head(keys, { eyebrow, title, sub }) {
   return `<header class="section-head news-head">
-      <p class="t-eyebrow news-eyebrow-row">${eyebrow}</p>
+      ${eyebrow ? `<p class="t-eyebrow news-eyebrow-row">${eyebrow}</p>` : ""}
       <h2 class="t-title1" id="sportPanelTitle">${title}</h2>
       <p class="news-updated" aria-live="polite"><span class="news-live-dot" aria-hidden="true"></span><span data-updated>${esc(updatedText(keys))}</span><span class="news-announce" data-announce></span></p>
       ${sub || ""}
@@ -303,7 +303,7 @@ function renderAll(panel, order = groupOrder(), showAll = news.expanded) {
     </section>`;
   }).join("");
   const rest = order.length - shown.length;
-  panel.innerHTML = `${head(shown, { eyebrow: "News", title: "Latest" })}
+  panel.innerHTML = `${head(shown, { eyebrow: "", title: `The <em class="accent-serif">latest</em>` })}
     <div class="news-groups">${groups}</div>
     ${rest > 0 ? `<button class="btn news-expand" type="button" data-news-expand>Show news from ${rest} more sport${rest === 1 ? "" : "s"}</button>` : ""}`;
   return true;
