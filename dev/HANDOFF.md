@@ -275,3 +275,59 @@ run must know. Read this first; write to it last (and commit it with your work).
 4. `site/data/news.json` is gitignored and built in CI; the site degrades gracefully (no news section) if it's missing.
 5. Keep `parseArticle` in news.js and `parse_article` in pipeline/news.py in step if the feed shape changes.
 6. Housekeeping: `pyproject.toml` still says version 2.0.0/"hyperadar" (left alone; the owner decides naming).
+
+## Run 4 (cleanup, QA, ship, Nov 30 2026)
+
+### Done
+- **State on arrival:** Runs 1–3 had finished everything they listed; nothing functional was outstanding. Pages was
+  already enabled (v2 live at https://enochkimm.github.io/HypeRadar/), so merging to `main` deploys v3 directly.
+- **Module tidy:** `app.js` (1,130 lines) split into `app.js` (state, routing, rendering, sheets, live scores), `radar.js`
+  (radar SVG, tooltip, keyboard) and `util.js` (shared `$`, `esc`, `norm`, `leagueBadge`, heat colours, time formats).
+  `news.js` now imports the shared helpers instead of keeping its own `esc`/`badge`/`ago`/`norm`; the unused `listeners`
+  array is gone. ES modules are `modulepreload`ed. A before/after pixel diff showed only time-dependent text changed.
+- **Dead code:** unused tokens removed (`--z-sticky/-scrim/-sheet/-base/-raised`, `--color-separator-opaque`, `--heat-glow`,
+  `--space-0/24/32`, `--wrap-wide`, `--ease-in`, `--weight-regular/-heavy`), plus `.league-badge.is-plain` and the unused
+  `BREAKPOINTS` export. Tokens the style guide reads dynamically (type weights, `--bp-*`, `.t-*`, `.num-*`) were kept.
+  No unused CSS classes remain in styles.css or components.css (checked by script). No debug workflow steps
+  (the Run 3 news dump was already gone). `.gitignore` covers all of `site/data/`, `node_modules/`, `*.tgz`.
+  `pyproject.toml` is version 3.0.0 (package name left as `hyperadar`).
+- **QA fixes:**
+  - Layout shift was 0.92 on every page load (the nav's sport switcher starts empty, then 54px of chips push the whole
+    page down). Now reserved: CLS 0.003 on the home page. Also reserved the empty top-pick row on wide screens (a 3px
+    sliver of the rundown was counting as a full-viewport shift), primed sport URLs' hero before first paint with a small
+    inline script in index.html (its league-name map is checked against brand.js by `tests/test_brand.py`), put the
+    freshness line on its own row in phone sport views, and shortened the loading text. All views now ≤ 0.08.
+  - Keyboard: the radar was up to 160 tab stops; it's now one (roving tabindex, arrows move hottest-first, Home/End).
+    Focusing a story link scrolled its line-clamped headline out of view; clamps now use `overflow: clip`.
+  - The style guide threw on load under reduced motion (curve drawing assumed fixed easing values). Fixed; its radar
+    also reserves space now.
+  - News images always carry width/height.
+- **QA results (sample data, Chromium):** `dev/qa.py` matrix of 7 views (all, NFL, NBA, UFC, game sheet, tune sheet,
+  style guide) × 1400/820/390 × light/dark: 42/42 pass (no horizontal overflow, no console errors, CLS < 0.1, sized
+  images, no empty links, every visible control named). Keyboard walk: skip link → nav → switcher → radar (1 stop) → top
+  pick → runners → news → rundown; sheet opens with Enter, Escape closes and returns focus; segmented arrows; tune slider
+  arrows. Reduced motion: zero running animations (199 with motion on). Missing news.json, malformed news.json, missing
+  hype.json, unknown game and unknown sport routes all degrade cleanly. `dev/contrast.py` 254/254. pytest 19 passed.
+- **Payload (first load, uncompressed):** HTML 12 KB, CSS 99 KB, JS 88 KB, hype.json 839 KB, news.json 221 KB. Gzipped (GitHub
+  Pages serves gzip): hype.json ≈ 192 KB, news.json ≈ 51 KB. All images are `loading=lazy` with fixed boxes.
+- **Security:** `detect-secrets scan --all-files` flags nothing in tracked files (one hit in the untracked pytest cache).
+  A history grep for key/token patterns and for the old v1 secret files found nothing ever committed.
+- **Docs:** README rewritten (features, hype score, news, tuning, my games, calendar, live scores, Telegram, local dev,
+  deploy, renaming) with `docs/screenshots/{home,news,mobile}.png`. DESIGN.md: keyboard radar, no-layout-shift rules,
+  Run 4 section. dev/README: `qa.py`, `shot.py --freeze`.
+- **Dev tooling:** `dev/qa.py` (new); `dev/shot.py` exposes `prepare()`, finds fonts anywhere under /home/claude/fonts,
+  takes `--freeze=ISO`. `dev/sample-news.json.gz` timestamps shifted 9 h earlier to line up with `sample-hype`.
+
+### Not done / caveats
+- Reference video and sites: never read in any run (see Run 1). Live ESPN news refresh and real thumbnails still need
+  a look in a real browser on the deployed site (see Run 3 caveats); the sandbox can't reach ESPN.
+- Tested in Chromium only. Safari items from Run 2 still apply (backdrop-filter, `color-mix()`, range styling, `100dvh`).
+- hype.json is the heaviest asset (≈192 KB gzipped). Idea: move per-game detail (leaders, wiki sparklines, Google News
+  headlines: about 300 KB raw) into a lazily fetched file loaded when a sheet opens.
+- No `og:image` yet (social shares show a text card).
+- The `v2-pages` branch still exists; left for the owner.
+
+### Decisions
+- Kept `site/design.html` demo links as `href="#"` (they're inert demos); qa.py skips the link check there.
+- Kept the localStorage keys (`hyperadar:v2`, `circled:news-seen`) so saved games and follows survive.
+- Renaming the repo is the owner's call; nothing in the code depends on the repo name. The Pages URL follows it.
