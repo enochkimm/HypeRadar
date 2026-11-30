@@ -1068,6 +1068,7 @@ async function boot() {
     fresh.textContent = "Couldn't load game data";
     fresh.classList.add("is-error");
     $("#topPick").hidden = true;
+    $(".radar-stage").hidden = true;
     $("#games").innerHTML = `<li class="state is-error"><span class="state-icon">${ICON.cloud}</span><h3>The slate didn't load</h3><p>We couldn't reach the latest game data (${esc(err.message)}). Check your connection and try again. Running ${esc(BRAND.name)} yourself? Build the data first with <code>python -m pipeline.build</code>.</p><button class="btn btn-primary btn-sm" type="button" data-action="retry">Try again</button></li>`;
     return;
   }

@@ -124,7 +124,7 @@ a.chip { text-decoration: none; }
 /* league chip selected: tint + league accent ring, keeps identity visible */
 .chip[data-league]:is([aria-pressed="true"], [aria-current="page"]) { background: var(--lg-tint); color: var(--lg); box-shadow: inset 0 0 0 1.5px var(--lg); }
 .chip[data-league]:is([aria-pressed="true"], [aria-current="page"]) .glyph { color: var(--lg); }
-.chip.is-empty { opacity: .55; }   /* league has games, just none in this time window */
+.chip.is-empty:not([aria-current="page"], [aria-pressed="true"]) { opacity: .55; }   /* league has games, just none in this time window */
 .chip:where(:disabled) { opacity: .4; cursor: default; }
 
 .league-badge {
@@ -405,6 +405,8 @@ img.team-mark { object-fit: contain; background: #fff; padding: 3px; }
           mask: linear-gradient(90deg, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
 }
 .sport-switcher::-webkit-scrollbar { display: none; }
+.sport-switcher { padding-top: 6px; margin-top: -6px; }   /* room for focus rings inside the scroller */
+.sport-switcher .chip:focus-visible { outline-offset: 1px; }
 .sport-switcher > * { scroll-snap-align: start; }
 @media (max-width: 767px) { .nav-links { display: none; } }
 
