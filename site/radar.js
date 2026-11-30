@@ -35,7 +35,9 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
   const fs = (px) => `font-size:${(px * ks).toFixed(1)}px`;
   const startMs = (g) => Date.parse(g.start);
   const live = games.filter((g) => g.status.state !== "post");
-  const blips = live.slice().sort((a, b) => b.score - a.score).slice(0, 160);
+  // the 160 hottest games, but games being played right now always make the cut
+  const byHype = live.slice().sort((a, b) => b.score - a.score);
+  const blips = [...byHype.filter((g) => g.status.state === "in"), ...byHype.filter((g) => g.status.state !== "in")].slice(0, 160).sort((a, b) => b.score - a.score);
   const leagueKeys = order.filter((k) => blips.some((g) => g.league === k));
   const sectors = leagueKeys.length || 1;
   // sector size follows how many games each league has, with a floor so small leagues stay readable
