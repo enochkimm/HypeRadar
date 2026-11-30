@@ -158,8 +158,8 @@ export const OTHER = {
   layout: {
     note: "Page-level measures.",
     tokens: [
-      ["wrap", "1400px", "Content max width."],
-      ["gutter", "clamp(20px, 4vw, 48px)", "Page side padding."],
+      ["wrap", "none", "Content max width: none, the page scales with the window."],
+      ["gutter", "max(20px, 7.5vw)", "Page side padding: 7.5% each side, so content fills 85% of the window."],
       ["section-gap", "clamp(80px, 10vw, 160px)", "Space between major sections. Apple-scale air: never squeeze it."],
       ["measure", "66ch", "Longest line of body copy."],
       ["measure-narrow", "46ch", "Ledes and card text."],

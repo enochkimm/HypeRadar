@@ -177,8 +177,8 @@
   --radius-xl: 28px;
   --radius-2xl: 36px;
   --radius-pill: 980px;
-  --wrap: 1400px;
-  --gutter: clamp(20px, 4vw, 48px);
+  --wrap: none;
+  --gutter: max(20px, 7.5vw);
   --section-gap: clamp(80px, 10vw, 160px);
   --measure: 66ch;
   --measure-narrow: 46ch;
