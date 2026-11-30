@@ -492,12 +492,12 @@ img.team-mark { object-fit: contain; background: #fff; padding: 3px; }
 }
 .news-title {
   margin: 0; font: var(--weight-semibold) var(--type-headline-size)/1.28 var(--font-display); letter-spacing: -0.014em;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-wrap: pretty;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow: clip; /* clip: focusing the link must not scroll the clamped text */ text-wrap: pretty;
   transition: color var(--dur-fast) var(--ease-standard);
 }
 .news-desc {
   margin: 0; color: var(--color-ink-2); font-size: var(--type-callout-size); line-height: var(--type-callout-leading);
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; max-width: var(--measure);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow: clip; max-width: var(--measure);
 }
 .news-foot { margin-top: auto; padding-top: var(--space-1); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 28px; }
 .news-src { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; color: var(--color-ink-3); font-size: var(--type-caption-size); font-weight: var(--weight-semibold); }

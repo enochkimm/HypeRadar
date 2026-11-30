@@ -105,6 +105,7 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
   out.push(`<circle class="now-ping" r="4"/><circle class="now" r="4"/>`);
 
   const pos = {};
+  const rankOf = new Map(blips.map((g, i) => [g.id, i])); // keyboard order: hottest first
   const drawOrder = blips.slice().sort((a, b) => a.score - b.score);
   for (const g of drawOrder) {
     const i = leagueKeys.indexOf(g.league);
@@ -119,7 +120,7 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
     const label = `${g.away.short} at ${g.home.short}, hype ${Math.round(g.score)}, ${g.status.state === "in" ? "live now" : fmtWhen(startMs(g), now)}`;
     if (g.score >= 76) out.push(`<circle class="blip-glow" cx="${f(x)}" cy="${f(y)}" r="${f(size + 6)}" style="--d:${d}"/>`);
     if (g.status.state === "in") out.push(`<circle class="live-ring" cx="${f(x)}" cy="${f(y)}" r="${f(size + 4)}" style="--d:${d}"/>`);
-    out.push(`<circle class="blip" data-id="${esc(g.id)}" tabindex="0" role="button" aria-label="${esc(label)}" cx="${f(x)}" cy="${f(y)}" r="${f(size)}" fill="${heatRgb(g.score)}" style="--d:${d};fill:${heatFill(g.score)}"/>`);
+    out.push(`<circle class="blip" data-id="${esc(g.id)}" data-rank="${rankOf.get(g.id)}" tabindex="${rankOf.get(g.id) === 0 ? 0 : -1}" role="button" aria-label="${esc(label)}" cx="${f(x)}" cy="${f(y)}" r="${f(size)}" fill="${heatRgb(g.score)}" style="--d:${d};fill:${heatFill(g.score)}"/>`);
   }
   out.push(...ringLabels);
 
@@ -151,7 +152,7 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
   el.innerHTML = out.join("");
   clearTimeout(introTimer);
   if (intro) introTimer = setTimeout(() => el.classList.remove("is-intro"), 2200);
-  el.setAttribute("aria-label", `Radar of ${blips.length} upcoming ${sport ? `${leagueName(sport)} ` : ""}games. Closer to the centre starts sooner; bigger, hotter dots have more hype. Select a dot for details.`);
+  el.setAttribute("aria-label", `Radar of ${blips.length} upcoming ${sport ? `${leagueName(sport)} ` : ""}games. Closer to the centre starts sooner; bigger, hotter dots have more hype. Arrow keys move between games, hottest first; Enter opens one.`);
 }
 
 /**
@@ -181,7 +182,20 @@ export function bindRadar(el, { tip, stage, getGame, leagueName, onOpen }) {
   el.addEventListener("pointerout", (e) => e.target.matches(".blip") && hide());
   el.addEventListener("focusin", (e) => e.target.matches(".blip") && show(e.target));
   el.addEventListener("focusout", hide);
+  // One tab stop for the whole radar (roving tabindex), so keyboard users aren't walked through 160 dots.
   el.addEventListener("keydown", (e) => {
-    if ((e.key === "Enter" || e.key === " ") && e.target.matches(".blip")) { e.preventDefault(); onOpen(e.target.dataset.id); }
+    if (!e.target.matches(".blip")) return;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(e.target.dataset.id); return; }
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    const all = $$(".blip", el);
+    const cur = +e.target.dataset.rank;
+    const next = e.key === "Home" ? 0 : e.key === "End" ? all.length - 1 : step ? Math.max(0, Math.min(all.length - 1, cur + step)) : null;
+    if (next === null) return;
+    e.preventDefault();
+    const target = el.querySelector(`.blip[data-rank="${next}"]`);
+    if (!target) return;
+    e.target.tabIndex = -1;
+    target.tabIndex = 0;
+    target.focus();
   });
 }
