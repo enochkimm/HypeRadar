@@ -789,7 +789,7 @@ function openDetail(id, { updateUrl = true } = {}) {
       <button class="icon-btn is-filled" type="button" data-close aria-label="Close">${ICON.close}</button>
     </div>
     <div class="d-band" aria-hidden="true"></div>
-    <h2 class="sr-only" id="detailTitle">${esc(`${g.away.name} at ${g.home.name}`)}</h2>
+    <h2 class="sr-only" id="detailTitle" tabindex="-1" data-autofocus autofocus>${esc(`${g.away.name} at ${g.home.name}`)}</h2>
     <div class="d-hero">
       <div class="d-teams">${team("away", "h3")}${team("home", "h3")}</div>
       <div class="d-score" data-heat="${heatStep(g.score)}" style="--v:${g.score}" role="img" aria-label="Hype score ${sc} out of 100"><span class="num">${sc}</span><small>hype</small></div>
@@ -865,7 +865,7 @@ function renderTune() {
   $("#sliders").innerHTML = SIGNALS.map((s) => `
     <div class="slider" data-sig="${s.key}">
       <label for="w-${s.key}"><i aria-hidden="true"></i>${s.label}</label>
-      <output class="num" for="w-${s.key}" id="o-${s.key}">${w[s.key]}<small>${Math.round((100 * w[s.key]) / total)}%</small></output>
+      <output class="num" for="w-${s.key}" id="o-${s.key}">${Math.round((100 * w[s.key]) / total)}<small>%</small></output>
       <p id="d-${s.key}">${s.desc}</p>
       <input class="range" type="range" id="w-${s.key}" data-w="${s.key}" min="0" max="60" step="1" value="${w[s.key]}" aria-describedby="d-${s.key}" style="--p:${(w[s.key] / 60) * 100}%">
     </div>`).join("");
@@ -880,7 +880,7 @@ function syncSliders() {
     if (!input) continue;
     input.value = w[s.key];
     input.style.setProperty("--p", `${(w[s.key] / 60) * 100}%`);
-    $(`#o-${s.key}`).innerHTML = `${w[s.key]}<small>${Math.round((100 * w[s.key]) / total)}%</small>`;
+    $(`#o-${s.key}`).innerHTML = `${Math.round((100 * w[s.key]) / total)}<small>%</small>`;
   }
   renderMix(w);
   syncPresets();
