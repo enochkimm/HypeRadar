@@ -1,11 +1,14 @@
 // The radar: every upcoming game is a dot; closer to the centre starts sooner, bigger and hotter dots have
-// more hype. Greys only, apart from the heat scale on the dots. League names sit outside the rim (click to
-// open that sport's view when more than one sport is shown). Games are named in the hover tooltip, not on the disc.
+// more hype. It sits on a dark instrument disc with a slow phosphor sweep: each dot flares as the beam passes
+// and fades until the next turn, and warm games send out a ping. League names sit outside the rim (click to
+// open that sport's view when more than one sport is shown). Games are named in the hover tooltip.
 //
 // renderRadar(el, games, ctx) draws it; bindRadar(el, opts) wires the tooltip and keyboard once.
 
-import { LEAGUES } from "./brand.js";
+import { LEAGUES, heatStep } from "./brand.js";
 import { $$, esc, fmtWhen, heatFill, heatRgb } from "./util.js";
+
+export const SWEEP_MS = 7000; // one turn of the beam
 
 const RINGS = {
   24: [[3, "3 hr"], [6, "6 hr"], [12, "12 hr"], [24, "24 hr"]],
@@ -53,8 +56,21 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
   const f = (n) => n.toFixed(1);
   const out = [];
 
+  // everything that moves with the beam shares one clock, so a redraw doesn't restart the sweep
+  const phase = performance.now() % SWEEP_MS;
+  const beamDelay = (a) => {   // a: radians, 0 = 3 o'clock, clockwise; the beam starts at 12 o'clock
+    const turn = (((a + Math.PI / 2) / (2 * Math.PI)) % 1 + 1) % 1;
+    return Math.round(((turn * SWEEP_MS - phase) % SWEEP_MS + SWEEP_MS) % SWEEP_MS - SWEEP_MS);
+  };
+  const discPct = ((2 * R) / (2 * W)) * 100, discOff = (100 - discPct) / 2;
+
+  out.push(`<div class="sweep" aria-hidden="true" style="left:${discOff}%;top:${discOff}%;width:${discPct}%;height:${discPct}%;animation-delay:${-Math.round(phase)}ms"></div>`);
   out.push(`<svg viewBox="${-W} ${-W} ${2 * W} ${2 * W}" xmlns="http://www.w3.org/2000/svg">`);
-  out.push(`<circle class="disc" r="${R}"/>`);
+  out.push(`<defs>
+    <radialGradient id="discShade" cx="50%" cy="42%" r="62%"><stop offset="0" class="disc-0"/><stop offset="1" class="disc-1"/></radialGradient>
+    ${[0, 1, 2, 3, 4].map((n) => `<radialGradient id="glow${n}"><stop offset="0" style="stop-color:var(--heat-${n});stop-opacity:.55"/><stop offset="1" style="stop-color:var(--heat-${n});stop-opacity:0"/></radialGradient>`).join("")}
+  </defs>`);
+  out.push(`<circle class="disc" r="${R}" fill="url(#discShade)"/>`);
 
   // league sectors: alternate ones get a faint grey wash so neighbours read apart
   leagueKeys.forEach((k, i) => {
@@ -112,12 +128,18 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
     const size = 3.5 + Math.pow(g.score / 100, 2) * 10;
     pos[g.id] = [x, y, size];
     const d = Math.round((r / R) * 520); // blips land from the centre outwards
+    const t = beamDelay(a), hot = g.score >= 55, step = heatStep(g.score);
     const label = `${g.away.short} at ${g.home.short}, hype ${Math.round(g.score)}, ${g.status.state === "in" ? "live now" : fmtWhen(startMs(g), now)}`;
+    // a soft glow under warm dots, and a ping that goes out as the beam passes
+    if (hot) {
+      out.push(`<circle class="blip-glow" cx="${f(x)}" cy="${f(y)}" r="${f(size * 3.2)}" fill="url(#glow${step})" style="--t:${t}ms"/>`);
+      out.push(`<circle class="blip-ping" cx="${f(x)}" cy="${f(y)}" r="${f(size + 1)}" style="--t:${t}ms;stroke:${heatFill(g.score)}"/>`);
+    }
     if (g.status.state === "in") out.push(`<circle class="live-ring" cx="${f(x)}" cy="${f(y)}" r="${f(size + 4)}" style="--d:${d}"/>`);
     // the three hottest games breathe: a soft ring in their heat colour, staggered
     const rk = rankOf.get(g.id);
     if (rk < 3) out.push(`<circle class="blip-halo" cx="${f(x)}" cy="${f(y)}" r="${f(size + 2)}" style="--k:${rk};stroke:${heatFill(g.score)}"/>`);
-    out.push(`<circle class="blip" data-id="${esc(g.id)}" data-rank="${rankOf.get(g.id)}" tabindex="${rankOf.get(g.id) === 0 ? 0 : -1}" role="button" aria-label="${esc(label)}" cx="${f(x)}" cy="${f(y)}" r="${f(size)}" fill="${heatRgb(g.score)}" style="--d:${d};fill:${heatFill(g.score)}"/>`);
+    out.push(`<circle class="blip" data-id="${esc(g.id)}" data-rank="${rankOf.get(g.id)}" tabindex="${rankOf.get(g.id) === 0 ? 0 : -1}" role="button" aria-label="${esc(label)}" cx="${f(x)}" cy="${f(y)}" r="${f(size)}" fill="${heatRgb(g.score)}" style="--d:${d};--t:${t}ms;fill:${heatFill(g.score)}"/>`);
   }
   out.push(...ringLabels);
 

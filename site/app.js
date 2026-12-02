@@ -16,7 +16,7 @@
 //   #g=<id>            v2 deep link: still opens the game, then rewrites to the new form
 
 import { BRAND, applyBrand, LEAGUES, leagueGlyph, heatStep } from "./brand.js";
-import { $, $$, esc, leagueBadge, leagueLabel as leagueLabelText, fmtWhen, fmtDay, fmtAgo, fmtCountdown, timeFmt, longDateFmt } from "./util.js";
+import { $, $$, esc, leagueBadge, leagueLabel as leagueLabelText, fmtWhen, fmtDay, fmtAgo, fmtCountdown, timeFmt, longDateFmt, heatFill } from "./util.js";
 import { renderRadar, bindRadar } from "./radar.js";
 
 // The italic serif accent (design system: .accent-serif): the last word of a headline, set in the serif.
@@ -306,8 +306,12 @@ function renderCtaBar(n, live, win) {
   const count = $("#ctaCount");
   if (!count.querySelector(".n")) count.innerHTML = `<span class="n">0</span> <span class="w"></span>`;
   countUp(count.querySelector(".n"), n);
-  count.querySelector(".w").textContent = `game${n === 1 ? "" : "s"}, ranked by hype`;
-  $("#ctaSub").innerHTML = `Next ${esc(win)}${live ? ` · <span class="live-dot" aria-hidden="true"></span>${live} live now` : ""}`;
+  count.querySelector(".w").innerHTML = `game${n === 1 ? "" : "s"}<span class="cta-long">, ranked by hype</span>`;
+  const span = { 24: "The next 24 hours", 72: "The next three days", 168: "The week", 336: "The next two weeks" }[state.hours] || "What's coming up";
+  $("#radarTitle").textContent = `${span} at a glance.`;
+  $("#ctaSub").innerHTML = live
+    ? `<span class="cta-long">Next ${esc(win)} ·</span><span class="live-dot" aria-hidden="true"></span>${live} live now`
+    : `Next ${esc(win)}`;
 }
 
 // Sections fade up as they scroll into view (once). Off under reduced motion.
@@ -374,6 +378,10 @@ const reasonsFor = (g, n = 3) => (g.reasons || []).slice(0, n);
 
 let methodTop = null;   // the top game, drawn as the example in "How it works"
 const recordOf = (s) => [s.rank ? `#${s.rank}` : "", s.record?.summary || ""].filter(Boolean).join(" · ");
+// The top game's score inside a ring that fills to the score in its heat colour (like an Activity ring).
+const scoreRing = (score, shown) => `<span class="ring-score" data-heat="${heatStep(score)}" style="--v:${Math.round(score)}">
+  <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52" pathLength="100" style="stroke:${heatFill(score)}"/></svg>
+  <span class="num">${shown}</span></span>`;
 const heatBar = (score) => `<span class="heat-bar" data-heat="${heatStep(score)}" style="--v:${Math.round(score)}" aria-hidden="true"><i></i></span>`;
 function renderTopPick(games) {
   const up = games.filter((g) => g.status.state !== "post");
@@ -393,7 +401,7 @@ function renderTopPick(games) {
       <p class="kicker">${kicker}</p>
       <div class="pick-card-main">
         <div class="teams">${team(top.away)}${team(top.home)}</div>
-        <div class="score"><span class="num" data-count="${s0}">${calm() ? s0 : 0}</span>${heatBar(top.score)}<span class="score-label">Hype score</span></div>
+        <div class="score">${scoreRing(top.score, calm() ? s0 : 0)}<span class="score-label">Hype score</span></div>
       </div>
       ${why ? `<p class="why">${esc(why)}</p>` : ""}
       <p class="meta">${meta}</p>
@@ -410,14 +418,17 @@ function renderTopPick(games) {
       </button></li>`).join("")}
     </ol></div>` : ""}`;
   // count the score up when the card first scrolls into view (or straight away if it's on screen)
-  const num = el.querySelector(".score .num");
+  const num = el.querySelector(".score .num"), ring = el.querySelector(".ring-score");
   if (num && !calm()) {
     const seen = el.dataset.counted === top.id;
-    if (seen) { num.textContent = s0; return; }
+    if (seen) { num.textContent = s0; ring.classList.add("is-drawn"); return; }
     el._io?.disconnect();
-    const io = el._io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); el.dataset.counted = top.id; countUp(num, s0); } });
-    io.observe(num);
-  }
+    const io = el._io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect(); el.dataset.counted = top.id; countUp(num, s0, 1200); ring.classList.add("is-drawn");
+    }, { rootMargin: "0px 0px -15% 0px" });
+    io.observe(ring);
+  } else ring?.classList.add("is-drawn");
 }
 
 // ------------------------------------------------------------------ render: rundown
@@ -513,8 +524,13 @@ function renderMethod() {
 }
 // the header gets its hairline once the page has scrolled
 {
-  const head = document.getElementById("siteHead");
-  const onScroll = () => head?.classList.toggle("is-scrolled", window.scrollY > 4);
+  const head = document.getElementById("siteHead"), band = document.getElementById("radarSection");
+  const onScroll = () => {
+    head?.classList.toggle("is-scrolled", window.scrollY > 4);
+    // over the dark radar band, the header goes dark too
+    const r = band?.getBoundingClientRect();
+    head?.classList.toggle("is-dark", !!r && r.top <= 26 && r.bottom > 26);
+  };
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 }

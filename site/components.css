@@ -343,9 +343,14 @@ img.team-mark { object-fit: contain; background: transparent; padding: 0; border
 .pick-card .team .team-mark { width: 32px; height: 32px; font-size: 11px; }
 .pick-card .team-name { overflow-wrap: anywhere; }
 .pick-card .team small { font: var(--weight-regular, 400) var(--type-footnote-size)/1.2 var(--font-text); letter-spacing: 0; color: var(--color-ink-3); }
-.pick-card .score { display: grid; justify-items: end; gap: var(--space-2); text-align: right; }
-.pick-card .score .num { display: block; font-size: var(--num-xl); font-weight: var(--weight-semibold); color: var(--color-ink); }
-.pick-card .score .heat-bar { width: 72px; }
+.pick-card .score { display: grid; justify-items: center; gap: var(--space-2); text-align: center; }
+/* the score ring: a track and an arc that draws in to the score, number in the middle */
+.ring-score { position: relative; display: grid; place-items: center; width: 148px; aspect-ratio: 1; }
+.ring-score svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.ring-score .track { fill: none; stroke: var(--color-fill-2); stroke-width: 9; }
+.ring-score .arc { fill: none; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 0 100; transition: stroke-dasharray 1300ms var(--ease-out); }
+.ring-score.is-drawn .arc { stroke-dasharray: var(--v) 100; }
+.ring-score .num { position: relative; font-size: 3.25rem; font-weight: var(--weight-semibold); color: var(--color-ink); line-height: 1; }
 .pick-card .score-label { font-size: var(--type-footnote-size); color: var(--color-ink-3); }
 .pick-card .why { margin: 0; color: var(--color-ink-2); font-size: var(--type-callout-size); line-height: 1.45; }
 .pick-card .meta { margin: 0; font-size: var(--type-footnote-size); color: var(--color-ink-3); }
@@ -354,7 +359,9 @@ img.team-mark { object-fit: contain; background: transparent; padding: 0; border
   .pick-card { padding: var(--space-6); }
   .pick-card-main { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
   .pick-card .score { order: -1; justify-items: start; text-align: left; }
-  .pick-card .score .num { font-size: 3.5rem; }
+  .pick-card .score-label { padding-left: 2px; }
+  .ring-score { width: 120px; }
+  .ring-score .num { font-size: 2.75rem; }
 }
 
 /* ---------------------------------------------------------------- sheet / dialog
@@ -557,3 +564,9 @@ img.team-mark { object-fit: contain; background: transparent; padding: 0; border
 .site-foot ul a:hover { color: var(--color-ink); text-decoration: underline; }
 .site-foot .fine { grid-column: 1 / -1; max-width: none; margin-top: 0; padding-top: var(--space-6); border-top: 1px solid var(--color-separator); color: var(--color-ink-3); font-size: var(--type-footnote-size); }
 @media (max-width: 767px) { .site-foot-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .site-foot-inner > :first-child { grid-column: 1 / -1; } }
+
+/* the top game card lifts a touch under the pointer */
+@media (hover: hover) {
+  .pick-card { transition: transform 400ms var(--ease-out), box-shadow 400ms var(--ease-out); }
+  .pick-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
+}

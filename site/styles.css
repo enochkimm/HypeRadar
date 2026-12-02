@@ -36,6 +36,8 @@ main > section { max-width: var(--wrap); margin: 0 auto; padding-inline: var(--g
   box-shadow: 0 1px 0 transparent; transition: box-shadow var(--dur-base) var(--ease-standard);
 }
 .site-head.is-scrolled { box-shadow: 0 1px 0 var(--color-separator); }
+.site-head.is-dark { color-scheme: dark; }
+.site-head.is-dark .site-head-bar { color: var(--color-ink); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .site-head { background: var(--material-solid); } }
 .site-head-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); height: 52px; max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
 .site-links { display: flex; align-items: center; gap: var(--space-6); }
@@ -68,48 +70,98 @@ main > section { max-width: var(--wrap); margin: 0 auto; padding-inline: var(--g
 .js-reveal [data-reveal] { transition: opacity 900ms var(--ease-out), transform 900ms var(--ease-out); }
 .js-reveal [data-reveal]:not(.is-in) { opacity: 0; transform: translateY(calc(24px * var(--motion-distance))); }
 
-/* ---------------------------------------------------------------- showcase: the radar, big and centred */
-.showcase { position: relative; display: grid; justify-items: center; gap: var(--space-5); }
+/* ---------------------------------------------------------------- showcase: a full-width dark band, the radar as the centrepiece
+   color-scheme: dark flips every token inside it to its dark value, so tabs, tooltip and bar follow on their own. */
+main > section.showcase { max-width: none; padding-inline: 0; }
+.showcase {
+  color-scheme: dark; position: relative; isolation: isolate; overflow: clip;
+  margin-top: var(--section-gap); background: #000; color: var(--color-ink);
+  --radar-disc: #0B0C0F;
+}
+/* a faint pool of light behind the radar gives the band depth */
+.showcase::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(60% 55% at 50% 58%, rgb(255 255 255 / .07), transparent 70%);
+}
+.showcase-inner { max-width: var(--wrap); margin: 0 auto; padding: var(--space-24) var(--gutter) var(--space-20); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-8); }
+.showcase-head { display: grid; gap: var(--space-3); justify-items: center; text-align: center; }
+.showcase-head .section-sub { color: var(--color-ink-2); max-width: 46ch; }
+.showcase .sport-switcher { width: auto; justify-self: stretch; }
+.showcase .btn-primary { --btn-bg: #CFDCEA; --btn-ink: #1D1D1F; }
+.showcase .btn-primary:hover { --btn-bg: #E1E9F2; }
+
 .radar-stage { position: relative; margin: 0; width: 100%; display: grid; justify-items: center; }
-.radar { width: 100%; max-width: 660px; aspect-ratio: 1; }
-.radar svg { height: 100%; }
+.radar { position: relative; width: 100%; max-width: 720px; aspect-ratio: 1; }
+.radar svg { position: relative; height: 100%; }
+
+/* the disc: a dark instrument face with a lit rim */
+.radar .disc { stroke: rgb(255 255 255 / .14); stroke-width: 1; }
+.radar .disc-0 { stop-color: #16181D; }
+.radar .disc-1 { stop-color: #08090B; }
+.radar .ring { stroke: rgb(255 255 255 / .07); }
+.radar .ring.outer { stroke: rgb(255 255 255 / .16); }
+.radar .spoke { stroke: rgb(255 255 255 / .05); }
+.radar .sector.alt { fill: rgb(255 255 255 / .022); }
+.radar .sector-label { fill: rgb(255 255 255 / .55); }
+.radar .ring-label { fill: rgb(255 255 255 / .38); stroke: #0D0E11; }
+.radar .now { fill: #fff; }
+.radar .blip { stroke: #0B0C0F; stroke-width: 1.5; transform-box: fill-box; transform-origin: center; transition: transform 200ms var(--ease-out); }
+.radar .blip:hover, .radar .blip:focus-visible { stroke: #fff; stroke-width: 2; transform: scale(1.5); outline: none; }
+.radar .blip.is-active { stroke: #fff; stroke-width: 2.2; transform: scale(1.4); }
+.radar .blip-glow { pointer-events: none; }
+.radar .blip-ping { fill: none; stroke-width: 1.5; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; }
+
+/* the beam: a slow phosphor sweep with a soft trail; the dots it passes flare and then fade (radar.js syncs
+   each dot's --t to the beam's angle, so the flare lands exactly as the beam crosses it) */
+.radar .sweep {
+  position: absolute; border-radius: 50%; pointer-events: none; z-index: 1; mix-blend-mode: screen;
+  background: conic-gradient(from 300deg, transparent 0deg, rgb(255 255 255 / .02) 20deg, rgb(255 255 255 / .11) 59deg, rgb(255 255 255 / .38) 59.6deg, transparent 60deg);
+  animation: sweep 7000ms linear infinite;
+}
+@keyframes sweep { to { transform: rotate(360deg); } }
+.radar:not(.is-intro) .blip { animation: phosphor 7000ms linear infinite; animation-delay: var(--t, 0ms); }
+.radar:not(.is-intro) .blip-glow { animation: glow-flare 7000ms linear infinite; animation-delay: var(--t, 0ms); }
+.radar:not(.is-intro) .blip-ping { animation: beam-ping 7000ms var(--ease-out) infinite; animation-delay: var(--t, 0ms); }
+@keyframes phosphor { 0% { opacity: 1; } 4% { opacity: 1; } 55% { opacity: .62; } 100% { opacity: .62; } }
+@keyframes glow-flare { 0% { opacity: 1; } 6% { opacity: .9; } 60% { opacity: .35; } 100% { opacity: .35; } }
+@keyframes beam-ping { 0% { opacity: .9; transform: scale(1); } 22% { opacity: 0; transform: scale(3); } 100% { opacity: 0; transform: scale(3); } }
+
 .radar .live-ring { fill: none; stroke: var(--heat-4); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: ring-pulse 2s var(--ease-out) infinite; }
 .radar .blip-halo { fill: none; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ring-pulse 2.8s var(--ease-out) infinite; animation-delay: calc(var(--k, 0) * 900ms); pointer-events: none; }
 @keyframes ring-pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(2.4); opacity: 0; } }
-.radar .blip { transition: r var(--dur-fast) var(--ease-out); }
-.radar .blip.is-active { stroke: var(--color-ink); stroke-width: 2.2; }
 .radar .sector-mark { cursor: pointer; }
-.radar .sector-mark:hover .sector-label, .radar .sector-mark:focus-visible .sector-label { fill: var(--color-ink); }
+.radar .sector-mark:hover .sector-label, .radar .sector-mark:focus-visible .sector-label { fill: #fff; }
 .radar .sector-mark:focus-visible { outline: none; }
-.radar .sector-mark:focus-visible .sector-hit { stroke: var(--color-focus); stroke-width: 2; }
+.radar .sector-mark:focus-visible .sector-hit { stroke: #fff; stroke-width: 2; }
 .radar .sector-hit { fill: transparent; stroke: none; }
-/* when the radar first draws (and on a sport switch) the dots land from the centre outwards */
+/* when the radar first draws (and on a sport switch) the dots land from the centre outwards and the beam fades in */
 .radar.is-intro .ring, .radar.is-intro .spoke, .radar.is-intro .sector-label { animation: fade-in 600ms var(--ease-out) both; }
-.radar.is-intro .blip { transform-box: fill-box; transform-origin: center; animation: blip-in 700ms var(--ease-spring) both; animation-delay: calc(var(--d, 0) * 1.4ms + 150ms); }
+.radar.is-intro .sweep { animation: sweep 7000ms linear infinite, fade-in 1200ms var(--ease-out) both; }
+.radar.is-intro .blip { animation: blip-in 700ms var(--ease-spring) both; animation-delay: calc(var(--d, 0) * 1.4ms + 150ms); }
 @keyframes blip-in { from { transform: scale(0); opacity: 0; } }
 @keyframes fade-in { from { opacity: 0; } }
 
-/* the floating bar: glass, sticks to the bottom of the screen while the radar is in view */
+/* the floating bar: dark glass, sticks to the bottom of the screen while the radar is in view */
 .cta-bar {
   position: sticky; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 5;
-  display: flex; align-items: center; gap: var(--space-6); margin-top: -96px;
+  display: flex; align-items: center; gap: var(--space-6); margin-top: calc(-1 * var(--space-16));
   width: min(100%, 560px); min-height: 76px; padding: var(--space-3) var(--space-3) var(--space-3) var(--space-6);
-  border-radius: 24px; background: var(--material-regular); -webkit-backdrop-filter: var(--blur-regular); backdrop-filter: var(--blur-regular);
-  box-shadow: var(--shadow-2);
+  border-radius: 24px; background: rgb(36 36 40 / .72); -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08), 0 20px 50px rgb(0 0 0 / .5);
 }
 .cta-text { flex: 1; display: grid; gap: 2px; min-width: 0; }
 .cta-text b { font: var(--weight-semibold) var(--type-body-size)/1.3 var(--font-text); letter-spacing: var(--type-body-tracking); font-variant-numeric: tabular-nums; }
-.cta-text span#ctaSub { display: inline-flex; align-items: center; gap: 6px; color: var(--color-ink-2); font-size: var(--type-footnote-size); }
+.cta-text span#ctaSub { display: inline-flex; align-items: center; gap: 6px; color: var(--color-ink-2); font-size: var(--type-footnote-size); white-space: nowrap; }
+.cta-text b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 480px) { .cta-long { display: none; } }
 .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--heat-4); animation: ds-pulse 1.6s var(--ease-in-out) infinite; }
 .cta-bar .btn { flex: none; }
-.radar-key { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2) var(--space-4); margin-top: var(--space-2); color: var(--color-ink-3); font-size: var(--type-footnote-size); }
-.heat-key i { display: block; width: 72px; height: 3px; border-radius: 2px; background: var(--heat-gradient); }
 @media (max-width: 767px) {
-  .radar-key span:first-child { flex-basis: 100%; text-align: center; }
-  .cta-bar { margin-top: -48px; gap: var(--space-3); padding-left: var(--space-5); min-height: 68px; border-radius: 20px; }
+  .showcase-inner { padding: var(--space-16) var(--gutter) var(--space-12); gap: var(--space-6); }
+  .cta-bar { margin-top: calc(-1 * var(--space-8)); gap: var(--space-3); padding-left: var(--space-5); min-height: 68px; border-radius: 20px; }
+  .cta-bar .btn { padding: 0 var(--space-4); }
   .hero-meta { flex-direction: column; gap: 0; }
   .hero-meta .sep { display: none; }
-  .cta-bar .btn { padding: 0 var(--space-4); }
 }
 
 .tip {
@@ -424,5 +476,5 @@ main > section { max-width: var(--wrap); margin: 0 auto; padding-inline: var(--g
 /* ---------------------------------------------------------------- reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .radar *, .games .game-row, .sheet[open] .d-score::before, .live-dot, .hero-copy > * { animation: none !important; }
-  .radar .blip-halo { display: none; }
+  .radar .blip-halo, .radar .blip-ping, .radar .sweep { display: none; }
 }

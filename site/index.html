@@ -74,10 +74,17 @@
           $("lede").textContent = "Loading the next " + name + " games, ranked by hype.";
         })();
       </script>
-      <nav class="sport-switcher" id="leagueChips" aria-label="Choose a sport"></nav>
+    </section>
 
-      <!-- The showcase: the radar as the centrepiece, with a floating bar that holds the main action. -->
-      <div class="showcase">
+    <!-- The showcase: a full-width dark band with the radar as the centrepiece, the sport tabs above it and a
+         floating bar that holds the main action. -->
+    <section class="showcase" id="radarSection" aria-labelledby="radarTitle">
+      <div class="showcase-inner">
+        <header class="showcase-head" data-reveal>
+          <h2 class="t-title1" id="radarTitle">The week at a glance.</h2>
+          <p class="section-sub">Closer to the centre starts sooner. Bigger, brighter dots have more hype.</p>
+        </header>
+        <nav class="sport-switcher" id="leagueChips" aria-label="Choose a sport"></nav>
         <figure class="radar-stage">
           <div class="radar" id="radar" role="group" aria-label="Radar of upcoming games"></div>
           <div class="tip" id="tip" role="tooltip" hidden></div>
@@ -86,11 +93,6 @@
           <p class="cta-text"><b id="ctaCount">Loading games…</b><span id="ctaSub">Next 7 days</span></p>
           <a class="btn btn-primary btn-hero" href="#rundown">See the rundown</a>
         </div>
-        <p class="radar-key">
-          <span>Closer to the centre starts sooner</span>
-          <span class="heat-key" aria-hidden="true"><i></i></span>
-          <span>Hotter dot, more hype</span>
-        </p>
       </div>
     </section>
 
