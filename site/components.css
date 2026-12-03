@@ -185,6 +185,9 @@ a.chip { text-decoration: none; }
 [data-heat="2"] { --heat: var(--heat-2); }
 [data-heat="3"] { --heat: var(--heat-3); }
 [data-heat="4"] { --heat: var(--heat-4); }
+/* hype numerals carry their heat from 76 up, so the few hot games read at a glance down the list; the rest stay ink */
+:is(.hype, .big-score, .d-score)[data-heat="3"] > .num { color: var(--heat-text-3); }
+:is(.hype, .big-score, .d-score)[data-heat="4"] > .num { color: var(--heat-text-4); }
 
 /* team monogram (used when a logo is missing; logos sit on the same 28px circle) */
 .team-mark {
@@ -280,11 +283,11 @@ img.team-mark { object-fit: contain; background: transparent; padding: 0; border
   cursor: pointer;
 }
 .game-row + .game-row::before { content: ""; position: absolute; top: 0; left: var(--space-3); right: var(--space-3); height: 1px; background: var(--color-separator); }
-.game-row:hover { background: var(--color-fill-1); }
-.game-row:hover::before, .game-row:hover + .game-row::before { opacity: 0; }
+.game-row:hover, .game-row.is-linked { background: var(--color-fill-1); }
+.game-row:hover::before, .game-row:hover + .game-row::before, .game-row.is-linked::before, .game-row.is-linked + .game-row::before { opacity: 0; }
 .game-row .hype { display: grid; gap: 8px; justify-items: start; }
 .game-row .hype .num { font-size: var(--num-m); }
-.game-row .hype .heat-bar { max-width: 40px; }
+.game-row .hype .heat-bar { max-width: none; }
 .matchup { display: grid; gap: 8px; min-width: 0; }
 .side { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
 .side .nm { min-width: 0; font-weight: var(--weight-semibold); font-size: var(--type-body-size); line-height: 1.25; letter-spacing: -0.01em; overflow-wrap: anywhere; }

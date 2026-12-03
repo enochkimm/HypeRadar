@@ -2,6 +2,29 @@
 
 Newest first. One entry per source: link, what it argues, what we took (or rejected) and why.
 
+## Run 11 (Dec 3, 11 AM)
+
+- "The Effect of Visual Aids on Reading Numeric Data Tables", IEEE VIS 2024 full paper,
+  https://www.ieeevis.org/year/2024/program/paper_v-full-1288.html . Colour and in-cell bars help readers find the
+  maximum values; for comparing differences they help less than plain zebra striping. Took: colour on the hype numeral
+  is for spotting the top of the list, so it only goes on the hot steps (76+); the bar keeps carrying the value.
+- data.europa.eu Data Visualisation Guide, "Table design: integrating visualisations",
+  https://data.europa.eu/apps/data-visualisation-guide/table-design-integrating-visualisations . Heatmap cells and
+  in-cell bars as ways to let a numeric column show highs and lows. Took: the row heat bar now fills its 64px column
+  (was a 40px stub) so its length reads as a proportion. Rejected: background-tinted cells (would be a gradient card).
+- Baymard Institute, "Accommodations split view" (Sally Collins, Feb 2022), https://baymard.com/blog/accommodations-split-view .
+  When a list and a map show the same items, users engage far more when both are on one page and respond to each other
+  (95% used the map on Hilton's split view). Took: the list and the radar now point at each other: hovering or
+  focusing a row, the top game or a live line rings its dot; hovering a dot lights its row (run 11).
+- Tom May, "This new app from Apple has something important to teach us about designing data", Creative Boom, Jun 2026,
+  https://www.creativeboom.com/inspiration/this-new-app-from-apple-has-something-important-to-teach-us-about-designing-data/ .
+  "Meaningful use of colour and restraint"; every addition "has to earn its place without complicating the core
+  experience". Took: the gate's call to colour only hot numerals (2 of the first 40 rows in the sample) rather than
+  every warm one (23 of 40), which turned the list brown.
+- Skipped: the linked-brushing writing on Observable (fetch needed approval), the ApexCharts and Plotly linked-view docs
+  (library docs, no design argument), and the "make your site not look AI generated" posts on dev.to, 21st.dev and
+  MindStudio (listicles and SEO).
+
 ## Run 10 (Dec 3, 10 AM)
 
 - Apple, "The Details of UI Typography", WWDC20 session 10175, https://developer.apple.com/videos/play/wwdc2020/10175/ .

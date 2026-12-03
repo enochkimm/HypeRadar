@@ -115,6 +115,10 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 .radar .blip { stroke: #0B0C0F; stroke-width: 1.5; transform-box: fill-box; transform-origin: center; transition: transform 200ms var(--ease-out); }
 .radar .blip:hover, .radar .blip:focus-visible { stroke: #fff; stroke-width: 2; transform: scale(1.5); outline: none; }
 .radar .blip.is-active { stroke: #fff; stroke-width: 2.2; transform: scale(1.4); }
+/* the dot for whatever game is hovered or focused below: a white ring that settles in */
+.radar .blip.is-linked { stroke: #fff; stroke-width: 2.2; transform: scale(1.4); }
+.radar .blip-mark { fill: none; stroke: rgb(255 255 255 / .85); stroke-width: 1.5; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: mark-in 320ms var(--ease-out) both; }
+@keyframes mark-in { from { opacity: 0; transform: scale(1.8); } }
 .radar .blip-glow { pointer-events: none; }
 .radar .blip-ping { fill: none; stroke-width: 1.5; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; }
 

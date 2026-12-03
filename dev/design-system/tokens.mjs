@@ -55,6 +55,9 @@ export const COLORS = [
   ["heat-2", "#FFD23F", "#FFD23F", "Hype 55–75, warm."],
   ["heat-3", "#FF9A2E", "#FF9A2E", "Hype 76–89, hot."],
   ["heat-4", "#F2542D", "#F2542D", "Hype 90+, red hot. Also the live dot."],
+  // the same steps as text: hype numerals take their heat from 76 up (below that they stay ink and only the bar is warm), darkened in light for AA
+  ["heat-text-3", "#B0470A", "#FF9A2E", "Hot hype numerals (76–89)."],
+  ["heat-text-4", "#BF381C", "#FF6A45", "Red-hot hype numerals (90+)."],
   // the five score signals: grey now, told apart by words
   ["signal-stakes", "#86868B", "#86868B", "Reason dot (grey)."],
   ["signal-quality", "#86868B", "#86868B", "Reason dot (grey)."],

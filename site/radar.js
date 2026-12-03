@@ -295,7 +295,25 @@ function nameLabels(games, pos, { ks, f, R, blocked, sc }) {
  * Tooltip on hover/focus, Enter/Space to open. Bind once.
  * @param {object} opts { tip: #tip, stage: .radar-stage, getGame(id), leagueName(k), onOpen(id) }
  */
-export function bindRadar(el, { tip, stage, getGame, leagueName, onOpen }) {
+/**
+ * Mark one game's dot with a white ring while its row, the top game or a live line is hovered or focused below,
+ * so the list and the radar point at each other. markBlip(el, null) clears it.
+ */
+export function markBlip(el, id) {
+  if ((el.querySelector(".blip.is-linked")?.dataset.id ?? null) === (id || null)) return; // same game: leave the ring be
+  el.querySelector(".blip-mark")?.remove();
+  el.querySelectorAll(".blip.is-linked").forEach((b) => b.classList.remove("is-linked"));
+  const blip = id && el.querySelector(`.blip[data-id="${CSS.escape(id)}"]`);
+  if (!blip) return;
+  blip.classList.add("is-linked");
+  const ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  ring.setAttribute("class", "blip-mark");
+  for (const a of ["cx", "cy"]) ring.setAttribute(a, blip.getAttribute(a));
+  ring.setAttribute("r", (+blip.getAttribute("r") + 6).toFixed(1));
+  blip.ownerSVGElement.appendChild(ring);
+}
+
+export function bindRadar(el, { tip, stage, getGame, leagueName, onOpen, onHover }) {
   const show = (blip) => {
     const g = getGame(blip.dataset.id);
     if (!g) return;
@@ -309,10 +327,12 @@ export function bindRadar(el, { tip, stage, getGame, leagueName, onOpen }) {
     tip.style.top = `${Math.max(0, top)}px`;
     $$(".blip.is-active", el).forEach((b) => b.classList.remove("is-active"));
     blip.classList.add("is-active");
+    onHover?.(blip.dataset.id);
   };
   const hide = () => {
     tip.hidden = true;
     $$(".blip.is-active", el).forEach((b) => b.classList.remove("is-active"));
+    onHover?.(null);
   };
   el.addEventListener("pointerover", (e) => e.target.matches(".blip") && show(e.target));
   el.addEventListener("pointerout", (e) => e.target.matches(".blip") && hide());

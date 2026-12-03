@@ -53,6 +53,8 @@
   --heat-2: #FFD23F;
   --heat-3: #FF9A2E;
   --heat-4: #F2542D;
+  --heat-text-3: light-dark(#B0470A, #FF9A2E);
+  --heat-text-4: light-dark(#BF381C, #FF6A45);
   --signal-stakes: #86868B;
   --signal-quality: #86868B;
   --signal-closeness: #86868B;
@@ -273,6 +275,8 @@
     --heat-2: #FFD23F;
     --heat-3: #FF9A2E;
     --heat-4: #F2542D;
+    --heat-text-3: #B0470A;
+    --heat-text-4: #BF381C;
     --signal-stakes: #86868B;
     --signal-quality: #86868B;
     --signal-closeness: #86868B;

@@ -17,7 +17,7 @@
 
 import { BRAND, applyBrand, LEAGUES, leagueGlyph, heatStep } from "./brand.js";
 import { $, $$, esc, leagueBadge, leagueLabel as leagueLabelText, fmtWhen, fmtDay, fmtAgo, fmtCountdown, timeFmt, longDateFmt } from "./util.js";
-import { renderRadar, bindRadar } from "./radar.js";
+import { renderRadar, bindRadar, markBlip } from "./radar.js";
 
 import { connectNews, hasNews, relatedTo, compactCard } from "./news.js";
 
@@ -365,7 +365,7 @@ const recordOf = (s) => [s.rank ? `#${s.rank}` : "", s.record?.summary || ""].fi
 const heatBar = (score) => `<span class="heat-bar" data-heat="${heatStep(Math.round(score))}" style="--v:${Math.round(score)}" aria-hidden="true"><i></i></span>`;
 // The top game's score: a big numeral over the same heat underline the rundown rows use.
 // The numeral reserves its final width so the count-up from 0 doesn't reflow the card.
-const bigScore = (score, shown) => `<span class="big-score"><span class="num" style="min-width:${String(Math.round(score)).length}ch">${shown}</span>${heatBar(score)}</span>`;
+const bigScore = (score, shown) => `<span class="big-score" data-heat="${heatStep(Math.round(score))}"><span class="num" style="min-width:${String(Math.round(score)).length}ch">${shown}</span>${heatBar(score)}</span>`;
 function renderTopPick(games) {
   const up = games.filter((g) => g.status.state !== "post");
   const el = $("#topPick");
@@ -420,7 +420,7 @@ function gameRow(g, i) {
   const s = Math.round(g.score);
   const on = state.savedGames.has(g.id);
   return `<li class="game-row${isMine(g) ? " is-fav" : ""}" data-lg="${esc(g.league)}" data-open="${esc(g.id)}" style="--i:${Math.min(i, 24)}">
-    <div class="hype"><span class="num">${s}</span>${heatBar(g.score)}</div>
+    <div class="hype" data-heat="${heatStep(s)}"><span class="num">${s}</span>${heatBar(g.score)}</div>
     <a class="matchup" href="${routeHash([...state.leagues], g.id)}" aria-label="${esc(`${g.away.name} at ${g.home.name}, hype ${s}`)}">${sideRow(g, g.away, "away")}${sideRow(g, g.home, "home")}</a>
     <div class="game-meta">${statusLine(g)}${showBadge || tv ? `<span class="meta-sub">${[showBadge ? badge(g.league) : "", esc(tv)].filter(Boolean).join(" · ")}</span>` : ""}${g.eventName ? `<span class="event">${esc(g.eventName)}</span>` : ""}</div>
     <p class="game-why">${esc(rowReason(g))}</p>
@@ -650,7 +650,7 @@ function openDetail(id, { updateUrl = true } = {}) {
     <h2 class="sr-only" id="detailTitle" tabindex="-1" data-autofocus autofocus>${esc(`${g.away.name} at ${g.home.name}`)}</h2>
     <div class="d-hero">
       <div class="d-teams">${team("away", "h3")}${team("home", "h3")}</div>
-      <div class="d-score" role="img" aria-label="Hype score ${sc} out of 100"><span class="num">${sc}</span>${heatBar(g.score)}</div>
+      <div class="d-score" data-heat="${heatStep(Math.round(g.score))}" role="img" aria-label="Hype score ${sc} out of 100"><span class="num">${sc}</span>${heatBar(g.score)}</div>
     </div>
     <p class="d-status">${status}</p>
     <div class="d-body">
@@ -917,7 +917,25 @@ function bind() {
   bindRadar($("#radar"), {
     tip: $("#tip"), stage: $(".radar-stage"), leagueName,
     getGame: (id) => state.byId?.[id], onOpen: (id) => openDetail(id),
+    // a dot under the pointer lights its row, the top game or its live line, if one is on screen
+    onHover: (id) => {
+      $$("main [data-open].is-linked").forEach((n) => n.classList.remove("is-linked"));
+      if (id) $$(`main .game-row[data-open="${CSS.escape(id)}"], main .pick-card[data-open="${CSS.escape(id)}"], main .now-game[data-open="${CSS.escape(id)}"]`).forEach((n) => n.classList.add("is-linked"));
+    },
   });
+  // and the other way: hovering or focusing a game below rings its dot on the radar
+  const linkFrom = (e) => {
+    const n = e.target.closest?.(".game-row, .pick-card, .now-game");
+    markBlip($("#radar"), n ? n.dataset.open : null);
+  };
+  for (const sel of ["#rundown", "#feature", "#live"]) {
+    const box = $(sel);
+    if (!box) continue;
+    box.addEventListener("pointerover", linkFrom);
+    box.addEventListener("focusin", linkFrom);
+    box.addEventListener("pointerleave", () => markBlip($("#radar"), null));
+    box.addEventListener("focusout", (e) => { if (!box.contains(e.relatedTarget)) markBlip($("#radar"), null); });
+  }
 
   let qTimer;
   $("#search").addEventListener("input", (e) => {

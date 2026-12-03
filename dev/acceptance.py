@@ -7,7 +7,7 @@ For each width (1440, 375) x theme (light, dark) it scrolls the page one screen 
 game sheet and the tune sheet, and on every screen checks:
   1. colour: every visible colour (text, background, border, SVG fill/stroke, shadows, ::before/::after) is a
      neutral grey/white/near-black, the warm off-white grounds, the one soft-blue button, or the hype heat
-     scale on a heat element. Photos and team logos (<img>) are skipped.
+     scale on a heat element (hype numerals count: they take their heat from 76 up). Photos and team logos (<img>) are skipped.
   2. truncation: no team name is cut off with an ellipsis.
   3. pills: at most one pill-shaped element on screen besides the segmented controls.
 Exits 1 if anything fails.
@@ -23,7 +23,7 @@ SCAN = r"""() => {
   const vh = innerHeight, vw = innerWidth;
   const ACCENT = ["207,220,234", "190,208,226", "46,59,74", "56,72,90"];
   const WARM = ["251,250,248", "243,242,239"];
-  const HEAT = ".heat-bar, .heat-bar *, .meter, .meter *, .blip, .blip-halo, .live-dot, .live-ring, .heat-key, .heat-key *, .d-score, .score-ring, .live-badge, .radar .now";
+  const HEAT = ".heat-bar, .heat-bar *, .meter, .meter *, .blip, .blip-halo, .live-dot, .live-ring, .heat-key, .heat-key *, .d-score, .score-ring, .live-badge, .radar .now, .hype > .num, .big-score > .num";
   const rgbs = (v) => [...String(v).matchAll(/rgba?\(([^)]+)\)/g)].map((m) => m[1].split(/[ ,/]+/).filter(Boolean).map(Number));
   const ok = (c, el) => {
     const [r, g, b, a = 1] = c;
