@@ -2,6 +2,43 @@
 
 Newest first.
 
+## Run 14, Dec 3 1:57 PM ET (commit 74cde9e)
+
+What changed (critique items 2 and 4; run 13's critique item 6 and best next moves 1, in part, and 2; research:
+Ström-Awn "UI Density" and "The paradox of polish", YC design review on the type ramp):
+- The top game block (`#feature` / `#topPick`) is gone. No. 1 was shown four times (radar label, block, row 1,
+  method caption); now it is the radar's first name and rundown row 1. `renderTopPick` became `pickTop`, which only
+  picks the worked example for "How the score works". The rundown starts 56–80px under the band
+  (`.showcase + .rundown`). `.pick-card` CSS stays in components.css because the style guide still shows it (run 15
+  updates the guide). The calendar button is still in the game sheet.
+- Radar motion follows one clock: the top-three halos no longer pulse every 2.8s on their own; they sit at 0.3
+  opacity and catch light (1 → 0.3, scale 1.2 → 1) as the beam crosses them (`halo-catch`, 7000ms, same `--t` delay as
+  the glow and ping). Live rings breathe slower and smaller (4s, scale 1.7, 1s stagger). Reduced motion unchanged
+  (still ring at 0.5).
+- Section titles (`t-title1`: Rundown, Latest news, How the score works, sport-view titles) are 26–32px
+  (`clamp(1.625rem, 1.45rem + .6vw, 2rem)`, 1.12, −0.008em) instead of 34–48px, so the 36–44px hero is the one
+  headline. tokens.mjs + regenerated tokens.css.
+- acceptance.py: the game-sheet check opens the sheet from rundown row 1 (`#games .game-row .matchup`) instead of the
+  removed block's "Why it's No. 1" link. Changed on purpose for this critic-approved change.
+- Checks: QA 0 issues at 1440/820/375, acceptance passes, 21 tests, contrast passes, 60fps at 4x CPU throttle on a
+  390px phone (p95 16.7ms).
+- Critic gate: SHIP on round one. Its nit (dead `.pick-card` selectors in app.js) was removed before shipping. It
+  notes that on phones the four live rows now sit between the band and game No. 1 (acceptable: live first).
+
+What the critic still flags (critique.md): radar labels colliding with ring labels and live rings, unlabelled
+strongest glow in #/nba (1); disc ~480px with ~480px of black each side, lonely caption (3); toolbar pill clutter (5);
+185px phone rows (6); filler "why" column and missing team marks (7); news card grid (8); live block a third table
+style (9); accordion + floating chart (10); game sheet balance and the "Searches" heading (11); tabs off the column,
+counts, naming and "two weeks" vs 7 days copy (12).
+
+Best next moves:
+1. Band readout (item 3): with the block gone, use the empty right side of the band for a readout of the hovered or
+   focused dot (top game by default: matchup, time, channel, one why line, Add to calendar), and grow the disc toward
+   ~560–600px at ≥1200px. Numbers beside their bars (Tsai), no facing bars (Healy).
+2. Rundown toolbar (item 5): "Next 7 days ⌄" and "By hype ⌄" as text menus, hairline search, one result count
+   (Baymard, Stripe filter controls). Also fixes the "two weeks" vs 7 days copy.
+3. Radar label collisions (item 1): add live rings and the hub to the name-label blocked boxes; check #/nba at 1440.
+
 ## Run 13, Dec 3 12:57 PM ET (commit f10ca94)
 
 What changed (critique items 2 and 3, in part; run 12's best next move 1, ring-label half; run 10's dot-scale move;

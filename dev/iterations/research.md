@@ -2,6 +2,37 @@
 
 Newest first. One entry per source: link, what it argues, what we took (or rejected) and why.
 
+## Run 14 (Dec 3, 2 PM)
+
+- Matt Ström-Awn, "UI Density", May 2024, https://mattstromawn.com/writing/ui-density/ (full text; run 10 only had an
+  excerpt). Density is value delivered over the time and space an interface takes; whitespace that groups things
+  carries meaning, whitespace inside a unit doesn't; speed is part of density. Took: a 330px block that repeated row 1
+  was space with no value, so it went (run 14). Next: tighten space inside rundown rows, keep it between groups.
+- Matt Ström-Awn, "The paradox of polish", Apr 2024, https://buttondown.com/mattstromawn/archive/the-paradox-of-polish/ .
+  The highest craft is in what nobody notices (hit areas bigger than they look, hover bridges, optical sizing); polish
+  is planned in, not added. Took: motion should feel like one system, not a set of effects, so the top-three halos now
+  ride the sweep's clock instead of their own (run 14). Next: bigger hit areas on radar dots.
+- Y Combinator, "Design Experts Review Vibe Coded Websites" (Epstein, Schaad), Mar 2026, transcript
+  https://rosetta.to/u/ycombinator/design-experts-review-vibe-coded-websites?t=0 (probably the episode run 9 read; new
+  points only). An extra in-between heading size blurs the hierarchy; keep about four text styles; hover must never dim
+  the hovered thing; let content peek below the fold. Took: section titles 26–32px so the hero is the one headline
+  (run 14).
+- Baymard Institute (Edward Scott), "Horizontal filtering toolbars", updated Mar 2025,
+  https://baymard.com/blog/horizontal-filtering-sorting-design . Test-backed: a toolbar above a list works with few
+  attributes, fails past 6–8 (overflow buttons get missed); dropdowns hide values and counts. Not built yet: supports
+  a 3–4 control rundown toolbar with one result count, never a "More filters".
+- Kieran Healy, "Zero Sum Problems", May 2026, https://kieranhealy.org/blog/archives/2026/05/21/zero-sum-problems/ .
+  Apple Sports' facing team-stat bars imply shares of a total when none of the stats are zero-sum, each row on its own
+  scale: "not a graph, it just looks like one". Not built: the five signal bars are all 0–100, so they stay; never use
+  facing bars for team comparisons.
+- Michael J. Tsai, "Stats Visualization in Apple Sports", May 2026, https://mjtsai.com/blog/?p=51990 . Gruber: "just
+  present these numbers in a table"; values pinned to the far edges read poorly. Not built: if the band gets a readout,
+  numbers sit next to the end of their bar.
+- David Samuels, "Design Critique: Sofascore (iOS App)", Pratt IxD, Sep 2026,
+  https://ixd.prattsi.org/2026/09/design-critique-sofascore-ios-app/ . Student critique (weighted low): an unordered
+  grid and icon-only sport filters confuse. Took nothing new; supports "By hype ⌄" as the stated order.
+- Not reachable this run: Observable, "Five techniques to improve chart annotations" (permission timeout, second try).
+
 ## Run 13 (Dec 3, 1 PM)
 
 - Wallinger, Bonerath, Terziadis, Wulms, Nöllenburg, "Clarity and Computational Efficiency of Orbital Boundary
