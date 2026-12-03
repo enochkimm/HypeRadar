@@ -2,6 +2,43 @@
 
 Newest first.
 
+## Run 4, Dec 3 3:56 AM ET (commit 2f0f79e)
+
+What changed (critique items 6 and 12 plus the scroll-reveal note, and run 3's quick wins; research: Bushell's "Death
+to Scroll Fade" HN thread, NN/g on scroll animations, Boone on live-score lists, Dr. Drang on Apple Sports, Soueidan and
+Bailey on focus rings):
+- No more fade-up on scroll. `data-reveal` is gone from every content section and its CSS/JS; content is simply there,
+  so full-page captures and anchor jumps no longer land on blank space. Only the hero copy still rises once on load
+  (`.js-reveal .hero-copy`, unchanged; `window.__revealReady` is still set so index.html's fallback stays happy).
+- Rundown rows: `rowReason()` skips "NN news stories this week" (about 60% of rows used it). Rows fall through to the
+  next real reason ("Bears Wikipedia views up 2.0×") or say nothing. Records use proportional figures, so "11-1" no
+  longer reads "1 1 - 1". Live clocks read "6:53 · 4th" (`liveDetail()` on the row badge, top card meta and sheet).
+- Focus ring: `color-focus` is now the button's blue deepened to pass 3:1 (#3F6DA6 light, 5.1:1; #8DB2DC dark and on
+  the band, 7.7:1+), 2px, 3px offset, 6px corners on links, tabs, summaries and text buttons, `forced-colors` fallback
+  to Highlight. contrast.mjs passes.
+- The top card's count-up now starts as soon as the numeral is on screen (rootMargin 0px), because without the section
+  fade it could sit at "0" along the bottom of the screen.
+- Checks: QA 0 issues at 1440/820/375, acceptance passes (no rule changes), 21 tests, contrast passes. No new motion.
+- Critic gate: FIX on round one (count-up showing "0" once sections were visible; text-link buttons kept square rings),
+  both fixed, then SHIP. Deploy confirmed (build and deploy jobs green).
+
+What the critic still flags (critique.md): disc mostly below the fold and ~40% dead black in the band, CTA bar covering
+the caption (1); sonar wedge and a red knot of live rings at the centre (2); ~170 periwinkle heat-1 dots, ring labels
+fail AA (3); nothing says "now", hero says "Updated 2 hours ago", no live group (4); serif-italic hero word (5); rows
+still 98px with no day groups, network wraps on mobile (6); five controls before row 1 (7); uppercase league
+abbreviations and mismatched names (8); top card and sheet reason dumps (9); news grid x4 (10); How it works and footer
+templates (11); dark-mode band seam (12).
+
+Best next moves:
+1. Make the radar read as heat (item 3) and fix its centre (item 2): cold games as white 30% 4px dots instead of
+   heat-1 blue, warm ramp only for 55+, live games fanned on a small "now" orbit, ring labels 11px white 60% on an
+   empty spoke. All in radar.js, and it's the centrepiece, so biggest visible win.
+2. "Now" in the hero and a live group (item 4): hero meta "4 live now · Next up in 2h 14m" ticking each minute,
+   "Updated…" moved to the sources line, live games pinned as a compact group at the top of the rundown (fake one via
+   eval in shot.py). Day headings in time sort (Boone) can ride along.
+3. Band fit (item 1): hero to ≤240px, drop the figcaption or move it into the bar, trim the band's bottom padding so
+   the whole disc fits a 900px screen and the bar never covers text.
+
 ## Run 3, Dec 3 2:57 AM ET (commit 10240fb)
 
 What changed (critique item 3 and most of 9; research: Walker/Carta on radar charts as bars, Rutter on tables,
