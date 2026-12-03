@@ -2,6 +2,42 @@
 
 Newest first.
 
+## Run 8, Dec 3 7:56 AM ET (commit 3e26939)
+
+What changed (critique item 1, run 7's best next move 2; research: F1 Live Timing, Apple HIG Live Activities, the
+HackerNoon trust piece, Scott O'Hara on live regions, Linear's calmer refresh):
+- "Live now" group above the ranked rundown (`#live`, `renderLive()`/`nowRow()` in app.js, `.now*` in styles.css):
+  one line per game in progress, scorebug order: league (on mixed views), team, score – score, team, clock. The leader
+  is full weight, the trailing side grey; 20px tabular scores; two across from 820px, one column below. Hairlines and
+  space only, no card. Below 420px on mixed-league views names switch to abbreviations (ATL 116 – 90 NY). Live games
+  leave the ranked list while they're on, so nothing shows twice; the count still says "204 games, 4 live now".
+- A score that changed since the last render gets a 1.8s neutral tint (`.now-sc.is-new`, fill-3, no colour); nothing
+  else on the lines moves (F1's lesson). Off under reduced motion.
+- Radar: live games sit on a "now" orbit at 0.13R round the hub, starting at their league's angle and stepped apart so
+  rings don't touch (they used to stack on the hub, invisible). Static heat-4 ring plus a slow 2.6s pulse ring,
+  staggered 650ms per game; no halos on live dots. While live games exist, nothing else is drawn inside their orbit
+  (`liveFloor`). Pulse ring hidden under reduced motion.
+- "4 live now" in the floating bar under the radar is a link to the group (`.cta-live`).
+- Checks: QA 0 issues at 1440/820/375, acceptance passes (no rule changes), 21 tests, contrast passes, 60fps at 4x CPU
+  throttle on a 390px phone (worst frame 16.8ms, same as before).
+- Critic gate: FIX on round one (soon-starting dots inside the live orbit, "Trail Bla…" cut at 375, no bottom edge on
+  the group, double ring stroke under reduced motion), all fixed, then SHIP.
+
+What the critic still flags (critique.md): disc small and cropped at 1440x900, grey left half, wedge sweep, ring
+labels on the 12 o'clock spoke, no name on mobile (2); CTA bar + Top game + Up next repeat the list (3); 40 identical
+98px rows with an empty note column (4); timid heat dash in the list (5); five rundown controls, inactive segment
+labels at 4.26:1 (6); data-dump copy and naming mismatches, hero says "two weeks" and "13 leagues" vs the 7-day
+default and 10 tabs (7); news grid, method accordion, three-column footer (8); game sheet hierarchy (9); dark band
+seam (10); tune sheet pills (11); tabs and dividers off the 1080 column (12).
+
+Best next moves:
+1. Rundown rows (items 3 and 4): drop Up next and the CTA bar's count-up; note as a muted second line under the teams
+   (UFC event name too), rows ~76px, 20 rows by default. The live lines now show what a compact row can look like.
+2. Copy and controls pass (items 6 and 7): hero matches the window and league count; plain reasons instead of
+   "Wikipedia views up 2.3×"; one league name set; inactive segment labels to ≥ #5E5E63; fold My teams/Show finished.
+3. Stale live data (WWDC26 staleDate): if the live loop hasn't heard back in ~3 minutes, stop the pulse and show
+   "updated 3m ago" on the Live now heading. Small, honest, and keeps "alive" from lying.
+
 ## Run 7, Dec 3 6:56 AM ET (commit 7e5a0c6)
 
 What changed (critique items 1, 6 and 7; research: Wilke on direct labels, the Vega-Lite label layout paper, Muth
