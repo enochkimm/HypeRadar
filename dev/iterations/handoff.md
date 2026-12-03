@@ -2,6 +2,44 @@
 
 Newest first.
 
+## Run 9, Dec 3 8:57 AM ET (commit dbce5ad)
+
+What changed (critique items 2, 6 and 7, part of 1; run 8's best next move 1; research: Roselli on floating CTAs,
+Butler on subtraction, Apple HIG base/elevated dark backgrounds, YC Design Review on scroll-triggered motion):
+- The floating dark-glass bar under the radar is gone ("204 games, ranked by hype · Next 7 days · 4 live now · See the
+  rundown"), with its JS (`renderCtaBar`, the tabs observer, `countUp`) and CSS. The band now ends after the caption:
+  about 100px less black at 1440. The band's screen-reader heading still follows the window (`renderBandTitle()`).
+  The Live now group right below the top game replaces the bar's "4 live now" link.
+- "Up next" (hype ranks 2–5, identical to rundown rows 2–5) is gone. The top game is no longer a white shadowed card:
+  it's a borderless block under the band, score numeral first like a rank, then teams, reasons (max 62ch), meta and
+  actions. No hover lift. Feature top padding is 64px (was the 80–144px section gap), and the rundown after it starts
+  `clamp(64px, 7vw, 96px)` lower (`.feature:not([hidden]) + .rundown`). Empty-state reserve 300px (420px on phones).
+- The top score no longer counts up from 0 on scroll; it's simply there, and only its heat underline draws in once
+  (immediately under reduced motion).
+- Dark mode: page #0E0E10 → #161618, wells #1E1E21, cards #222225, sheets #262629 (#2A2A2E failed ink-3 at 4.38:1),
+  theme-color meta updated. The pure-black band gets 1px white-8% hairlines top and bottom in dark only (OS dark
+  without data-theme="light", or data-theme="dark").
+- Checks: QA 0 issues at 1440/820/375, acceptance passes (no rule changes), 21 tests, contrast passes. Motion only
+  removed, so no throttled fps run.
+- Critic gate: FIX on round one (hairline under the top game plus a full section gap floated in space), fixed by
+  dropping the hairline and shortening the gap, then SHIP. Deploy confirmed (build and deploy jobs green).
+
+What the critic still flags (critique.md): radar disc ~410px at 1440x900, NHL label and caption under the fold, no
+"live" cue under reduced motion (1); greys everywhere, two near-identical greys #6E6E73/#707075, 65 tiny caps league
+tags, tight small-text tracking (3); 4,500px of identical 98px rows, empty note column (4); rundown controls as three
+pill containers (5); top game still appears as rundown row 1 and in How it works (6, smaller now); pipeline copy (8);
+three names per league (9); game sheet right column runs out (10); news grid, method accordion, footer (11); tabs
+wider than the column, "2 days Texas Tech–Utah 82" (12).
+
+Best next moves:
+1. Type and grey pass (item 3): merge ink-2/ink-3 in light to one secondary grey, drop the per-row league tag on sport
+   views and make the remaining tags sentence-case 13px, small-text tracking to 0. Cheap, page-wide, and the critic
+   ranked it as the main "dead" cause.
+2. Rundown rows (item 4, still run 8's move 1): note as a muted second line under the teams, "Fri 8:00 PM · ABC" on
+   one line, ~72px rows, 20 rows by default. Start the list at #2 when the top game block is showing.
+3. Radar fit (item 1): with the bar gone, trim the 436px reserve in `.radar`'s clamp (styles.css) so the disc grows
+   and the caption lands above 900px; a still beam under reduced motion.
+
 ## Run 8, Dec 3 7:56 AM ET (commit 3e26939)
 
 What changed (critique item 1, run 7's best next move 2; research: F1 Live Timing, Apple HIG Live Activities, the

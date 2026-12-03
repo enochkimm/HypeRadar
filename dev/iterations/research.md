@@ -2,6 +2,32 @@
 
 Newest first. One entry per source: link, what it argues, what we took (or rejected) and why.
 
+## Run 9 (Dec 3, 9 AM)
+
+- Apple HIG, "Dark Mode", https://developer.apple.com/design/human-interface-guidelines/dark-mode . Dark mode uses
+  two background sets, *base* (dimmer, recedes) and *elevated* (brighter, advances), "to enhance the perception of
+  depth when one dark interface is layered above another"; dark colours "aren't necessarily inversions"; 4.5:1 minimum,
+  aim for 7:1 on small text. Took: the band stays pure black as the base stage and the page lifts to #161618, with
+  cards, wells and sheets each one step up (run 9). Kept tertiary grey at AA on the sheet by stopping elevated-2 at
+  #262629 rather than #2A2A2E.
+- Anthony (UX Movement), "When to Use a Floating Call-to-Action Button", Feb 2020,
+  https://uxmovement.com/mobile/when-to-use-a-floating-call-to-action-button/ , and Adrian Roselli's reply in its
+  comments. Article: float a CTA only on long landing pages, keep it small. Roselli: floating controls obstruct content,
+  get mis-tapped, trouble zoom and screen-reader users; "Using a floating CTA approach should be a signal that the
+  necessary work was not done up-front." Took Roselli's side: our page isn't a sales page and the rundown is one
+  scroll away, so the floating glass bar is gone (run 9).
+- Christopher Butler, "Less Doesn't Have to Be More. It Can Just Be Less.", Sep 2021,
+  https://www.chrbutler.com/less-doesnt-have-to-be-more . Excess options come from "someone else's indecision"; one
+  primary action per screen; "every 'maybe people will want this'… must be removed." Took: removed "Up next" (ranks
+  2–5 shown a second time, a screen above the same rows in the rundown) rather than restyling it.
+- Y Combinator Design Review, "Common Mistakes With Vibe Coded Websites" (Aaron Epstein, Raphael Schaad),
+  https://www.youtube.com/watch?v=DNSXlBmukck , read via the summary at https://videohighlight.com/v/DNSXlBmukck .
+  Named: fade-ins that hide content from fast scrollers ("scrolling already provides motion"), hover-only info,
+  detached plus fixed headers at once, repeated bento boxes. Took: the top score no longer counts up from 0 on scroll
+  (full-page captures and fast scrollers saw "0"); only the heat underline draws in.
+- Skipped: aura.build "avoid AI slop" page (product SEO metadata only), saasframe and WordPress floating-CTA plugin
+  pages (pattern galleries, no argument), dev.to / toptal dark-mode tips (generic roundups).
+
 ## Run 8 (Dec 3, 8 AM)
 
 - Formula 1, "You speak, we listen – the latest F1 Live Timing improvements", Jul 2019,
