@@ -308,7 +308,7 @@ function renderCtaBar(n, live, win) {
   const span = { 24: "The next 24 hours", 72: "The next three days", 168: "The week", 336: "The next two weeks" }[state.hours] || "What's coming up";
   $("#radarTitle").textContent = `${span} at a glance.`;
   $("#ctaSub").innerHTML = live
-    ? `<span class="cta-long">Next ${esc(win)} ·</span><span class="live-dot" aria-hidden="true"></span>${live} live now`
+    ? `<span class="cta-long">Next ${esc(win)} ·</span><a class="cta-live" href="#live"><span class="live-dot" aria-hidden="true"></span>${live} live now</a>`
     : `Next ${esc(win)}`;
 }
 
@@ -497,13 +497,39 @@ function emptyState() {
   return `<li class="state">${`<span class="state-icon">${icon}</span>`}<h3>${esc(title)}</h3><p>${esc(text)}</p><button class="btn btn-sm" type="button" data-action="${action}">${label}</button></li>`;
 }
 
-function renderList(games, animate) {
+// Games being played right now sit above the ranked list as one compact line each: league, the two teams with the
+// score between them, the clock. They leave the ranked list while they're on, so nothing shows twice. A score that
+// changed since the last render gets a brief tint (the only motion here, and it comes from the data).
+const lastScore = new Map();
+function nowRow(g) {
+  const a = g.away, h = g.home, as = a.score ?? "", hs = h.score ?? "";
+  const lead = as !== "" && hs !== "" && +as !== +hs ? (+as > +hs ? "away" : "home") : null;
+  const key = `${as}-${hs}`, prev = lastScore.get(g.id);
+  lastScore.set(g.id, key);
+  const bump = prev != null && prev !== key;
+  const side = (t, s, which) => `<span class="now-side${lead && lead !== which ? " is-behind" : ""}"><span class="now-nm"><span class="full">${esc(t.short || t.name)}</span>${t.abbr ? `<span class="abbr" aria-hidden="true">${esc(t.abbr)}</span>` : ""}</span><b class="now-sc num${bump ? " is-new" : ""}">${esc(s)}</b></span>`;
+  const label = `${a.name} ${as}, ${h.name} ${hs}, ${liveDetail(g.status.detail) || "live"}`;
+  return `<li><a class="now-game" href="${routeHash([...state.leagues], g.id)}" data-open="${esc(g.id)}" aria-label="${esc(label)}">
+    ${!viewSport() ? `<span class="now-lg">${esc(LEAGUES[g.league]?.label || leagueName(g.league))}</span>` : ""}
+    ${side(a, as, "away")}<span class="now-dash" aria-hidden="true">–</span>${side(h, hs, "home")}
+    <span class="now-clock">${esc(liveDetail(g.status.detail) || "Live")}</span></a></li>`;
+}
+function renderLive(liveGames) {
+  const box = $("#live");
+  box.hidden = !liveGames.length;
+  $("#liveList").innerHTML = liveGames.map(nowRow).join("");
+}
+
+function renderList(allGames, animate) {
   const list = $("#games");
+  const liveGames = allGames.filter((g) => g.status.state === "in");
+  renderLive(liveGames);
+  const games = liveGames.length ? allGames.filter((g) => g.status.state !== "in") : allGames;
   list.classList.toggle("no-anim", !animate);
   list.classList.toggle("is-ranked", state.sort === "hype");
   const shown = games.slice(0, state.shown);
   if (!games.length) {
-    list.innerHTML = emptyState();
+    list.innerHTML = liveGames.length ? "" : emptyState();
   } else if (state.sort === "time") {
     let day = null;
     list.innerHTML = shown.map((g, i) => {
@@ -517,8 +543,8 @@ function renderList(games, animate) {
   }
   $("#more").hidden = games.length <= state.shown;
   $("#more").textContent = `Show ${Math.min(PAGE, games.length - state.shown)} more games`;
-  const live = games.filter((g) => g.status.state === "in").length;
-  $("#count").textContent = games.length ? `${games.length} game${games.length === 1 ? "" : "s"}${live ? `, ${live} live now` : ""}` : "";
+  const live = liveGames.length, total = allGames.length;
+  $("#count").textContent = total ? `${total} game${total === 1 ? "" : "s"}${live ? `, ${live} live now` : ""}` : "";
 }
 
 function renderMethod() {

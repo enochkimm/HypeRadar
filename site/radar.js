@@ -53,7 +53,10 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
   const starts = shares.map((_, i) => -Math.PI / 2 + 2 * Math.PI * shares.slice(0, i).reduce((a, b) => a + b, 0));
   const spans = shares.map((sh) => 2 * Math.PI * sh);
   const radFor = (h) => R * (0.07 + 0.93 * Math.sqrt(Math.min(1, h / hours)));
-  const rad = (g) => (g.status.state === "in" ? R * 0.05 : radFor(Math.max(0, (startMs(g) - now) / 3600000)));
+  // games being played sit on a small "now" orbit round the hub, at their league's angle, instead of piling up on it
+  const LIVE_R = R * 0.13;
+  let liveFloor = 0;   // set once sizes are known: with live games on, nothing else sits inside their orbit
+  const rad = (g) => (g.status.state === "in" ? LIVE_R : Math.max(liveFloor, radFor(Math.max(0, (startMs(g) - now) / 3600000))));
   const pt = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
   const f = (n) => n.toFixed(1);
   const out = [];
@@ -125,6 +128,9 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
     const i = leagueKeys.indexOf(g.league), span = spans[i], pad = Math.min(0.1, span * 0.12);
     return [starts[i] + pad, starts[i] + span - pad];
   };
+  const liveG = blips.filter((g) => g.status.state === "in");
+  const ringR = liveG.length ? Math.max(...liveG.map(sizeOf)) + 3 : 0;   // the static live ring's radius
+  if (liveG.length) liveFloor = LIVE_R + ringR + 4 * ks;
   const ang = new Map(blips.map((g) => { const [lo, hi] = bounds(g); return [g.id, lo + hash(g.id) * (hi - lo)]; }));
   // Warm dots that land on top of each other are eased apart along their ring (the distance from the centre is
   // the start time, so only the angle moves), hottest games moving least, so the top games read as separate dots.
@@ -145,6 +151,23 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
       moved = true;
     }
     if (!moved) break;
+  }
+  // live games: start at the middle of their league's sector, then step apart round the orbit so no two rings touch
+  if (liveG.length) {
+    const mid = (g) => { const i = leagueKeys.indexOf(g.league); return sectors === 1 ? -Math.PI / 2 : starts[i] + spans[i] / 2; };
+    const order = liveG.slice().sort((a, b) => mid(a) - mid(b) || b.score - a.score);
+    const gap = Math.min((2 * Math.PI) / order.length, (2 * ringR + 5) / LIVE_R);
+    const a = order.map(mid);
+    // same-league games share a start: centre each run on its sector, then push forward so neighbours keep the gap
+    for (let i = 0; i < a.length;) {
+      let j = i; while (j + 1 < a.length && a[j + 1] === a[i]) j++;
+      for (let k = i; k <= j; k++) a[k] = a[i] + (k - i - (j - i) / 2) * gap;
+      i = j + 1;
+    }
+    for (let k = 1; k < a.length; k++) a[k] = Math.max(a[k], a[k - 1] + gap);
+    const over = gap - (a[0] + 2 * Math.PI - a[a.length - 1]);
+    if (a.length > 1 && over > 0) for (let k = 0; k < a.length; k++) a[k] -= over * (k / (a.length - 1));
+    order.forEach((g, k) => ang.set(g.id, a[k]));
   }
   for (const g of blips) { const [x, y] = pt(rad(g), ang.get(g.id)); pos[g.id] = [x, y, sizeOf(g)]; }
 
@@ -176,10 +199,10 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
       out.push(`<circle class="blip-glow" cx="${f(x)}" cy="${f(y)}" r="${f(size * 3.2)}" fill="url(#glow${step})" style="--t:${t}ms"/>`);
       out.push(`<circle class="blip-ping" cx="${f(x)}" cy="${f(y)}" r="${f(size + 1)}" style="--t:${t}ms;stroke:${heatFill(sc(g))}"/>`);
     }
-    if (g.status.state === "in") out.push(`<circle class="live-ring" cx="${f(x)}" cy="${f(y)}" r="${f(size + 4)}" style="--d:${d}"/>`);
+    if (g.status.state === "in") out.push(`<circle class="live-ring" cx="${f(x)}" cy="${f(y)}" r="${f(size + 3)}" style="--d:${d}"/><circle class="live-ring is-pulse" cx="${f(x)}" cy="${f(y)}" r="${f(size + 3)}" style="--d:${d};--k:${liveG.indexOf(g)}"/>`);
     // the three hottest games breathe: a soft ring in their heat colour, staggered
     const rk = rankOf.get(g.id);
-    if (rk < 3) out.push(`<circle class="blip-halo" cx="${f(x)}" cy="${f(y)}" r="${f(size + 2)}" style="--k:${rk};stroke:${heatFill(sc(g))}"/>`);
+    if (rk < 3 && g.status.state !== "in") out.push(`<circle class="blip-halo" cx="${f(x)}" cy="${f(y)}" r="${f(size + 2)}" style="--k:${rk};stroke:${heatFill(sc(g))}"/>`);
     out.push(`<circle class="blip" data-id="${esc(g.id)}" data-rank="${rk}" tabindex="${rk === 0 ? 0 : -1}" role="button" aria-label="${esc(label)}" cx="${f(x)}" cy="${f(y)}" r="${f(size)}" fill="${hot ? heatRgb(sc(g)) : "#8A8F99"}" style="--d:${d};--t:${t}ms;fill:${fill}"/>`);
   }
   out.push(...ringLabels);

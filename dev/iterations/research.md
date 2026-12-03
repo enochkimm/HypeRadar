@@ -2,6 +2,37 @@
 
 Newest first. One entry per source: link, what it argues, what we took (or rejected) and why.
 
+## Run 8 (Dec 3, 8 AM)
+
+- Formula 1, "You speak, we listen – the latest F1 Live Timing improvements", Jul 2019,
+  https://www.formula1.com/en/latest/article/you-speak-we-listen-the-latest-f1-live-timing-improvements.G9HzG04abEZ7wSosVjUfg .
+  F1 removed the flash on gap and interval values (about 1,000 animations in 90 seconds): "Visual overload was what you
+  told us, so we've removed the animation." Took: no animation on the live lines except a brief neutral tint on a score
+  that actually changed; the clock just updates.
+- Apple HIG, "Live Activities", updated Oct 2026, https://developer.apple.com/design/human-interface-guidelines/live-activities .
+  Compact view = "two team logos and the score", "as narrow as possible", medium weight or heavier, numeric transitions
+  for score changes, update only when there's new content, drop it soon after the game ends. Took: the "Live now" line
+  (league, team, score – score, team, clock), abbreviations on small phones, the leader in full weight and the trailing
+  side in grey. Not yet: a rolling digit transition.
+- Apple WWDC23 "Design dynamic Live Activities", https://developer.apple.com/videos/play/wwdc2023/10194/ , and WWDC26
+  "Live Activities essentials", https://developer.apple.com/videos/play/wwdc2026/223/ . Layout follows game state
+  (collapse at a break); show when data has gone stale (`staleDate`). Next: dim the live dot and say "updated 3m ago"
+  when the live loop hasn't heard back, rather than pulsing over old data.
+- "Live score apps only work if fans believe them", HackerNoon, Mar 2026,
+  https://hackernoon.com/live-score-apps-only-work-if-fans-believe-them . Secondary, kept for one point: "'nothing
+  happened' can look exactly like 'nothing updated'"; score, clock and status in fixed positions. Took: score and clock
+  in fixed grid columns so a refresh never moves anything.
+- Scott O'Hara, "Are we live?", Feb 2022, https://www.scottohara.me/blog/2022/02/05/are-we-live.html . One persistent
+  live region, filled as needed; frequently updating content should not be a live region. Took: the live lines are not
+  aria-live (each link carries a full label instead). Next: one polite region that announces score changes for saved
+  teams only.
+- Charlie Aufmann and Maxime Heckel, "A calmer interface for a product in motion", Linear, Mar 2026,
+  https://linear.app/now/behind-the-latest-design-refresh . Every feature adds a control; dim the chrome, cut icons and
+  borders, "structure should be felt not seen". Took: the live group uses hairlines and space, no card or chips. Next:
+  the rundown toolbar (critique 6) is the obvious place to apply it.
+- Tried and not usable: an HN "every vibe-coded site is the same" thread (only mode-collapse comments), ESPN and theScore
+  press releases, a FotMob student critique, a Creative Boom piece on Apple Sports (thin).
+
 ## Run 7 (Dec 3, 7 AM)
 
 - Claus O. Wilke, "Redundant coding", ch. 20 of *Fundamentals of Data Visualization* (O'Reilly 2019),
