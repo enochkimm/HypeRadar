@@ -2,6 +2,43 @@
 
 Newest first.
 
+## Run 11, Dec 3 10:56 AM ET (commit 32dba40)
+
+What changed (critique item 1, also run 10's item 2; research: IEEE VIS 2024 "Visual Aids on Reading Numeric Data
+Tables", the EU data-viz guide on tables, Baymard on split list/map views, Creative Boom on Apple Sports):
+- Hot hype numerals take their heat colour: 76–89 orange, 90+ red, in the rundown rows, the top-game block and the game
+  sheet. 75 and below stay ink and only the bar carries warm. New tokens `heat-text-3` / `heat-text-4` (light #B0470A /
+  #BF381C, darkened for AA, ≥4.9:1 on every ground; dark uses the raw #FF9A2E / #FF6A45) and both are in
+  contrast.mjs. CSS: `:is(.hype, .big-score, .d-score)[data-heat="3|4"] > .num` in components.css; the containers carry
+  `data-heat` from app.js.
+- The row heat bar fills its 64px column (was a 40px stub), so its length reads as a share.
+- The list and the radar point at each other: hovering or focusing a rundown row, the top game or a live line rings
+  that game's dot on the radar (`markBlip()` in radar.js: white ring with a 320ms settle, dot scaled 1.4); hovering a dot
+  lights its row/top game/live line (`onHover` in `bindRadar`). Only visible when both are on screen. The ring doesn't
+  animate under reduced motion (`.radar *` rule).
+- acceptance.py: hype numerals (`.hype > .num`, `.big-score > .num`) now count as heat elements in the colour rule.
+  Changed on purpose for this critic-approved change.
+- Checks: QA 0 issues at 1440/820/375, acceptance passes, 21 tests, contrast passes, 60fps at 4x CPU throttle on a 390px
+  phone with the radar running and a hover ring up (p95 16.8ms).
+- Critic gate: FIX on round one: colouring every warm numeral (55+) turned 23 of 40 rows brown and the light amber
+  didn't match its yellow bar; the ring replayed as the pointer moved inside a row. Fixed (hot only; early return when
+  the same game is already linked), then SHIP.
+
+What the critic still flags (critique.md): centred SaaS hero pushing the radar down, disc and caption under the fold on
+phones (2); disc ~410px, dark band barely darker than the page (3); ring labels colliding with game names, live rings
+piled up, sector names not matching tabs (4); top game shown four times (5); pipeline copy and the empty reason column
+(6); rundown controls look like a web form (7); Live now looks dead (8); game sheet first screen (9); Tune panel
+presets and thumbs (10); tabs off the column, "13 leagues" with 11 tabs (11); template news grid and footer (12). The
+run 10 radar dots item (139 identical grey specks) wasn't re-raised but is still open in the code.
+
+Best next moves:
+1. Hero and radar fit (items 2 and 3): one left-aligned 34–40px line, "Updated…" moved by the tabs, the band starting
+   ~200px down, and the disc grown to ~560px so it and the caption land above 900px. Biggest first-screen gain left.
+2. Radar labels (item 4): ring labels off the game names (add the name-label boxes to the ring-label crowd check, or
+   move ring labels to a sparse sector), one league short form shared by tabs and sectors.
+3. Rundown header (item 7): range as plain text like the sport tabs, search behind an icon, My teams and Show finished
+   in one text menu. Then the shorter default list (15 rows, "Show 25 more").
+
 ## Run 10, Dec 3 9:57 AM ET (commit c8c70ac)
 
 What changed (critique item 7 and part of 3; run 9's best next move 1; research: WWDC20 "Details of UI Typography",
