@@ -240,6 +240,29 @@ img.team-mark { object-fit: contain; background: transparent; padding: 0; border
 .search-field .clear svg { width: 16px; height: 16px; }
 .search-field input:placeholder-shown ~ .clear { display: none; }
 
+/* plain variant: no field, just the glass and the words until it is focused (the rundown toolbar) */
+.search-field.is-plain > svg { left: 0; width: 16px; height: 16px; }
+.search-field.is-plain input { padding-left: 24px; padding-right: 32px; background: transparent; border-radius: 0; box-shadow: inset 0 -1px 0 transparent; }
+.search-field.is-plain input:hover { background: transparent; box-shadow: inset 0 -1px 0 var(--color-separator); }
+.search-field.is-plain input:focus { outline: 0; background: transparent; box-shadow: inset 0 -1px 0 var(--color-ink-2); }
+.search-field.is-plain input:focus-visible { box-shadow: inset 0 -2px 0 var(--color-focus); }
+
+/* ---------------------------------------------------------------- pull-down menu as text
+   <label class="menu-field"><span class="sr-only">Sort</span><select>…</select><svg chevron/></label>
+   A native select that reads as a line of text with a small chevron: the current choice is always visible. */
+.menu-field { position: relative; display: inline-flex; align-items: center; color: var(--color-ink); }
+.menu-field select {
+  -webkit-appearance: none; appearance: none; margin: 0; cursor: pointer;
+  field-sizing: content; /* width follows the chosen option, not the longest one */
+  min-height: var(--hit-min); padding: 0 18px 0 0; border: 0; border-radius: var(--radius-sm); background: transparent;
+  font: var(--weight-medium) var(--type-callout-size)/1.2 var(--font-text); letter-spacing: var(--type-callout-tracking); color: inherit;
+}
+.menu-field select option { background: var(--color-elevated); color: var(--color-ink); }
+.menu-field > svg { position: absolute; right: 2px; width: 12px; height: 12px; fill: none; stroke: var(--color-ink-3); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; transition: stroke var(--dur-fast); }
+.menu-field:hover > svg { stroke: var(--color-ink); }
+.menu-field select:focus { outline: 0; }
+.menu-field select:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
+
 /* ---------------------------------------------------------------- switch (toggle)
    <label class="switch-row"><span>My teams</span><input type="checkbox" role="switch" class="switch"></label> */
 .switch-row { display: inline-flex; align-items: center; gap: var(--space-3); min-height: var(--hit-min); cursor: pointer; font-size: var(--type-callout-size); font-weight: var(--weight-medium); }

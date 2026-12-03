@@ -253,24 +253,26 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 .section-head.is-stacked { display: grid; justify-items: start; gap: var(--space-2); max-width: 720px; margin-bottom: var(--space-10); }
 .section-sub { color: var(--color-ink-2); font-size: var(--type-body-size); line-height: 1.5; max-width: 60ch; }
 .count { color: var(--color-ink-3); font-size: var(--type-callout-size); }
-#sortSeg { margin-left: auto; align-self: center; }
 
 /* ---------------------------------------------------------------- rundown */
 .rundown { padding-block: var(--section-gap) 0; }
 /* straight under the band the list is the radar's continuation, so a shorter gap */
 .showcase + .rundown { padding-block-start: clamp(56px, 6vw, 80px); }
 .rundown:focus { outline: none; }
-.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); margin-bottom: var(--space-6); }
-.toolbar .search-field { flex: 1 1 240px; max-width: 380px; }
-.toolbar-end { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-6); margin-left: auto; }
-@media (max-width: 1023px) {
-  .toolbar-end { margin-left: 0; }
+/* one line: title and count left, the controls right as text (two pull-downs, a plain search, two checks) */
+.rundown-head { row-gap: var(--space-3); margin-bottom: var(--space-6); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-6); margin-left: auto; align-self: center; }
+.toolbar .search-field { width: 184px; }
+@media (max-width: 1199px) {
+  .toolbar { margin-left: 0; width: 100%; }
 }
 @media (max-width: 767px) {
-  .toolbar #windowSeg { width: 100%; }
-  .toolbar .segmented button { padding: 0 var(--space-2); }
-  .toolbar .search-field { flex-basis: 100%; max-width: none; }
-  .toolbar-end { width: 100%; gap: 0 var(--space-5); }
+  .toolbar { gap: 0 var(--space-5); }
+  /* phones: the two menus, then the two checks, then search, each on its own line */
+  .toolbar .menu-field { order: 1; }
+  .toolbar::after { content: ""; flex-basis: 100%; order: 2; }
+  .toolbar .check-row { order: 3; }
+  .toolbar .search-field { flex: 1 1 100%; width: auto; order: 4; }
 }
 
 /* Live now: compact score lines above the ranked list (scorebug order: teams, score, clock). Two across on wide screens. */

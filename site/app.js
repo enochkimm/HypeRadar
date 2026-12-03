@@ -215,17 +215,6 @@ function keepFocus(fn) {
   if (sel && !document.activeElement?.matches?.(sel)) $(sel)?.focus({ preventScroll: true });
 }
 
-// Segmented controls: aria-checked + roving tabindex + the sliding thumb (--i).
-function setSegmented(seg, pick) {
-  const btns = $$("button", seg);
-  btns.forEach((b, i) => {
-    const on = pick(b);
-    b.setAttribute("aria-checked", String(on));
-    b.tabIndex = on ? 0 : -1;
-    if (on) seg.style.setProperty("--i", i);
-  });
-}
-
 // ------------------------------------------------------------------ filtering
 
 function windowGames() {
@@ -268,8 +257,8 @@ function renderChips() {
   }
   const bar = $("#leagueChips");
   bar.innerHTML = chips.join("");
-  setSegmented($("#windowSeg"), (b) => +b.dataset.hours === state.hours);
-  setSegmented($("#sortSeg"), (b) => b.dataset.sort === state.sort);
+  $("#windowSel").value = String(state.hours);
+  $("#sortSel").value = state.sort;
   return bar;
 }
 
@@ -324,7 +313,7 @@ function renderHero(games) {
     } else {
       $("#heroTitle").textContent = BRAND.tagline;
     }
-    $("#lede").textContent = "Every game in the next two weeks, ranked by hype.";
+    $("#lede").textContent = `Every game in the next ${win}, ranked by hype.`;
     document.title = `${BRAND.name}: ${BRAND.tagline.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}`;
   }
 }
@@ -820,10 +809,6 @@ function bind() {
       return; // plain links: the hashchange handler applies the route
     } else if (t.matches("[data-route]")) {
       location.hash = routeHash([t.dataset.route]);
-    } else if (t.matches("[data-hours]")) {
-      state.hours = +t.dataset.hours; state.shown = PAGE; persist(); render({ animateRows: true });
-    } else if (t.matches("[data-sort]")) {
-      state.sort = t.dataset.sort; state.shown = PAGE; persist(); render({ animateRows: true });
     } else if (t.matches("[data-save]")) {
       e.stopPropagation(); e.preventDefault();
       const id = t.dataset.save;
@@ -869,16 +854,6 @@ function bind() {
     }
   });
 
-  // radiogroup keyboard: arrows move the selection, like native radios
-  document.addEventListener("keydown", (e) => {
-    const seg = e.target.closest?.(".segmented");
-    if (!seg || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) return;
-    e.preventDefault();
-    const btns = $$("button", seg), i = btns.indexOf(e.target.closest("button"));
-    const n = e.key === "Home" ? 0 : e.key === "End" ? btns.length - 1 : (i + (["ArrowRight", "ArrowDown"].includes(e.key) ? 1 : -1) + btns.length) % btns.length;
-    btns[n].click(); btns[n].focus();
-  });
-
   bindRadar($("#radar"), {
     tip: $("#tip"), stage: $(".radar-stage"), leagueName,
     getGame: (id) => state.byId?.[id], onOpen: (id) => openDetail(id),
@@ -907,6 +882,8 @@ function bind() {
     clearTimeout(qTimer);
     qTimer = setTimeout(() => { state.query = e.target.value; state.shown = PAGE; render(); }, 120);
   });
+  $("#windowSel").addEventListener("change", (e) => { state.hours = +e.target.value; state.shown = PAGE; persist(); render({ animateRows: true }); });
+  $("#sortSel").addEventListener("change", (e) => { state.sort = e.target.value; state.shown = PAGE; persist(); render({ animateRows: true }); });
   $("#favOnly").addEventListener("change", (e) => { state.mine = e.target.checked; state.shown = PAGE; render({ animateRows: true }); });
   $("#showFinal").addEventListener("change", (e) => { state.showFinal = e.target.checked; render({ animateRows: true }); });
 

@@ -2,6 +2,38 @@
 
 Newest first. One entry per source: link, what it argues, what we took (or rejected) and why.
 
+## Run 15 (Dec 3, 3 PM)
+
+- Apple, Human Interface Guidelines, "Toolbars" (updated Jun and Dec 2025),
+  https://developer.apple.com/design/human-interface-guidelines/toolbars. Choose items deliberately, at most three
+  groups, fixed space between text-labelled items so words don't run together, no custom toolbar backgrounds or tinted
+  controls, one prominent action at most. Took: the rundown toolbar as three groups (menus | search | checks) with no
+  fills and no tint; space between groups instead of pills.
+- Baymard Institute (Mark Crowley), "Essential Sort Types", Apr 2021, https://baymard.com/blog/essential-sort-types. The
+  applied sort must be visible by default; label beside the control, never as an option inside it; drop sorts users
+  can't predict. Took: "By hype ⌄" / "By time ⌄" as a pull-down whose text is the current order; only those two sorts.
+- Ryo Lu (Cursor) for Y Combinator, "Cursor Head of Design Roasts Startup Websites", Nov 2025,
+  https://www.youtube.com/watch?v=RynySryqM_0 (transcript via rosetta.to). AI tells: massive shadows, purple
+  gradients, bad type, "boxes and boxes and boxes", motion "when I'm not moving"; fix is cleaning the basics up, one
+  main action per scroll, literal copy. Took: removing the boxed controls; the lede now says literally what the list
+  shows (the chosen window). Noted for later: the radar's ambient motion beyond the sweep.
+- Hacker News, "How our vibe coded website looks like a designer made it" (comments only),
+  https://news.ycombinator.com/item?id=49901973. Load animations on body content annoy; glass panels and tabs that
+  don't fit the system read as stock; lock tokens and type first. Took: the "does this fit the system or is it a stock
+  effect" test for every control surface. Rejected nothing; nothing new to act on beyond that.
+- Stripe Docs, "Chart layout for Stripe Apps", https://docs.stripe.com/stripe-apps/patterns/chart-layout. Pair a chart
+  with its headline value above it; fixed-height containers so loading, empty and error states don't jump; sparklines
+  show shape not numbers. Not built this run; supports the band readout idea (handoff next moves).
+- Nathan Curtis (EightShapes), "Documenting Components", Mar 2018, https://medium.com/eightshapes-llc/9fe59b80c015.
+  One fixed order per component page (intro, live examples, guidance, code), live rendered examples over pictures,
+  same section names throughout. Took: the style guide refresh keeps live components and one order per section.
+- Frederick O'Brien, "Designing Web Design Documentation", Smashing Magazine, Nov 2023,
+  https://smashingmagazine.com/2023/11/designing-web-design-documentation. Docs should explain the why, be organised
+  around tasks, and demonstrate the ethos they describe. Took: the style guide opens with the few rules the site follows.
+- Steven Striegel (Mux), "So we redid our charts, part I", Jun 2017,
+  https://mux.com/blog/so-we-redid-our-charts-part-i-designs-and-such. No tooltip delay, snap to points, dashed reference
+  lines that can't be mistaken for data. Noted for radar hover; not built.
+
 ## Run 14 (Dec 3, 2 PM)
 
 - Matt Ström-Awn, "UI Density", May 2024, https://mattstromawn.com/writing/ui-density/ (full text; run 10 only had an

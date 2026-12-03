@@ -56,7 +56,7 @@
     <section class="hero" id="hero" aria-labelledby="heroTitle">
       <div class="hero-copy">
         <h1 class="t-hero" id="heroTitle">The games worth circling.</h1>
-        <p class="t-lede" id="lede">Every game in the next two weeks, ranked by hype.</p>
+        <p class="t-lede" id="lede">Every game in the next 7 days, ranked by hype.</p>
         <p class="hero-meta"><span class="freshness" id="freshness" aria-live="polite">Loading…</span><span class="sep" aria-hidden="true"></span><button class="text-link" type="button" data-open-tune>Tune the score</button></p>
       </div>
       <script>
@@ -88,35 +88,38 @@
     </section>
 
     <section class="rundown" id="rundown" aria-labelledby="rundownTitle" tabindex="-1">
-      <header class="section-head">
+      <header class="section-head rundown-head">
         <h2 class="t-title1" id="rundownTitle">Rundown</h2>
         <p id="count" class="count" aria-live="polite"></p>
-        <div class="segmented" id="sortSeg" role="radiogroup" aria-label="Sort by" style="--n:2; --i:0">
-          <span class="segmented-thumb" aria-hidden="true"></span>
-          <button type="button" role="radio" data-sort="hype">By hype</button>
-          <button type="button" role="radio" data-sort="time">By time</button>
-        </div>
-      </header>
-
-      <div class="toolbar" role="group" aria-label="Filters">
-        <div class="segmented" id="windowSeg" role="radiogroup" aria-label="Time window" style="--n:4; --i:2">
-          <span class="segmented-thumb" aria-hidden="true"></span>
-          <button type="button" role="radio" data-hours="24">24 hours</button>
-          <button type="button" role="radio" data-hours="72">3 days</button>
-          <button type="button" role="radio" data-hours="168">7 days</button>
-          <button type="button" role="radio" data-hours="336">14 days</button>
-        </div>
-        <label class="search-field">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/></svg>
-          <span class="sr-only">Search teams</span>
-          <input id="search" type="search" placeholder="Search a team, player or city" autocomplete="off" enterkeyhint="search">
-          <button class="icon-btn clear" id="clearSearch" type="button" aria-label="Clear search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-        </label>
-        <div class="toolbar-end">
+        <div class="toolbar" role="group" aria-label="Filters">
+          <label class="menu-field">
+            <span class="sr-only">Time window</span>
+            <select id="windowSel">
+              <option value="24">Next 24 hours</option>
+              <option value="72">Next 3 days</option>
+              <option value="168" selected>Next 7 days</option>
+              <option value="336">Next 14 days</option>
+            </select>
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>
+          </label>
+          <label class="menu-field">
+            <span class="sr-only">Sort</span>
+            <select id="sortSel">
+              <option value="hype" selected>By hype</option>
+              <option value="time">By time</option>
+            </select>
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>
+          </label>
+          <label class="search-field is-plain">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/></svg>
+            <span class="sr-only">Search teams</span>
+            <input id="search" type="search" placeholder="Search teams" autocomplete="off" enterkeyhint="search">
+            <button class="icon-btn clear" id="clearSearch" type="button" aria-label="Clear search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </label>
           <label class="check-row"><input type="checkbox" class="check" id="favOnly">My teams</label>
           <label class="check-row"><input type="checkbox" class="check" id="showFinal">Show finished</label>
         </div>
-      </div>
+      </header>
 
       <section class="now" id="live" aria-labelledby="liveTitle" tabindex="-1" hidden>
         <h3 class="now-title" id="liveTitle"><span class="live-dot" aria-hidden="true"></span>Live now</h3>
