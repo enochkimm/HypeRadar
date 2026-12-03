@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Circled design system</title>
-  <meta name="description" content="The living style guide for the v3 redesign: tokens, sport identity and components in light and dark.">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F4F6FA">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#070B1F">
+  <meta name="description" content="The living style guide for Circled: rules, tokens and components in light and dark.">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FBFAF8">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#161618">
   <meta name="robots" content="noindex">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="components.css">
   <style>
@@ -22,11 +22,27 @@
     .g-skip { position: absolute; left: 12px; top: -80px; z-index: var(--z-skip); }
     .g-skip:focus { top: 12px; }
     .g-wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
-    .g-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-12); align-items: center; padding-block: var(--space-20) var(--space-16); }
-    .g-hero .t-eyebrow { color: var(--color-accent); margin: 0 0 var(--space-4); }
-    .g-hero .t-lede { margin: var(--space-6) 0 var(--space-8); }
-    .g-hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-    .g-hero .radar { max-width: 520px; margin-left: auto; width: 100%; aspect-ratio: 1; }   /* reserve the disc before it draws */
+    .g-hero { padding-block: var(--space-16) 0; }
+    .g-hero > * { max-width: 760px; }
+    .g-hero .t-eyebrow { color: var(--color-ink-3); margin: 0 0 var(--space-3); }
+    .g-hero .t-lede { margin: var(--space-4) 0 var(--space-6); color: var(--color-ink-2); max-width: 60ch; }
+    .g-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); }
+    .g-rules { list-style: none; margin: 0; padding: 0; counter-reset: r; max-width: 760px; }
+    .g-rules li { counter-increment: r; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--space-2); padding: var(--space-5) 0; border-top: 1px solid var(--color-separator); }
+    .g-rules li::before { content: counter(r); font: var(--weight-medium) var(--type-callout-size)/1.4 var(--font-text); color: var(--color-ink-3); font-variant-numeric: tabular-nums; }
+    .g-rules b { display: block; font-size: var(--type-headline-size); font-weight: var(--weight-semibold); margin-bottom: 4px; }
+    .g-rules span { color: var(--color-ink-2); font-size: var(--type-callout-size); }
+    .g-band { background: #000; color: #F5F5F7; border-radius: var(--radius-xl); padding: var(--space-8); }
+    .g-band .g-table th { color: rgb(255 255 255 / .55); }
+    .g-band .g-table td { border-color: rgb(255 255 255 / .12); color: rgb(255 255 255 / .86); }
+    .g-band .g-table th { border-color: rgb(255 255 255 / .12); }
+    .g-band code { color: #fff; }
+    .tb-demo { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-6); }
+    .tb-demo .search-field { width: 184px; }
+    .tabs-demo { display: flex; gap: var(--space-6); box-shadow: inset 0 -1px 0 var(--color-separator); overflow-x: auto; }
+    .rows-demo { list-style: none; margin: 0; padding: 0; }
+    .rows-demo .matchup, .news-title a { color: inherit; text-decoration: none; }
+    .rows-demo .matchup:hover .nm, .news-title a:hover { text-decoration: underline; text-underline-offset: 3px; }
     .g-section { padding-block: var(--section-gap) 0; }
     .g-section > header { max-width: 760px; margin-bottom: var(--space-10); }
     .g-section > header .t-eyebrow { color: var(--color-ink-3); margin: 0 0 var(--space-3); }
@@ -67,7 +83,7 @@
     .swatch-meta .cr { font-family: var(--font-mono); font-size: 11px; color: var(--color-ink-3); }
 
     /* heat */
-    .heat-bar { height: 16px; border-radius: var(--radius-pill); background: var(--heat-gradient); }
+    .g-ramp { height: 16px; border-radius: var(--radius-pill); background: var(--heat-gradient); }
     .heat-ticks { position: relative; height: 22px; margin-top: 6px; font: 500 12px/1 var(--font-text); color: var(--color-ink-3); }
     .heat-ticks span { position: absolute; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
     .heat-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-3); margin-top: var(--space-6); }
@@ -155,8 +171,7 @@
 
     @media (max-width: 1023px) {
       .duo { grid-template-columns: 1fr; }
-      .g-hero { grid-template-columns: 1fr; padding-block: var(--space-12) var(--space-8); }
-      .g-hero .radar { margin: 0 auto; max-width: 440px; }
+      .g-hero { padding-block: var(--space-12) 0; }
     }
     @media (max-width: 767px) {
       .stage { padding: var(--space-5); border-radius: var(--radius-xl); }
@@ -167,7 +182,7 @@
       .heat-ticks .t100 { display: none; }
       .lg-tile { padding: var(--space-3); }
       .space-row { grid-template-columns: 80px 48px minmax(0, 1fr); }
-      #themeSeg button { padding: 0 var(--space-3); }
+      .g-band { padding: var(--space-5); }
     }
   </style>
 </head>
@@ -177,98 +192,96 @@
   <nav class="g-nav" aria-label="Style guide">
     <div class="g-nav-bar">
       <a class="wordmark" href="./" data-brand-label aria-label="Home">
-        <svg class="wordmark-tile" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#14205E"/><circle cx="16" cy="16" r="5" fill="none" stroke="#8EA0E0" stroke-width="1.4"/><path d="M24.1 9.2A10 10 0 1 0 25.5 14.3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="25.1" cy="11.8" r="2.7" fill="#FFD23F"/></svg>
+        <svg class="wordmark-tile" viewBox="0 0 32 32" aria-hidden="true"><rect class="mark-tile" width="32" height="32" rx="8"/><circle class="mark-inner" cx="16" cy="16" r="5"/><path class="mark-ring" d="M24.1 9.2A10 10 0 1 0 25.5 14.3"/><circle class="mark-blip" cx="25.1" cy="11.8" r="2.7"/></svg>
         <span data-brand>Circled</span>
       </a>
       <div class="g-nav-links">
-        <a href="#foundations">Foundations</a>
-        <a href="#identity">Sport identity</a>
+        <a href="#foundations">Rules</a>
+        <a href="#colour">Colour</a>
+        <a href="#radar">Radar</a>
         <a href="#components">Components</a>
       </div>
       <div class="g-nav-actions">
-        <div class="segmented" id="themeSeg" role="radiogroup" aria-label="Theme" style="--n:3; --i:0">
-          <span class="segmented-thumb" aria-hidden="true"></span>
-          <button role="radio" aria-checked="true" data-theme-set="auto">Auto</button>
-          <button role="radio" aria-checked="false" data-theme-set="light">Light</button>
-          <button role="radio" aria-checked="false" data-theme-set="dark">Dark</button>
-        </div>
+        <label class="menu-field">
+          <span class="sr-only">Theme</span>
+          <select id="themeSel">
+            <option value="auto">Auto</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>
+        </label>
       </div>
     </div>
   </nav>
 
   <main>
     <header class="g-wrap g-hero">
-      <div>
-        <p class="t-eyebrow">Design system · v3</p>
-        <h1 class="t-hero"><span data-brand-tagline>The games worth circling.</span></h1>
-        <p class="t-lede">The system behind <span data-brand>Circled</span>: calm, Apple-like surfaces, the cobalt and scorebug-yellow DNA from HypeRadar, and hype you can read at a glance as heat.</p>
-        <div class="g-hero-actions">
-          <a class="btn btn-primary btn-lg" href="#components">See the components</a>
-          <a class="btn btn-lg" href="https://github.com/enochkimm/HypeRadar/blob/main/docs/DESIGN.md">Read DESIGN.md</a>
-        </div>
+      <p class="t-eyebrow">Design system</p>
+      <h1 class="t-hero">How <span data-brand>Circled</span> is put together.</h1>
+      <p class="t-lede">Warm off-white pages, near-black ink, one soft blue button and a heat scale for hype. The dark radar band is the one loud moment. Everything on this page is the real CSS from the site, rendered in both lights.</p>
+      <div class="g-hero-actions">
+        <a class="btn btn-primary" href="#components">See the components</a>
+        <a class="text-link" href="https://github.com/enochkimm/HypeRadar/blob/main/docs/DESIGN.md">Read DESIGN.md</a>
       </div>
-      <figure class="radar" id="heroRadar" role="img" aria-label="The radar: upcoming games by league, closer to the centre starts sooner, hotter dots have more hype" style="margin:0"></figure>
     </header>
 
-    <!-- ============================================================ principles -->
+    <!-- ============================================================ rules -->
     <section class="g-wrap g-section" id="foundations" aria-labelledby="pTitle">
       <header>
-        <p class="t-eyebrow">Principles</p>
-        <h2 class="t-title1" id="pTitle">Quiet surfaces. Loud games.</h2>
-        <p>Five rules decide every call in this system. When two of them pull in different directions, the one higher on the list wins.</p>
+        <p class="t-eyebrow">Rules</p>
+        <h2 class="t-title1" id="pTitle">Quiet page, loud games.</h2>
+        <p>Six calls decide everything else. When two pull against each other, the one higher on the list wins.</p>
       </header>
-      <div class="g-grid g-cols-5" id="principles"></div>
+      <ol class="g-rules" id="principles">
+        <li><div><b>The game is the product</b><span>Matchup, time, channel and score lead. Nothing decorative sits between a fan and a game.</span></div></li>
+        <li><div><b>The radar is the one loud thing</b><span>A full-bleed black band, the only dark surface. It gets the motion and the craft; everything else stays calm so it can.</span></div></li>
+        <li><div><b>Colour means heat</b><span>Neutral warm surfaces and near-black ink. Colour appears only as hype heat, a live game, focus, and the one soft blue button.</span></div></li>
+        <li><div><b>Text, not chrome</b><span>Sport tabs, menus and filters are words. No pills, chips, league icons or boxes around lists; hairlines do the dividing.</span></div></li>
+        <li><div><b>Every mark is data</b><span>Dots, rings, bars and glows each encode something, and motion follows the data's clock. If it doesn't carry information, it goes.</span></div></li>
+        <li><div><b>Nobody is left out</b><span>AA contrast, visible focus, keyboard paths, a still frame under reduced motion, 60fps on a slow phone, no layout shift.</span></div></li>
+      </ol>
     </section>
 
     <!-- ============================================================ colour -->
-    <section class="g-wrap g-section" aria-labelledby="cTitle">
+    <section class="g-wrap g-section" id="colour" aria-labelledby="cTitle">
       <header>
         <p class="t-eyebrow">Colour</p>
-        <h2 class="t-title1" id="cTitle">Colour is for heat and for sport.</h2>
-        <p>Surfaces and ink stay neutral, tinted cobalt so the page still feels like ours. Saturated colour is reserved for three jobs: the heat of a game, the identity of a league, and the one cobalt brand card. Every swatch shows light on the left and dark on the right; the ratio is its contrast against the page in each theme.</p>
+        <h2 class="t-title1" id="cTitle">Colour is for heat.</h2>
+        <p>Surfaces and ink are neutral and slightly warm. The only other colours are the soft blue of the main button, the focus ring, the red of a live game, and the five steps of heat. Each swatch shows light on the left and dark on the right; the ratio is its contrast against the page in each theme.</p>
       </header>
       <h3 class="t-title3 g-sub">Surfaces and ink</h3>
       <div class="g-grid g-swatches" id="swatchCore"></div>
-      <h3 class="t-title3 g-sub">Brand, accent and status</h3>
+      <h3 class="t-title3 g-sub">Accent and status</h3>
       <div class="g-grid g-swatches" id="swatchBrand"></div>
-      <h3 class="t-title3 g-sub">The heat ramp</h3>
+      <h3 class="t-title3 g-sub">The heat scale</h3>
       <div class="g-card">
-        <div class="heat-bar" role="img" aria-label="Heat ramp from cold grey-blue at 0 to red at 90 and above, with a jump to yellow at 55"></div>
+        <div class="g-ramp" role="img" aria-label="Heat scale from cold grey at 0 to red at 90 and above"></div>
         <div class="heat-ticks" aria-hidden="true"><span style="left:0;transform:none">0</span><span style="left:35%">35</span><span style="left:55%">55</span><span style="left:76%">76</span><span style="left:90%">90</span><span class="t100" style="right:0;transform:none">100</span></div>
         <div class="heat-steps" id="heatSteps"></div>
-        <p class="g-note" style="margin-top:var(--space-6)">Heat is always a fill: blips, meters, rings. The number itself stays in ink, so the score is readable for everyone and colour only reinforces it. Below 55 a game reads cool; the jump to yellow at 55 is deliberate, so "worth watching" is visible from across the room.</p>
+        <p class="g-note" style="margin-top:var(--space-6)">Heat is a fill first: radar dots and the 3px bar under each score. Numerals stay in ink up to 75; from 76 the number takes a darkened heat colour (<code>--heat-text-3</code>, <code>--heat-text-4</code>) that still passes 4.5:1 on every ground.</p>
       </div>
-    </section>
-
-    <!-- ============================================================ sport identity -->
-    <section class="g-wrap g-section" id="identity" aria-labelledby="iTitle">
-      <header>
-        <p class="t-eyebrow">Sport identity</p>
-        <h2 class="t-title1" id="iTitle">Thirteen leagues, never confused.</h2>
-        <p>Each league gets three cues that agree with each other: an accent colour, a short label and an original glyph. Colour is never the only cue. Soccer has five leagues, so their glyphs differ in shape, not just tint. Every accent passes 4.5:1 on every surface and on its own tint, in both themes.</p>
-      </header>
-      <div class="duo" id="duoLeagues"></div>
     </section>
 
     <!-- ============================================================ type -->
     <section class="g-wrap g-section" aria-labelledby="tTitle">
       <header>
         <p class="t-eyebrow">Typography</p>
-        <h2 class="t-title1" id="tTitle">One family for words and <em class="accent-serif">numbers</em>.</h2>
-        <p>Words and numbers use the Apple system stack: SF Pro on Apple devices, Inter elsewhere, with tabular figures for scores. Tracking tightens and leading closes as type gets bigger. One word in a hero or section headline may be set in the Instrument Serif italic accent.</p>
+        <h2 class="t-title1" id="tTitle">One family, set tight.</h2>
+        <p>Apple's system stack: SF Pro on Apple devices, Inter everywhere else, tabular figures for every number. Tracking tightens as type gets bigger. The hero line is the only headline above 32px; section titles sit well under it.</p>
       </header>
       <div class="g-card" id="typeScale"></div>
       <h3 class="t-title3 g-sub">Numerals</h3>
       <div class="g-card num-specimen" id="numScale"></div>
-      <p class="g-note">Line length: body copy tops out at <code>--measure</code> (66ch), ledes and card text at <code>--measure-narrow</code> (46ch). Headlines use <code>text-wrap: balance</code>, paragraphs <code>pretty</code>.</p>
+      <p class="g-note">Line length: body copy tops out at <code>--measure</code>, ledes at about 60ch. Headlines use <code>text-wrap: balance</code>, paragraphs <code>pretty</code>.</p>
     </section>
 
     <!-- ============================================================ space / radii / elevation -->
     <section class="g-wrap g-section" aria-labelledby="sTitle">
       <header>
         <p class="t-eyebrow">Space, shape and depth</p>
-        <h2 class="t-title1" id="sTitle">Generous, concentric, soft.</h2>
-        <p>Spacing runs on a 4/8 scale. Sections breathe with <code>--section-gap</code> (64–128px). Corners are concentric: an inner radius equals the outer radius minus the padding between them. Depth comes from soft cobalt-tinted shadows in light, and from lighter surfaces with a top highlight in dark.</p>
+        <h2 class="t-title1" id="sTitle">Room, hairlines, little shadow.</h2>
+        <p>Spacing runs on a 4/8 scale and sections breathe with <code>--section-gap</code>. Lists are divided by hairlines, not boxes. Shadows are for things that float: sheets, menus, the toast. Content is about 1080px wide.</p>
       </header>
       <div class="g-grid g-cols-2">
         <div class="g-card" id="spaceScale"></div>
@@ -278,7 +291,19 @@
       <div class="duo" id="duoElevation"></div>
       <h3 class="t-title3 g-sub">Materials</h3>
       <div class="duo" id="duoMaterials"></div>
-      <p class="g-note">Material recipe: <code>background: var(--material-regular); backdrop-filter: var(--blur-regular)</code> plus a hairline where it meets content. Bigger surfaces get thicker material. Never stack one material on another. With reduced transparency, every material turns solid.</p>
+      <p class="g-note">Material recipe: <code>background: var(--material-regular); backdrop-filter: var(--blur-regular)</code> plus a hairline where it meets content. The sticky header uses it, and turns dark over the radar band. With reduced transparency every material turns solid.</p>
+    </section>
+
+    <!-- ============================================================ radar -->
+    <section class="g-wrap g-section" id="radar" aria-labelledby="rTitle">
+      <header>
+        <p class="t-eyebrow">The radar</p>
+        <h2 class="t-title1" id="rTitle">One clock, one band.</h2>
+        <p>The radar is the centrepiece and the only dark surface on the page. Every mark on it encodes data, and everything that moves follows the sweep. Open the <a class="text-link" href="./">home page</a> to see it running.</p>
+      </header>
+      <div class="g-band g-table-wrap">
+        <table class="g-table" id="radarTable"></table>
+      </div>
     </section>
 
     <!-- ============================================================ motion -->
@@ -286,11 +311,11 @@
       <header>
         <p class="t-eyebrow">Motion</p>
         <h2 class="t-title1" id="mTitle">Springs, not timers.</h2>
-        <p>Feedback starts on press. Things that move use springs: critically damped by default, a little bounce only after a flick or drag. Durations cover colour and opacity. With reduced motion, slides become short cross-fades and the radar sweep stops.</p>
+        <p>Feedback starts on press. Things that move use springs, critically damped unless a flick asks for a little bounce. Durations are for colour and opacity. Content is simply there when you scroll to it. With reduced motion, slides become short cross-fades and the radar is a still frame.</p>
       </header>
       <div class="g-card motion-demo" id="motionDemo">
         <div class="row" style="display:flex;gap:12px;align-items:center;margin-bottom:8px">
-          <button class="btn btn-primary btn-sm" id="playMotion">Play</button>
+          <button class="btn btn-sm" id="playMotion">Play</button>
           <span class="t-footnote ink-3">Each lane runs for its token duration.</span>
         </div>
       </div>
@@ -305,33 +330,28 @@
       <header>
         <p class="t-eyebrow">Components</p>
         <h2 class="t-title1" id="kTitle">Every part, in both lights.</h2>
-        <p>Each component below renders twice from the same markup: once in the light theme and once in the dark. Use the theme switch in the nav to flip the rest of the page.</p>
+        <p>Each component renders twice from the same markup, light and dark. Controls are text first: no pills, no chips, no league icons.</p>
       </header>
 
       <h3 class="t-title2 g-sub">Buttons</h3>
       <div class="duo" data-demo="buttons"></div>
+      <p class="g-note">The soft blue button appears once per surface, for the one action that matters there (Add to calendar, Done).</p>
 
-      <h3 class="t-title2 g-sub">Chips, badges and reasons</h3>
-      <div class="duo" data-demo="chips"></div>
+      <h3 class="t-title2 g-sub">Sport tabs</h3>
+      <div class="duo" data-demo="tabs"></div>
+      <p class="g-note">Plain text on a hairline, the current sport underlined in ink. Counts stay quiet in ink-3.</p>
 
-      <h3 class="t-title2 g-sub">Segmented control, search and switches</h3>
-      <div class="duo" data-demo="controls"></div>
-
-      <h3 class="t-title2 g-sub">Sport picker</h3>
-      <div class="duo" data-demo="nav"></div>
-
-      <h3 class="t-title2 g-sub">Hero top-pick card</h3>
-      <div class="duo is-wide" data-demo="pick"></div>
+      <h3 class="t-title2 g-sub">Rundown controls</h3>
+      <div class="duo is-wide" data-demo="toolbar"></div>
+      <p class="g-note">One line beside the section title: native menus styled as text (the current choice is always visible), a search that is only a glass and a word until it's focused, and two checkboxes. On phones they stack: menus, checks, search.</p>
 
       <h3 class="t-title2 g-sub">Game rows</h3>
       <div class="duo is-wide" data-demo="rows"></div>
-
-      <h3 class="t-title2 g-sub">Game cards</h3>
-      <div class="duo is-wide" data-demo="cards"></div>
+      <p class="g-note">Score and its heat bar, both teams, time and channel, and a reason only when there is a real one. Rows are divided by inset hairlines and tint on hover. The reason line is left out when there is nothing real to say.</p>
 
       <h3 class="t-title2 g-sub">Sheet</h3>
       <div class="duo" data-demo="sheet"></div>
-      <p class="g-note"><button class="btn btn-sm" id="openSheet">Open it for real</button> A bottom sheet on phones, a centred card on wider screens. It enters from where it leaves.</p>
+      <p class="g-note"><button class="btn btn-sm" id="openSheet">Open it for real</button> A bottom sheet on phones, a centred card on wider screens.</p>
 
       <h3 class="t-title2 g-sub">Toast</h3>
       <div class="duo" data-demo="toast"></div>
@@ -340,26 +360,27 @@
       <h3 class="t-title2 g-sub">Empty and error states</h3>
       <div class="duo" data-demo="states"></div>
 
-      <h3 class="t-title2 g-sub">News cards</h3>
-      <div class="duo is-wide" data-demo="news"></div>
-      <p class="g-note">Sample headlines written for this guide. Run 3 feeds real ones per sport.</p>
+      <h3 class="t-title2 g-sub">News in the game sheet</h3>
+      <div class="duo" data-demo="news"></div>
+      <p class="g-note">Sample headlines written for this guide.</p>
     </section>
   </main>
 
   <footer class="g-wrap g-foot">
-    <p><span data-brand>Circled</span> design system v3. Tokens: <code>site/tokens.css</code>. Components: <code>site/components.css</code>. Name and league glyphs: <code>site/brand.js</code>. Docs: <a href="https://github.com/enochkimm/HypeRadar/blob/main/docs/DESIGN.md">docs/DESIGN.md</a>.</p>
+    <p>Tokens: <code>dev/design-system/tokens.mjs</code>, built into <code>site/tokens.css</code>. Components: <code>site/components.css</code>. Page layout: <code>site/styles.css</code>. History: <a href="https://github.com/enochkimm/HypeRadar/blob/main/docs/DESIGN.md">docs/DESIGN.md</a>.</p>
   </footer>
 
   <dialog class="sheet" id="demoSheet" aria-labelledby="demoSheetTitle"></dialog>
   <div class="toast" id="demoToast" role="status" hidden></div>
 
   <script type="module">
-    import { BRAND, applyBrand, LEAGUES, leagueGlyph, heatStep } from "./brand.js";
+    import { BRAND, applyBrand, LEAGUES, heatStep } from "./brand.js";
     applyBrand();
     document.title = `${BRAND.name} design system`;
 
     const $ = (s, el = document) => el.querySelector(s);
     const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+    const row = (c) => `<tr>${c.map((x) => `<td>${x}</td>`).join("")}</tr>`;
     const ICON = {
       star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>',
       cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
@@ -374,24 +395,18 @@
       moon: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 12.5A6.5 6.5 0 0 1 7.5 4a6.5 6.5 0 1 0 8.5 8.5z"/></svg>',
     };
 
-    // ---------------------------------------------------------------- theme switch
-    const themeSeg = $("#themeSeg");
+    // ---------------------------------------------------------------- theme switch (a text menu, like the rundown's)
+    const themeSel = $("#themeSel");
     function setTheme(t, save = true) {
       if (t === "auto") document.documentElement.removeAttribute("data-theme");
       else document.documentElement.setAttribute("data-theme", t);
-      const btns = $$("button", themeSeg);
-      btns.forEach((b, i) => { const on = b.dataset.themeSet === t; b.setAttribute("aria-checked", on); if (on) themeSeg.style.setProperty("--i", i); });
+      themeSel.value = t;
       if (save) try { localStorage.setItem("ds-theme", t); } catch {}
     }
-    themeSeg.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setTheme(b.dataset.themeSet); });
-    themeSeg.addEventListener("keydown", (e) => {
-      if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
-      const btns = $$("button", themeSeg); const i = btns.findIndex((b) => b.getAttribute("aria-checked") === "true");
-      const n = btns[(i + (e.key === "ArrowRight" ? 1 : -1) + btns.length) % btns.length]; setTheme(n.dataset.themeSet); n.focus();
-    });
+    themeSel.addEventListener("change", () => setTheme(themeSel.value));
     let savedTheme = "auto"; try { savedTheme = localStorage.getItem("ds-theme") || "auto"; } catch {}
     const qTheme = new URLSearchParams(location.search).get("theme");
-    setTheme(qTheme || savedTheme, false);
+    setTheme(["auto", "light", "dark"].includes(qTheme) ? qTheme : savedTheme, false);
 
     // ---------------------------------------------------------------- helpers
     const STAGE_ICON = { light: ICON.sun, dark: ICON.moon };
@@ -399,87 +414,37 @@
       el.innerHTML = ["light", "dark"].map((t) =>
         `<div class="stage" data-theme="${t}"><p class="stage-label t-eyebrow">${STAGE_ICON[t]}${t === "light" ? "Light" : "Dark"}</p>${typeof html === "function" ? html(t) : html}</div>`).join("");
     }
-    const badge = (k) => `<span class="league-badge" data-lg="${k}">${leagueGlyph(k, 14)}${LEAGUES[k].label}</span>`;
+    const badge = (k) => `<span class="league-badge" data-lg="${k}">${LEAGUES[k].label}</span>`;
     const mark = (abbr, c) => `<span class="team-mark" style="--team:${c}${abbr.length > 3 ? ";font-size:8px" : ""}" aria-hidden="true">${abbr}</span>`;
 
     // ---------------------------------------------------------------- sample data (Nov 30 2026 snapshot)
     const GAMES = [
-      { lg: "cfb", hype: 82, away: ["Texas Tech", "TTU", "#da291c", "11-1", 11], home: ["Utah", "UTAH", "#be0000", "12-0", 2], when: "Fri 8:00 PM", day: "Fri, Dec 4", tv: "ABC", venue: "AT&T Stadium, Arlington", event: "Big 12 Championship",
-        why: [["stakes", "Big 12 Championship"], ["quality", "Top-25 clash: #11 vs #2"], ["buzz", "Texas Tech searches up 2×"]] },
-      { lg: "seriea", hype: 72, away: ["AS Roma", "ROM", "#8e1f2f", "10-3-0"], home: ["Lazio", "LAZ", "#4d9ad3", "11-2-0"], when: "Sun 6:30 AM", day: "Sun, Dec 13", tv: "Paramount+",
-        why: [["stakes", "Historic rivalry"], ["quality", "Two winning sides"], ["closeness", "Near coin-flip odds"]] },
-      { lg: "nba", hype: 69, away: ["76ers", "PHI", "#1d428a", "16-5"], home: ["Hawks", "ATL", "#c8102e", "12-6"], when: "Thu 7:00 PM", day: "Thu, Dec 3", tv: "Prime Video",
-        why: [["stakes", "NBA Cup quarterfinal"], ["closeness", "Near coin-flip odds"], ["spotlight", "National TV"]] },
-      { lg: "nfl", hype: 66, away: ["Chiefs", "KC", "#e31837", "8-3"], home: ["Rams", "LAR", "#003594", "7-4"], when: "Thu 8:15 PM", day: "Thu, Dec 3", tv: "Prime Video", live: true, score: [17, 21],
-        why: [["buzz", "Rams searches up 2.3×"], ["closeness", "Near coin-flip odds"], ["spotlight", "Prime-time slot"]] },
-      { lg: "nhl", hype: 57, away: ["Oilers", "EDM", "#00205b", "18-7-4"], home: ["Wild", "MIN", "#124734", "18-5-6"], when: "Tue 8:00 PM", day: "Tue, Dec 8", tv: "TNT",
-        why: [["quality", "Two winning sides"], ["spotlight", "National TV on TNT"]] },
-      { lg: "epl", hype: 54, away: ["Arsenal", "ARS", "#e20520", "9-2-1"], home: ["Spurs", "TOT", "#132257", "5-3-4"], when: "Sun 11:30 AM", day: "Sun, Dec 6", tv: "Peacock",
-        why: [["stakes", "Historic rivalry"], ["buzz", "Among the most-searched teams"]] },
+      { lg: "cfb", hype: 82, away: ["Texas Tech", "TTU", "#da291c", "11-1", 11], home: ["Utah", "UTAH", "#be0000", "12-0", 2], when: "Fri 8:00 PM", tv: "ABC", why: "Big 12 Championship" },
+      { lg: "cfb", hype: 75, away: ["Texas", "TEX", "#bf5700", "10-2", 3], home: ["Georgia", "UGA", "#ba0c2f", "11-1", 1], when: "Sat 4:00 PM", tv: "ABC", why: "SEC Championship" },
+      { lg: "nba", hype: 69, away: ["76ers", "PHI", "#1d428a", "16-5"], home: ["Hawks", "ATL", "#c8102e", "12-6"], when: "Fri 7:00 PM", tv: "Prime Video", why: "NBA Cup Quarterfinals" },
+      { lg: "nhl", hype: 52, away: ["Oilers", "EDM", "#00205b", "18-7-4"], home: ["Wild", "MIN", "#124734", "18-5-6"], when: "Tue 8:00 PM", tv: "TNT", why: "Near coin-flip odds" },
     ];
-    const BLIPS = [["cfb",82,120],["cfb",80,136],["cfb",74,140],["cfb",66,144],["cfb",58,119],["seriea",72,322],["seriea",46,331],["seriea",46,307],["seriea",43,19],["seriea",42,136],["ufc",70,309],["ufc",61,134],["nba",69,119],["nba",69,312],["nba",64,143],["nba",64,146],["nba",61,23],["nfl",66,96],["nfl",61,332],["nfl",56,168],["nfl",56,4],["nfl",55,161],["mcbb",62,165],["mcbb",59,73],["mcbb",57,167],["mcbb",56,49],["mcbb",55,331],["ucl",61,235],["ucl",60,233],["ucl",57,235],["ucl",53,211],["ucl",52,211],["nhl",57,216],["nhl",55,71],["nhl",54,215],["nhl",54,48],["nhl",53,143],["epl",54,159],["epl",53,302],["epl",51,325],["epl",50,67],["epl",50,67],["laliga",53,67],["laliga",47,65],["laliga",44,158],["laliga",43,163],["laliga",43,136],["mls",36,74]];
 
-    // ---------------------------------------------------------------- radar (signature)
-    function radar() {
-      const R = 230, keys = [...new Set(BLIPS.map((b) => b[0]))];
-      const n = keys.length, step = (Math.PI * 2) / n, rOf = (h) => 34 + Math.sqrt(Math.min(h, 336) / 336) * (R - 40);
-      let rnd = 7; const rand = () => (rnd = (rnd * 9301 + 49297) % 233280) / 233280;
-      const pt = (r, a) => [r * Math.cos(a - Math.PI / 2), r * Math.sin(a - Math.PI / 2)];
-      const out = [`<svg viewBox="-270 -270 540 540" aria-hidden="true"><defs><linearGradient id="sw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--color-accent)" stop-opacity="0"/><stop offset="1" stop-color="var(--color-accent)" stop-opacity=".22"/></linearGradient></defs>`,
-        `<circle class="disc" r="${R}"/>`];
-      keys.forEach((k, i) => {
-        const a0 = i * step, a1 = a0 + step, [x0, y0] = pt(R, a0), [x1, y1] = pt(R, a1);
-        out.push(`<g data-lg="${k}"><path class="sector" d="M0 0L${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z" style="opacity:${i % 2 ? .35 : .6}"/>`);
-        const [gx, gy] = pt(R + 22, a0 + step / 2);
-        out.push(`<g class="sector-glyph" transform="translate(${(gx - 9).toFixed(1)} ${(gy - 9).toFixed(1)})"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${LEAGUES[k].glyph}"/></svg></g></g>`);
-      });
-      [[rOf(24), "Tonight"], [rOf(168), "This week"], [R, ""]].forEach(([r, l], i) => {
-        out.push(`<circle class="ring${i === 2 ? " outer" : ""}" r="${r.toFixed(1)}"/>`);
-      });
-      for (let i = 0; i < n; i++) { const [x, y] = pt(R, i * step); out.push(`<line class="spoke" x1="0" y1="0" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`); }
-      out.push(`<g class="sweep"><path d="M0 0L0 ${-R}A${R} ${R} 0 0 1 ${(R * Math.sin(.6)).toFixed(1)} ${(-R * Math.cos(.6)).toFixed(1)}Z" fill="url(#sw)" transform="rotate(-34)"/></g>`);
-      BLIPS.forEach(([k, s, h]) => {
-        const i = keys.indexOf(k), a = i * step + step * (0.15 + rand() * 0.7), [x, y] = pt(rOf(h), a), r = 3.5 + (s / 100) ** 2 * 9;
-        if (s >= 76) out.push(`<circle class="blip-glow" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r + 7).toFixed(1)}"/>`);
-        out.push(`<circle class="blip" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="var(--heat-${heatStep(s)})"/>`);
-      });
-      [[rOf(24), "Tonight"], [rOf(168), "This week"]].forEach(([r, l]) => out.push(`<text class="ring-label" x="4" y="${(-r + 13).toFixed(1)}">${l}</text>`));
-      out.push(`<circle class="now" r="4"/></svg>`);
-      return out.join("");
-    }
-    $("#heroRadar").innerHTML = radar();
-
-    // ---------------------------------------------------------------- nav sport switcher (live demo)
-    const allChip = (t) => `<button class="chip" aria-pressed="true" data-all>All sports <span class="n">425</span></button>`;
-    const COUNTS = { nfl: 38, cfb: 12, nba: 81, wnba: 0, mcbb: 88, nhl: 103, mlb: 0, epl: 29, ucl: 18, laliga: 14, seriea: 19, mls: 1, ufc: 2 };
-    const sportChips = (sel = []) => allChip() + Object.keys(LEAGUES).map((k) =>
-      `<button class="chip" data-league="${k}" data-lg="${k}" aria-pressed="${sel.includes(k)}"${COUNTS[k] ? "" : " disabled"}>${leagueGlyph(k, 16)}${LEAGUES[k].name} <span class="n">${COUNTS[k]}</span></button>`).join("");
-    document.addEventListener("click", (e) => {
-      const c = e.target.closest(".sport-switcher .chip, [data-chipdemo] .chip");
-      if (!c || c.disabled) return;
-      const group = c.parentElement;
-      if (c.hasAttribute("data-all")) { $$(".chip", group).forEach((x) => x.setAttribute("aria-pressed", x === c)); return; }
-      c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") !== "true");
-      const any = $$(".chip[data-league][aria-pressed=true]", group).length;
-      const all = $(".chip[data-all]", group); if (all) all.setAttribute("aria-pressed", !any);
-    });
+    // ---------------------------------------------------------------- radar rules
+    $("#radarTable").innerHTML = `<thead><tr><th>Mark</th><th>Means</th><th>Moves</th></tr></thead><tbody>` + [
+      ["Rings", "Days until the game starts, 1 to 7; closer to the centre is sooner", "Still. Labels sit on whichever radius is emptiest"],
+      ["Sectors", "One per league, named like the sport tabs", "Still"],
+      ["Dot size and colour", "Hype, on one continuous size scale and the heat colours", "Still between passes"],
+      ["Sweep", "Now, turning", `One turn per <code>--dur-sweep</code>; the only constant motion`],
+      ["Glow", "A warm game the beam just passed", "Flares behind the beam and fades by 40% of the turn"],
+      ["Top-three halo", "The three hottest games", "Catches light as the beam crosses, then rests at 0.3"],
+      ["Live ring", "A game being played now", "Breathes slowly, 4s, staggered"],
+      ["Hover ring", "The game under your pointer in the list, or the list row for a dot", "320ms settle"],
+      ["Reduced motion", "Same marks, no sweep or glow", "A still frame; the top three keep a ring at 0.5"],
+    ].map(([a, b, c]) => row([`<b>${a}</b>`, b, c])).join("") + `</tbody>`;
 
     // ---------------------------------------------------------------- principles
-    const PRINCIPLES = [
-      ["The game is the product", "Lead with the matchup, the time and the score, the way Apple leads with the device. Chrome steps back; nothing decorative sits between a fan and a game."],
-      ["Colour means something", "Neutral surfaces, cobalt ink. Saturated colour only for heat, league identity and the single brand card, so when colour appears it carries information."],
-      ["One signature", "The radar is the thing people remember. It gets the hero, the motion and the craft. Everything else is calm so it can stand out."],
-      ["Explain every number", "A score without a reason is noise. Every hype score travels with its top reasons, in plain words, with the signal colour as a quiet dot."],
-      ["Feel physical", "Respond on press, move on springs, blur what's behind floating chrome. Respect reduced motion, reduced transparency and higher contrast, every time."],
-    ];
-    $("#principles").innerHTML = PRINCIPLES.map(([h, p], i) => `<article class="g-card g-principle"><span class="num num-s n">0${i + 1}</span><h3 class="t-headline">${h}</h3><p>${p}</p></article>`).join("");
-
     // ---------------------------------------------------------------- colour swatches with live contrast
     const CORE = [["--color-bg", "bg", "The page"], ["--color-bg-grouped", "bg-grouped", "Wells, grouped lists"], ["--color-elevated", "elevated", "Cards, rows on hover"], ["--color-elevated-2", "elevated-2", "Sheets, dialogs"],
       ["--color-ink", "ink", "Primary text"], ["--color-ink-2", "ink-2", "Secondary text"], ["--color-ink-3", "ink-3", "Metadata (AA)"], ["--color-ink-4", "ink-4", "Disabled, decoration"],
-      ["--color-separator", "separator", "Hairlines"], ["--color-fill-2", "fill-2", "Chip, control track"]];
-    const BRANDC = [["--color-brand", "brand", "Top-pick card, wordmark"], ["--color-signal", "signal", "Scorebug yellow, on brand only"], ["--color-accent", "accent", "Links, focus, icons"], ["--color-accent-fill", "accent-fill", "Primary button"],
-      ["--color-accent-tint", "accent-tint", "Selected, hover wash"], ["--color-live", "live", "LIVE label"], ["--color-danger", "danger", "Errors"], ["--color-success", "success", "Confirmations"]];
+      ["--color-separator", "separator", "Hairlines"], ["--color-fill-1", "fill-1", "Row hover tint"]];
+    const BRANDC = [["--color-accent-fill", "accent-fill", "The one soft blue button"], ["--color-accent", "accent", "Text links"], ["--color-focus", "focus", "Focus ring"],
+      ["--color-live", "live", "Live label"], ["--color-danger", "danger", "Errors"], ["--color-success", "success", "Confirmations"], ["--heat-text-3", "heat-text-3", "Hot numerals, 76–89"], ["--heat-text-4", "heat-text-4", "Red-hot numerals, 90+"]];
     function swatches(list) {
       return list.map(([v, name, role]) => `<div class="swatch"><div class="swatch-chip"><div data-theme="light" style="background:${`var(${v})`}" data-v="${v}"><span>L</span></div><div data-theme="dark" style="background:${`var(${v})`}" data-v="${v}"><span>D</span></div></div>
         <div class="swatch-meta"><b>${name}</b><span>${role}</span><span class="cr" data-cr="${v}"></span></div></div>`).join("");
@@ -493,9 +458,9 @@
     const L = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
     const comp = (fg, bg) => fg[3] < 1 ? fg.slice(0, 3).map((v, i) => v * fg[3] + bg[i] * (1 - fg[3])) : fg;
     const ratio = (a, b) => { const [x, y] = [L(a), L(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-    const TEXTISH = ["--color-ink", "--color-ink-2", "--color-ink-3", "--color-ink-4", "--color-accent", "--color-live", "--color-danger", "--color-success"];
+    const TEXTISH = ["--color-ink", "--color-ink-2", "--color-ink-3", "--color-ink-4", "--color-accent", "--color-live", "--color-danger", "--color-success", "--heat-text-3", "--heat-text-4"];
     for (const el of $$("[data-cr]")) {
-      const v = el.dataset.cr; if (!TEXTISH.includes(v)) { el.textContent = v.includes("signal") ? "fill, ink text on top" : "surface / fill"; continue; }
+      const v = el.dataset.cr; if (!TEXTISH.includes(v)) { el.textContent = v.includes("accent-fill") ? "fill, ink text on top" : "surface / fill"; continue; }
       const r = ["light", "dark"].map((t) => { const bg = parse(probe(t, "--color-bg")); return ratio(comp(parse(probe(t, v)), bg), bg).toFixed(1); });
       el.textContent = `${r[0]}:1 · ${r[1]}:1`;
     }
@@ -503,15 +468,10 @@
     $("#heatSteps").innerHTML = [[0, "Cold", "0–34"], [1, "Cool", "35–54"], [2, "Warm", "55–75"], [3, "Hot", "76–89"], [4, "Red hot", "90+"]].map(([s, n, r]) =>
       `<div class="heat-step" data-heat="${s}"><div class="blob"></div><b>${n}</b><span>--heat-${s} · ${r}</span></div>`).join("");
 
-    // ---------------------------------------------------------------- sport identity
-    const HEX = { nfl: ["#C03B41", "#F58B88"], cfb: ["#8F6304", "#DBA341"], nba: ["#AD5108", "#EF945F"], wnba: ["#A246A6", "#D890DA"], mcbb: ["#7E54C5", "#B89BF5"], nhl: ["#107680", "#18C4D3"], mlb: ["#736E07", "#B9B345"], epl: ["#247C02", "#80C271"], ucl: ["#0B6ACB", "#73B1FF"], laliga: ["#B93B75", "#EE89B1"], seriea: ["#0A72A1", "#4DBAF5"], mls: ["#007A5C", "#44C89E"], ufc: ["#4F5468", "#B8BDCB"] };
-    duo($("#duoLeagues"), (t) => `<div class="lg-grid">${Object.entries(LEAGUES).map(([k, l]) =>
-      `<div class="lg-tile" data-lg="${k}"><span class="ico">${leagueGlyph(k, 28)}</span><div><b>${l.name}</b>${badge(k)}</div><span class="hex">--lg-${k} ${HEX[k][t === "light" ? 0 : 1]}</span></div>`).join("")}</div>`);
-
     // ---------------------------------------------------------------- type
-    const TYPES = [["hero", "Hero", "Games worth circling."], ["title1", "Title 1", "The rundown"], ["title2", "Title 2", "How the hype score works"], ["title3", "Title 3", "Texas Tech at Utah"],
-      ["headline", "Headline", "Big 12 Championship, with a playoff place on the line"], ["body", "Body", "Every game in the next two weeks, scored on what's at stake, how good both sides are, how close it should be, who's televising it and how much people are talking about it."],
-      ["callout", "Callout", "Fri 8:00 PM · ABC · AT&T Stadium, Arlington"], ["footnote", "Footnote", "Data refreshes every three hours."], ["caption", "Caption", "Hype score"], ["eyebrow", "Eyebrow", "Top of the radar"]];
+    const TYPES = [["hero", "Hero", "The games worth circling."], ["title1", "Title 1", "Rundown"], ["title2", "Title 2", "Wikipedia views, last 14 days"], ["title3", "Title 3", "Texas Tech at Utah"],
+      ["headline", "Headline", "Big 12 Championship"], ["body", "Body", "Every game in the next 7 days, scored on what's at stake, how good both sides are, how close it should be, who's showing it and how much people are talking about it."],
+      ["callout", "Callout", "Next 7 days · By hype · My teams"], ["footnote", "Footnote", "Fri 8:00 PM · CFB · ABC"], ["caption", "Caption", "Updated 2 hours ago"], ["eyebrow", "Eyebrow", "Design system"]];
     const cs = getComputedStyle(document.documentElement);
     $("#typeScale").innerHTML = TYPES.map(([k, n, s]) => {
       const g = (p) => cs.getPropertyValue(`--type-${k}-${p}`).trim();
@@ -520,17 +480,17 @@
     }).join("");
     $("#numScale").innerHTML = [["xl", "82"], ["l", "72"], ["m", "69"], ["s", "21"], ["xs", "#2"]].map(([k, v]) =>
       `<figure><span class="num num-${k}">${v}</span><figcaption>--num-${k}</figcaption></figure>`).join("") +
-      `<figure><span class="num num-l" style="color:var(--color-ink-3)">17<span style="color:var(--color-ink-4)">–</span>21</span><figcaption>live score</figcaption></figure>`;
+      `<figure><span class="num num-l" style="color:var(--heat-text-3)">82</span><figcaption>hot, --heat-text-3</figcaption></figure>`;
 
     // ---------------------------------------------------------------- spacing, radii, elevation, materials
     $("#spaceScale").innerHTML = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20].map((s) => {
       const px = parseInt(cs.getPropertyValue(`--space-${s}`)); return `<div class="space-row"><code>--space-${s}</code><span>${px}px</span><i style="width:${px * 2}px;max-width:100%"></i></div>`;
     }).join("");
-    $("#radiusScale").innerHTML = [["xs", "tags"], ["sm", "tiles"], ["md", "rows, thumbs"], ["lg", "cards"], ["xl", "hero, sheets"], ["2xl", "feature tiles"], ["pill", "buttons, chips"]].map(([k, u]) =>
+    $("#radiusScale").innerHTML = [["xs", "small marks"], ["sm", "focus, menus"], ["md", "thumbs, fields"], ["lg", "popovers"], ["xl", "sheets"], ["2xl", "large sheets"], ["pill", "buttons"]].map(([k, u]) =>
       `<div class="radius-box" style="border-radius:var(--radius-${k})"><div><b>${k}</b><span>${parseInt(cs.getPropertyValue(`--radius-${k}`))}px · ${u}</span></div></div>`).join("");
     duo($("#duoElevation"), `<div class="g-grid g-cols-4" style="grid-template-columns:repeat(2,1fr)">${[1, 2, 3, 4].map((n) =>
-      `<div class="elev-box" style="box-shadow:var(--shadow-${n})${n === 4 ? ",var(--edge-highlight);background:var(--color-elevated-2)" : ""}"><div><b>--shadow-${n}</b><span>${["rows on hover, cards", "card hover, popovers", "hero card, menus", "sheets, dialogs"][n - 1]}</span></div></div>`).join("")}</div>`);
-    duo($("#duoMaterials"), `<div class="material-demo">${[["thin", "Thin", "chips over imagery"], ["regular", "Regular", "nav, sticky filters"], ["thick", "Thick", "sheet headers"], ["brand", "Brand", "toasts"]].map(([k, n, u]) =>
+      `<div class="elev-box" style="box-shadow:var(--shadow-${n})${n === 4 ? ",var(--edge-highlight);background:var(--color-elevated-2)" : ""}"><div><b>--shadow-${n}</b><span>${["resting lift", "popovers, tips", "menus, toast", "sheets, dialogs"][n - 1]}</span></div></div>`).join("")}</div>`);
+    duo($("#duoMaterials"), `<div class="material-demo">${[["thin", "Thin", "tips over the radar"], ["regular", "Regular", "sticky header"], ["thick", "Thick", "sheet headers"], ["solid", "Solid", "reduced transparency"]].map(([k, n, u]) =>
       `<div class="material-pane ${k}"><b>${n}</b><span>--material-${k}</span><span>${u}</span></div>`).join("")}</div>`);
 
     // ---------------------------------------------------------------- motion
@@ -546,9 +506,8 @@
     $("#motionDemo").insertAdjacentHTML("beforeend", CURVES.map(([k, e, d, u]) =>
       `<div class="motion-lane" data-curve="${k}"><div><b>${u}</b><span>${e}</span><br><span>${d}</span></div><div class="track"><span class="puck" style="transition-duration:var(${d});transition-timing-function:var(${e})"></span></div><svg viewBox="0 0 120 60" aria-hidden="true"><path class="axis" d="M0 60H120M0 10H120" stroke-dasharray="2 3"/><path d="${curvePath(e)}"/></svg></div>`).join(""));
     $("#playMotion").addEventListener("click", () => $$(".motion-lane").forEach((l) => l.classList.toggle("go")));
-    const row = (c) => `<tr>${c.map((x) => `<td>${x}</td>`).join("")}</tr>`;
     $("#motionTable").innerHTML = `<thead><tr><th>Token</th><th>Value</th><th>Use</th></tr></thead><tbody>` +
-      [["--dur-instant", "press feedback"], ["--dur-fast", "hover, colour"], ["--dur-base", "toggles, chips"], ["--dur-slow", "cards, sheets"], ["--dur-spring", "spring settle time"], ["--dur-sweep", "radar sweep turn"], ["--press-scale", "scale on :active"]]
+      [["--dur-instant", "press feedback"], ["--dur-fast", "hover, colour"], ["--dur-base", "toggles"], ["--dur-slow", "sheets"], ["--dur-spring", "spring settle time"], ["--dur-sweep", "one radar turn"], ["--press-scale", "scale on :active"]]
         .map(([t, u]) => row([`<code>${t}</code>`, cs.getPropertyValue(t).trim(), u])).join("") + `</tbody>`;
     $("#layerTable").innerHTML = `<thead><tr><th>Layer</th><th>z</th><th>Breakpoint</th><th>min-width</th></tr></thead><tbody>` +
       [["nav", "sm"], ["popover", "md"], ["toast", "lg"], ["skip", "xl"]].map(([z, b]) =>
@@ -558,70 +517,38 @@
     const D = (name, html) => duo($(`[data-demo="${name}"]`), html);
 
     D("buttons", `<div class="stack">
-      <div class="row"><button class="btn btn-primary">${ICON.cal}Add to calendar</button><button class="btn">${ICON.sliders}Tune the score</button><button class="btn btn-plain">Show more games</button></div>
-      <div class="row"><button class="btn btn-primary btn-sm">Small</button><button class="btn btn-sm">Small</button><button class="btn btn-danger btn-sm">Reset weights</button><button class="btn btn-sm" disabled>Disabled</button></div>
-      <div class="row"><button class="icon-btn" aria-label="Save game" aria-pressed="false">${ICON.star}</button><button class="icon-btn" aria-label="Saved" aria-pressed="true">${ICON.star}</button><button class="icon-btn is-filled" aria-label="Share">${ICON.share}</button><button class="icon-btn is-filled" aria-label="Close">${ICON.close}</button></div>
+      <div class="row"><button class="btn btn-primary">${ICON.cal}Add to calendar</button><button class="btn">Tune the score</button><button class="btn btn-plain">Show more games</button></div>
+      <div class="row"><button class="btn btn-primary btn-sm">Done</button><button class="btn btn-sm">Reset</button><button class="btn btn-sm" disabled>Disabled</button></div>
+      <div class="row"><button class="icon-btn" aria-label="Save game" aria-pressed="false">${ICON.star}</button><button class="icon-btn" aria-label="Saved" aria-pressed="true">${ICON.star}</button><button class="icon-btn is-filled" aria-label="Close">${ICON.close}</button></div>
     </div>`);
 
-    D("chips", `<div class="stack">
-      <div class="row" data-chipdemo><button class="chip" data-all aria-pressed="false">All sports <span class="n">425</span></button><button class="chip" data-league="cfb" data-lg="cfb" aria-pressed="true">${leagueGlyph("cfb", 16)}College Football <span class="n">12</span></button><button class="chip" data-league="nba" data-lg="nba" aria-pressed="false">${leagueGlyph("nba", 16)}NBA <span class="n">81</span></button><button class="chip" data-league="mlb" data-lg="mlb" aria-pressed="false" disabled>${leagueGlyph("mlb", 16)}MLB <span class="n">0</span></button></div>
-      <div class="row">${["nfl", "nhl", "epl", "ucl", "laliga", "seriea", "mls", "ufc"].map(badge).join("")}</div>
-      <div class="row"><span class="reason" data-s="stakes">Big 12 Championship</span><span class="reason" data-s="quality">Top-25 clash: #11 vs #2</span><span class="reason" data-s="closeness">Near coin-flip odds</span><span class="reason" data-s="spotlight">National TV on ABC</span><span class="reason" data-s="buzz">Searches up 2.3×</span></div>
-      <div class="row"><span class="live-badge">Live · Q3 4:12</span><span class="heat-dot" data-heat="1"></span><span class="heat-dot" data-heat="2"></span><span class="heat-dot" data-heat="3"></span><span class="heat-dot" data-heat="4"></span><span class="meter" data-heat="3" style="--v:82"><i></i></span></div>
+    D("tabs", `<nav class="tabs-demo" aria-label="Sports (example)"><a class="tab" href="#" onclick="return false" aria-current="page">All <span class="n">204</span></a><a class="tab" href="#" onclick="return false">NFL <span class="n">16</span></a><a class="tab" href="#" onclick="return false">NBA <span class="n">46</span></a><a class="tab" href="#" onclick="return false">College Football <span class="n">12</span></a></nav>`);
+
+    const menu = (label, opts, sel) => `<label class="menu-field"><span class="sr-only">${label}</span><select>${opts.map((o) => `<option${o === sel ? " selected" : ""}>${o}</option>`).join("")}</select><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></label>`;
+    D("toolbar", `<div class="tb-demo" role="group" aria-label="Filters (example)">
+      ${menu("Time window", ["Next 24 hours", "Next 3 days", "Next 7 days", "Next 14 days"], "Next 7 days")}
+      ${menu("Sort", ["By hype", "By time"], "By hype")}
+      <label class="search-field is-plain">${ICON.search}<span class="sr-only">Search teams</span><input type="search" placeholder="Search teams"><button class="icon-btn clear" type="button" aria-label="Clear search">${ICON.close}</button></label>
+      <label class="check-row"><input type="checkbox" class="check" checked>My teams</label>
+      <label class="check-row"><input type="checkbox" class="check">Show finished</label>
     </div>`);
 
-    D("controls", `<div class="stack">
-      <div class="segmented" role="radiogroup" aria-label="Time window" style="--n:4; --i:2" data-seg><span class="segmented-thumb" aria-hidden="true"></span><button role="radio" aria-checked="false">24 hours</button><button role="radio" aria-checked="false">3 days</button><button role="radio" aria-checked="true">7 days</button><button role="radio" aria-checked="false">14 days</button></div>
-      <label class="search-field">${ICON.search}<span class="sr-only">Search</span><input type="search" placeholder="Search a team, player or city" value=""><button class="icon-btn clear" type="button" aria-label="Clear search">${ICON.close}</button></label>
-      <label class="search-field">${ICON.search}<span class="sr-only">Search</span><input type="search" placeholder="Search a team, player or city" value="Chiefs"><button class="icon-btn clear" type="button" aria-label="Clear search">${ICON.close}</button></label>
-      <div class="row"><label class="switch-row"><input type="checkbox" role="switch" class="switch" checked>My teams</label><label class="switch-row"><input type="checkbox" role="switch" class="switch">Show finished</label><label class="switch-row"><input type="checkbox" role="switch" class="switch" disabled>Disabled</label></div>
-    </div>`);
-    document.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-seg] button"); if (!b) return;
-      const seg = b.parentElement, btns = $$("button", seg);
-      btns.forEach((x) => x.setAttribute("aria-checked", x === b)); seg.style.setProperty("--i", btns.indexOf(b));
-    });
-
-    D("nav", `<div class="picker-demo"><nav class="sport-switcher" aria-label="Sports">${sportChips(["nba"])}</nav></div>`);
-
-    D("pick", `<article class="pick-card" style="--away-c:#da291c; --home-c:#be0000">
-        <div class="kicker">${badge("cfb")}<span class="t-footnote">Top of the radar · Big 12 Championship</span></div>
-        <div class="pick-card-main">
-          <div class="teams">
-            <div class="team">${mark("TTU", "#da291c")}Texas Tech <small>#11 · 11-1</small></div>
-            <div class="team">${mark("UTAH", "#be0000")}Utah <small>#2 · 12-0</small></div>
-          </div>
-          <div class="score"><span class="num">82</span><span>Hype score</span></div>
-        </div>
-        <ul class="why"><li>Big 12 Championship</li><li>Top-25 clash: #11 vs #2</li><li>Texas Tech searches up 2×</li></ul>
-        <p class="meta">Fri, Dec 4 · 8:00 PM · ABC · AT&T Stadium, Arlington</p>
-        <div class="actions"><button class="btn btn-signal">See why it's hot</button><button class="btn btn-on-brand">${ICON.cal}Add to calendar</button></div>
-      </article>`);
-
-    const gameRow = (g, i) => `<div class="game-row${i === 1 ? " is-fav" : ""}" data-lg="${g.lg}">
-        <div class="hype" data-heat="${heatStep(g.hype)}"><span class="num">${g.hype}</span><span class="meter" style="--v:${g.hype}"><i></i></span></div>
-        <div class="matchup">
-          <div class="side${g.live && g.score[0] < g.score[1] ? " lost" : ""}">${mark(g.away[1], g.away[2])}<span class="nm">${g.away[0]}</span>${g.away[4] ? `<span class="rk">#${g.away[4]}</span>` : ""}<span class="rec">${g.away[3]}</span>${g.live ? `<span class="sc">${g.score[0]}</span>` : ""}</div>
-          <div class="side">${mark(g.home[1], g.home[2])}<span class="nm">${g.home[0]}</span>${g.home[4] ? `<span class="rk">#${g.home[4]}</span>` : ""}<span class="rec">${g.home[3]}</span>${g.live ? `<span class="sc">${g.score[1]}</span>` : ""}</div>
-        </div>
-        <div class="game-meta">${g.live ? `<span class="live-badge">Live · Q3 4:12</span>` : `<b>${g.when}</b>`}<span class="meta-sub">${badge(g.lg)} · ${g.tv}</span></div>
-        <div class="game-why">${g.why.map(([s, t]) => `<span class="reason" data-s="${s}">${t}</span>`).join("")}</div>
-        <button class="icon-btn" aria-label="Save game" aria-pressed="${i === 1}">${ICON.star}</button>
-      </div>`;
-    D("rows", `<div>${GAMES.slice(0, 4).map(gameRow).join("")}</div>`);
-
-    const gameCard = (g) => `<a class="game-card" href="#" onclick="return false" data-lg="${g.lg}">
-        <div class="game-card-top">${badge(g.lg)}<span class="when">${g.when}</span></div>
-        <div class="game-card-body"><div class="teams"><div class="side">${mark(g.away[1], g.away[2])}<span class="nm">${g.away[0]}</span></div><div class="side">${mark(g.home[1], g.home[2])}<span class="nm">${g.home[0]}</span></div></div>
-        <div class="score-ring" data-heat="${heatStep(g.hype)}" style="--v:${g.hype}"><span class="num">${g.hype}</span></div></div>
-        <p class="top-reason">${g.why[0][1]}</p></a>`;
-    D("cards", `<div class="g-grid g-cols-3">${[GAMES[1], GAMES[4], GAMES[5]].map(gameCard).join("")}</div>`);
+    const heatBar = (v) => `<span class="heat-bar" data-heat="${heatStep(v)}" style="--v:${v}" aria-hidden="true"><i></i></span>`;
+    const side = (t) => `<div class="side">${mark(t[1], t[2])}<span class="nm">${t[0]}</span>${t[4] ? `<span class="rk">#${t[4]}</span>` : ""}<span class="rec">${t[3]}</span></div>`;
+    const gameRow = (g, i) => `<li class="game-row" data-lg="${g.lg}">
+        <div class="hype" data-heat="${heatStep(g.hype)}"><span class="num">${g.hype}</span>${heatBar(g.hype)}</div>
+        <a class="matchup" href="#" onclick="return false">${side(g.away)}${side(g.home)}</a>
+        <div class="game-meta"><b>${g.when}</b><span class="meta-sub">${badge(g.lg)} · ${g.tv}</span></div>
+        <p class="game-why">${g.why}</p>
+        <button class="icon-btn" type="button" aria-label="Save game" aria-pressed="${i === 2}">${ICON.star}</button>
+      </li>`;
+    D("rows", `<ol class="rows-demo">${GAMES.slice(0, 4).map(gameRow).join("")}</ol>`);
 
     const sheetInner = (inline) => `${inline ? "" : ""}<div class="sheet-grabber" aria-hidden="true"></div>
       <div class="sheet-head"><h2 class="t-title3" ${inline ? "" : 'id="demoSheetTitle"'}>Tune the score</h2><button class="icon-btn is-filled" aria-label="Close" data-close>${ICON.close}</button></div>
       <div class="sheet-body stack" style="display:grid;gap:16px"><p class="ink-2" style="margin:0">Choose what makes a game worth watching to you. The rankings update as you drag.</p>
-        <div class="row" style="display:flex;flex-wrap:wrap;gap:8px" data-chipdemo><button class="chip" aria-pressed="true" data-all>Balanced</button><button class="chip" aria-pressed="false">Big stakes</button><button class="chip" aria-pressed="false">Nail-biters</button></div>
-        <label class="switch-row"><input type="checkbox" role="switch" class="switch" checked>Count national TV</label></div>
+        <label class="switch-row"><input type="checkbox" role="switch" class="switch" checked>Count national TV</label>
+        <label class="check-row"><input type="checkbox" class="check">Only my teams</label></div>
       <div class="sheet-foot"><button class="btn" data-close>Reset</button><button class="btn btn-primary" data-close>Done</button></div>`;
     D("sheet", `<div class="sheet sheet-inline" role="group" aria-label="Sheet example">${sheetInner(true)}</div>`);
     const sheet = $("#demoSheet"); sheet.innerHTML = sheetInner(false);
@@ -639,9 +566,8 @@
       <div class="state is-error"><span class="state-icon">${ICON.cloud}</span><h3>The slate didn't load</h3><p>We couldn't reach the latest game data. Check your connection and try again.</p><button class="btn btn-primary btn-sm">Try again</button></div>
     </div>`);
 
-    const NEWS = [["cfb", "Conference release", "2h", "Utah and Texas Tech meet in Arlington with a playoff place on the line"], ["seriea", "Club site", "5h", "Rome derby week: both sides arrive in the top four for the first time in years"], ["nfl", "Team report", "1d", "Thursday night preview: a coin-flip game with the AFC's top seed in view"]];
-    D("news", `<div class="g-grid g-cols-3">${NEWS.map(([k, s, a, h]) => `<a class="news-card" href="#" onclick="return false" data-lg="${k}"><div class="news-thumb">${leagueGlyph(k, 40)}</div><div class="news-body"><div class="news-eyebrow">${badge(k)}<span>${s} · ${a}</span></div><h4 class="news-title">${h}</h4></div></a>`).join("")}</div>
-      <div class="g-grid g-cols-2" style="margin-top:16px">${NEWS.slice(0, 2).map(([k, s, a, h]) => `<a class="news-card is-compact" href="#" onclick="return false" data-lg="${k}"><div class="news-thumb">${leagueGlyph(k, 28)}</div><div class="news-body"><div class="news-eyebrow"><span>${s} · ${a}</span></div><h4 class="news-title">${h}</h4></div></a>`).join("")}</div>`);
+    const NEWS = [["2h", "Utah and Texas Tech meet in Arlington with a playoff place on the line"], ["5h", "Big 12 title game: what each side needs, and who is out"], ["1d", "Why this one has the conference's biggest crowd in years"]];
+    D("news", `<div class="stack">${NEWS.map(([a, h]) => `<article class="news-card is-compact"><div class="news-body"><p class="news-meta">${a} ago · ESPN</p><h5 class="news-title"><a href="#" onclick="return false">${h}</a></h5></div></article>`).join("")}</div>`);
   </script>
 </body>
 </html>
