@@ -34,6 +34,9 @@ let introTimer;
  */
 export function renderRadar(el, games, { hours, now, order, interactive, sport, leagueName, intro = false }) {
   const R = 236, W = 312;
+  // the viewBox is as tall as the stage's CSS aspect ratio allows: square on phones, shorter on wider screens where
+  // the side margins hold the league names and the top and bottom only need room for one line of label
+  const H = Math.round(W * ((el.clientHeight / el.clientWidth) || 1));
   // keep labels legible when the radar is drawn small: scale text in SVG units so 11px stays about 11px on screen
   // (the 624-unit viewBox shrinks below 1:1 under ~720px wide)
   const ks = Math.min(1.9, Math.max(1.15, 624 / (el.clientWidth || 624)));
@@ -67,10 +70,10 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
     const turn = (((a + Math.PI / 2) / (2 * Math.PI)) % 1 + 1) % 1;
     return Math.round(((turn * SWEEP_MS - phase) % SWEEP_MS + SWEEP_MS) % SWEEP_MS - SWEEP_MS);
   };
-  const discPct = ((2 * R) / (2 * W)) * 100, discOff = (100 - discPct) / 2;
+  const discW = (R / W) * 100, discH = (R / H) * 100;
 
-  out.push(`<div class="sweep" aria-hidden="true" style="left:${discOff}%;top:${discOff}%;width:${discPct}%;height:${discPct}%;animation-delay:${-Math.round(phase)}ms"></div>`);
-  out.push(`<svg viewBox="${-W} ${-W} ${2 * W} ${2 * W}" xmlns="http://www.w3.org/2000/svg">`);
+  out.push(`<div class="sweep" aria-hidden="true" style="left:${f(50 - discW / 2)}%;top:${f(50 - discH / 2)}%;width:${f(discW)}%;height:${f(discH)}%;animation-delay:${-Math.round(phase)}ms"></div>`);
+  out.push(`<svg viewBox="${-W} ${-H} ${2 * W} ${2 * H}" xmlns="http://www.w3.org/2000/svg">`);
   out.push(`<defs>
     <radialGradient id="discShade" cx="50%" cy="42%" r="62%"><stop offset="0" class="disc-0"/><stop offset="1" class="disc-1"/></radialGradient>
     ${[0, 1, 2, 3, 4].map((n) => `<radialGradient id="glow${n}"><stop offset="0" style="stop-color:var(--heat-${n});stop-opacity:.55"/><stop offset="1" style="stop-color:var(--heat-${n});stop-opacity:0"/></radialGradient>`).join("")}

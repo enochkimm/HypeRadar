@@ -324,7 +324,7 @@ function renderHero(games) {
     } else {
       $("#heroTitle").textContent = BRAND.tagline;
     }
-    $("#lede").textContent = `Every game in the next two weeks across ${state.data.leagues.length} leagues, ranked by hype.`;
+    $("#lede").textContent = "Every game in the next two weeks, ranked by hype.";
     document.title = `${BRAND.name}: ${BRAND.tagline.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}`;
   }
 }

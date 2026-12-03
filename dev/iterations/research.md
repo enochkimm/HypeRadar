@@ -2,6 +2,36 @@
 
 Newest first. One entry per source: link, what it argues, what we took (or rejected) and why.
 
+## Run 12 (Dec 3, noon)
+
+- Rauno Freiberg, "What will you ship?" (the Vercel homepage write-up), Dec 2023, https://rauno.me/craft/vercel . A
+  short headline over a visual that is the hero; the core of it paints with no client code and motion is layered on
+  after; everything on a fixed 1080px grid that collapses cleanly. Took: the headline is a quiet label and the radar
+  is the hero (run 12); the radar keeps one frame across widths. Not taken yet: server-drawn static radar.
+- Rebekah Bek, "How to ship a homepage in 2026", Mobbin, Sep 2026, https://mobbin.com/blog/how-to-ship-a-homepage-in-2026 .
+  The headline bar: "does a stranger know what Mobbin is and does within 5 seconds?"; subtitles trimmed to fit the
+  layout, single words at line ends fixed. Took: one headline line, one plain lede with no count, meta on the lede's
+  baseline (run 12); checked line ends at 375 and 1440 (the old 46ch lede orphaned "by hype.").
+- Lisa Charlotte Muth, "What to consider when using text in data visualizations", Datawrapper, Sep 2022,
+  https://www.datawrapper.de/blog/text-in-data-visualizations . "Place the words that explain your chart elements as
+  close to those elements as possible"; start all text small, thin and grey, emphasise only what can't be missed.
+  Took: the radar key sits beside the disc as a chart note at ≥1200px instead of under it (run 12). Next: ring labels
+  quieter and out of the game labels' way.
+- Apple HIG, "Pull-down buttons", https://developer.apple.com/design/human-interface-guidelines/pull-down-buttons .
+  Sort-by menus are Apple's own example; fewer than three choices should be a toggle; a menu title only if it adds
+  meaning; don't hide primary actions. Not built yet: the plan for the rundown toolbar ("By hype ⌄", a toggle for My
+  teams).
+- Linear docs, "Display options", https://linear.app/docs/display-options . Every view setting behind one quiet
+  "Display" button, remembered per user, with a reset. Not built yet: candidate for the range/finished/compact
+  settings.
+- Tanya Donska, "AI Makes Bad Design Look Good Enough", Built In, Nov 2026, https://builtin.com/articles/ai-design-slop-era .
+  AI output "points at nothing in particular": gradient blobs, abstract hero illustrations, friendly empty states.
+  Took: the radar stays the only image on the first screen; empty states should name the next game rather than
+  cheer. Rejected nothing from it, but most of its tells are already gone here.
+- Skipped: Ahmad Shadeed's hero-section post (CSS how-to), "The autopsy of an Apple webpage" on uxdesign.cc (thin,
+  no measurements), Observable's label-placement notebook (no text) and annotation essay (fetch timed out), Gigazine's
+  rewrite of the Krebs post, SEO hero listicles, and AI-prompt "ban lists" on GitHub.
+
 ## Run 11 (Dec 3, 11 AM)
 
 - "The Effect of Visual Aids on Reading Numeric Data Tables", IEEE VIS 2024 full paper,

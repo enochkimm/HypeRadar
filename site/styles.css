@@ -48,13 +48,20 @@ main > section { max-width: var(--wrap); margin: 0 auto; padding-inline: var(--g
 /* ---------------------------------------------------------------- hero
    Apple-style: the product name in semibold above a big headline, one line under it, then the radar as the
    centrepiece with a floating glass bar that holds the main action. */
-.hero { display: grid; gap: var(--space-10); grid-template-columns: minmax(0, 1fr); padding-block: var(--space-16) 0; }
-.hero-copy { display: grid; gap: var(--space-4); justify-items: center; text-align: center; }
+/* a quiet, left-aligned label for the instrument below: headline and lede on the left, freshness and Tune on the
+   right, all inside ~150px so the radar band starts high and the whole disc fits the first screen */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); padding-block: var(--space-8) 0; }
+.hero-copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); justify-items: start; text-align: left; }
 .hero h1 { max-width: 26ch; text-wrap: balance; }
-.hero .t-lede { margin-inline: auto; max-width: 40ch; color: var(--color-ink-2); }
-@media (min-width: 768px) { .hero .t-lede { max-width: 62ch; } }
-.hero-meta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-1) var(--space-3); margin-top: var(--space-1); }
+.hero .t-lede { max-width: 60ch; color: var(--color-ink-2); font-size: var(--type-body-size); line-height: 1.4; letter-spacing: -0.012em; }
+.hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); margin: 0; color: var(--color-ink-2); font-size: var(--type-footnote-size); }
 .hero-meta .sep { width: 3px; height: 3px; border-radius: 50%; background: var(--color-ink-4); }
+@media (min-width: 768px) {
+  .hero-copy { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-8); }
+  .hero-copy > h1 { grid-column: 1 / -1; }
+  .hero-meta { grid-column: 2; grid-row: 2; align-self: last baseline; justify-content: flex-end; }
+  .hero-copy > .t-lede { align-self: last baseline; }
+}
 .hero-meta .text-link { min-height: 32px; font-size: var(--type-footnote-size); }
 .freshness { color: var(--color-ink-3); font-size: var(--type-footnote-size); }
 .freshness.is-error { color: var(--color-danger); }
@@ -71,7 +78,7 @@ main > section { max-width: var(--wrap); margin: 0 auto; padding-inline: var(--g
 main > section.showcase { max-width: none; padding-inline: 0; }
 .showcase {
   color-scheme: dark; position: relative; isolation: isolate; overflow: clip;
-  margin-top: var(--space-10); background: #000; color: var(--color-ink);
+  margin-top: var(--space-8); background: #000; color: var(--color-ink);
   --radar-disc: #0B0C0F;
 }
 /* in dark mode the page is a lifted near-black, and a hairline marks where the black stage starts and ends */
@@ -82,7 +89,7 @@ main > section.showcase { max-width: none; padding-inline: 0; }
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(60% 55% at 50% 58%, rgb(255 255 255 / .07), transparent 70%);
 }
-.showcase-inner { max-width: var(--wrap); margin: 0 auto; padding: var(--space-8) var(--gutter) var(--space-12); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-6); }
+.showcase-inner { max-width: var(--wrap); margin: 0 auto; padding: var(--space-6) var(--gutter) var(--space-12); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-4); }
 .radar-caption { margin-top: var(--space-4); max-width: 46ch; text-align: center; color: var(--color-ink-2); font-size: var(--type-footnote-size); line-height: 1.4; }
 .showcase .sport-switcher { width: auto; justify-self: stretch; }
 .showcase .btn-primary { --btn-bg: #CFDCEA; --btn-ink: #1D1D1F; }
@@ -90,10 +97,14 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 
 .radar-stage { position: relative; margin: 0; width: 100%; display: grid; justify-items: center; }
 .radar { position: relative; width: 100%; max-width: 720px; aspect-ratio: 1; }
-/* on wider screens the whole disc fits the first screen: the disc is 88% of the way down the box, and ~436px
-   (header, hero, tabs, a little air) sits above and below it. 720px on tall screens, never under 540px. */
+/* on wider screens the stage is a little shorter than wide (radar.js reads the ratio for its viewBox) and the whole
+   radar fits the first screen: ~318px (header, hero, tabs) sits above it, and the stage is .91 of its width tall */
 @media (min-width: 768px) {
-  .radar { max-width: clamp(540px, (100vh - 436px) / .878, 720px); max-width: clamp(540px, (100svh - 436px) / .878, 720px); }
+  .radar { aspect-ratio: 624 / 568; max-width: clamp(540px, (100vh - 318px) / .9103, 760px); max-width: clamp(540px, (100svh - 318px) / .9103, 760px); }
+}
+/* with room either side, the key moves out of the flow and sits beside the disc, bottom-left, like a chart note */
+@media (min-width: 1200px) {
+  .radar-caption { position: absolute; left: 0; bottom: 9%; margin: 0; max-width: 21ch; text-align: left; }
 }
 .radar svg { position: relative; height: 100%; }
 
@@ -159,10 +170,8 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 
 .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--heat-4); animation: ds-pulse 1.6s var(--ease-in-out) infinite; }
 @media (max-width: 767px) {
-  .showcase { margin-top: var(--space-10); }
-  .showcase-inner { padding: var(--space-10) var(--gutter) var(--space-10); gap: var(--space-6); }
-  .hero-meta { flex-direction: column; gap: 0; }
-  .hero-meta .sep { display: none; }
+  .showcase { margin-top: var(--space-8); }
+  .showcase-inner { padding: var(--space-6) var(--gutter) var(--space-10); gap: var(--space-5); }
 }
 
 .tip {
@@ -478,11 +487,8 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 .toast { white-space: nowrap; }
 
 /* ---------------------------------------------------------------- wide screens */
-@media (min-width: 1024px) {
-  .hero { padding-block: var(--space-12) 0; gap: var(--space-10); }
-}
 @media (max-width: 767px) {
-  .hero { padding-block: var(--space-10) 0; gap: var(--space-8); }
+  .hero { padding-block: var(--space-8) 0; }
   .section-head { margin-bottom: var(--space-6); }
   .section-head.is-stacked { margin-bottom: var(--space-8); }
 }

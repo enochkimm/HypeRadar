@@ -1,33 +1,33 @@
 # Critique
 
-Run 11, Dec 3 2026, 11 AM ET. Independent critic, fresh eyes. Home full-length at 1440x900 and 375x812, light and dark, motion on and reduced; #/nba desktop and mobile; game sheet #/nba/g/nba-401909450 desktop, mobile, dark; Tune panel; radar frames 0.1–9s; hover/focus; computed styles. Fonts rendered as Inter; logos and photos are stand-ins. Ranked by impact.
+Run 12, Dec 3 2026, noon ET. Independent critic, fresh eyes. Home, #/nba and the game sheet at 1440x900 and 375x812, light and dark, motion on and reduced, plus radar frames over time, row hover, keyboard focus and measured boxes. Fonts rendered as Inter; photos are stand-ins. Ranked by impact.
 
-1. **Below the band the page goes monochrome: that's the "dead" feeling.** ~3,840px of list on desktop (40 rows x 96px), ~7,400px on mobile (185px rows). Its only colour is a 40x3px heat underline under each black numeral; rows 10–40 all score 50–58 and look identical. The radar's sweep and flares get no echo below. Fix: colour the score numeral itself on the heat ramp (AA-safe darker steps in light), lengthen the heat track to ~64px; hovering/focusing a row pulses its blip, a blip flare highlights its row while both are on screen.
-2. **The hero is a generic SaaS template and pushes the centrepiece down.** Centred 64px H1, grey subline, "Updated · link": 308px desktop, 362px mobile; at 375x812 the band ends at y=900 so disc bottom and caption fall below the fold; everything after the hero is left-aligned at x=180. Fix: one left-aligned 34–40px line inside or just above the band; "Updated 2 hours ago" by the tabs.
-3. **The radar is too small for its stage, and dark mode loses the contrast moment.** Disc ~410px in a 1440x743 band, ~120px of band is caption; mobile disc ~250px in a 335px SVG. Dark page rgb(22,22,24) vs band #000; header rgba(14,14,16,.74) leaves a seam at y=52. Fix: ~600px disc desktop, full-bleed inside the gutter on mobile, caption folded into ring labels; dark page ~#1C1C1E and let a band vignette carry the edge.
-4. **Radar labels collide and names don't match the tabs.** "2 days" (x 676–710, y 564) runs into "Texas Tech–Utah 82" (x 717, y 570); "7 days" sits on a dot at (695,496); in NBA "4 days" on a dot at (666,530) and 4 live rings pile up at (698–741, 652–662); sectors say CFB/NCAAB/EPL while tabs say College Football/College Hoops/Premier League. Fix: ring labels at low opacity along a sparse sector, collision checks against game labels, fan out live rings, same names as tabs.
-5. **Texas Tech–Utah appears four times in two screens** (radar label, pick block, rundown row 1, method chart); "204 games, 4 live now" repeats the hero subline. Fix: make the pick the expanded first row, or drop row 1 while it shows; give it the five signal bars instead of a dot-joined sentence.
-6. **The copy reads machine-generated.** "Edward Jones Big 12 Championship · Top-25 clash: #11 vs #2 · Two winning sides (11-1 vs 12-0)" repeats ranks printed 50px above; "Rams Wikipedia views up 2.3x", "Among the most-searched teams this week", "Near coin-flip odds", "NBA Cup - Quarterfinals" with a hyphen; 17 of 40 rows have an empty reason column (~320px dead at x=860). Fix: one human clause, strongest reason only; no reason, no column for that row.
-7. **The controls above the list look like a web form**: two segmented pill groups, filled search, two checkboxes; ~330px stacked on mobile before the first game. Fix: one quiet line: "Next 7 days" text menu, By hype / By time text toggle, expanding search icon, My teams and Show finished in one menu.
-8. **"Live now" is the liveliest data and looks the deadest**: 6px dot, two hairline tables, grey "NBA" with ~120px dead space before team names (x 192–315). Fix: clock · score · teams with no gap; brighten a scoring team's number briefly on change; slow 2s breath on the dot (off under reduced motion); consider placing it under the tabs next to the live rings.
-9. **The game sheet wastes its first screen.** Stacked "+ Follow" per team (~200px for two names); the 69 floats alone top-right (1035,250); a 68px header bar holds only "NBA"; "Why it's on the radar" is a default grey-bullet list; mobile first screen shows no signals. Fix: record inline, Follow to footer/overflow, kicker merged into header, score baseline-aligned with teams, reasons as rows, signals right after teams.
-10. **Tune panel**: presets wrap with "Talk of the town" orphaned (y 295), "Best teams" in a different state from siblings; meaningless 5-segment grey bar (y 211); white-on-white slider thumbs with no ring (679,412). Fix: presets as one text list or one segmented row; label or drop the bar; iOS-style thumb hairline and shadow.
-11. **The tab strip breaks the column**: tabs x 159–1279, rule 45–1395 vs content 180–1260; mobile tabs clip hard ("NE…", "10") with no fade; copy says "13 leagues" with 11 tabs and 10 sectors. Fix: align to column, mask fade at overflowing edges, fix the count.
-12. **The lower page is template filler**: four identical 4-card news grids each with "See all →"; three 51px section headers; 3-column footer repeating the nav; "Updated 2 hr ago" vs "Updated 2 hours ago". Fix: one news row tied to games on the slate, ~32px section heads, one-line footer, one timestamp format.
+1. **The centrepiece is small and gets cut off at the fold.** Disc ~410px (x 516–924) in a 540px SVG in a 743px band starting at y=308. At 1440x900 the disc bottom is at y≈882; the NHL label (y 908) and caption fall below the fold. The hero spends 308px on a headline, one lede line and a meta line. Fix: hero ~200px (less gap above the H1, lede and meta closer), disc 560–600px, so the whole radar and caption fit the first screen.
+2. **Live games are the smallest dots, piled on the centre.** Four red-ringed live dots within ~40px of the centre point, overlapping each other and it (home and #/nba). Fix: a "now" ring at r≈36–44px, spread by angle within each league's sector, at hype-60 dot size; slow breathing pulse, static under reduced motion.
+3. **The No. 1 game appears twice in a row.** Top game block (y 1115) then rundown row 1 with the same teams, time, network and reason; the block's right half (x 800–1260) is empty; its reason repeats ranks and records printed above. Fix: put the five signal bars in the empty half, cut the reason to the one unseen fact, start the rundown at No. 2.
+4. **Copy that exposes the machinery reads as generated.** "Rams Wikipedia views up 2.3×", "Among the most-searched teams this week", "Two winning sides", "NBA Cup - Quarterfinals", sheet "76ers: 11,978 views this week 0.8×". Fix: rewrite display strings only ("Rams interest surging", "Trending", "NBA Cup Quarterfinal"); show nothing rather than a weak signal; sparkline labelled "Search interest" without raw counts.
+5. **The rundown controls are a pile of chips.** Two grey segmented pills, a 380px grey search pill, two checkboxes over two rows (y 1519–1640). Fix: one quiet row: window as plain-text tabs, "By hype ▾" text toggle, search icon that expands, "My teams" text toggle, "Show finished" at the end of the list.
+6. **The list is a long slog with dead columns.** 96px desktop rows (40 = 3,868px), 185px mobile rows (page 12,496px). Reason column (x 860) empty in about half the rows; 40 identical star outlines down x=1226. Fix: 72px rows with the reason in the meta line; one-line time/league/network on mobile (~120px rows); star on hover/focus or when saved on desktop.
+7. **Row hover is heavy and out of line.** Grey rounded card x 180–1260 vs dividers 192–1248 (12px overhang) plus underlined team names. Fix: drop the underline, inset the fill to the dividers, halve the tint.
+8. **"Latest news" is a template news portal.** 1,674px of four identical heading + "See all →" + four 16:9 cards blocks, then a "Show news from 9 more sports" pill; flat grey tiles until images load. Fix: one strip of ~6 headlines tied to games on the radar (sideways scroll on mobile), or news inside each game sheet.
+9. **The game sheet layout falls apart.** "69" floats alone at (1035, 250); two stacked "+ Follow" buttons; Game info "When" repeats the line above; ~360px of preamble on mobile before any signal. Fix: score on the first team's baseline, Follow as a small star per team, drop the duplicate When, signals before Game info on mobile.
+10. **League names don't match across the page.** Tabs "College Football / College Hoops / Premier League", radar and meta "CFB / NCAAB / EPL"; hero says "13 leagues", 10 appear. Fix: one name per league everywhere; count from the data or "every league we track".
+11. **The radar band breaks the 1080 grid and has collisions.** Tabs x 161–1278, divider 45–1395 vs column 180–1260; mobile tabs cut mid-word with no fade; ring labels stacked on 12 o'clock clash with dots (UFC dot on "7 days" at 690,490) and the "Texas Tech–Utah 82" callout. Fix: tabs and divider on the 1080 column, 24px right-edge fade on mobile, ring labels in a sector gap at 50% opacity.
+12. **The lower page has template leftovers.** "How the score works" chart floats with ~120px empty above; three-column footer with a public "Design system" link; dark header a lighter band with a seam at y=52; dark band barely separates from the page. Fix: top-align the chart, one-line footer, header colour matching the hero in dark, lift the dark page so the band stands out.
 
-Keep: the radar's motion (phosphor sweep, staggered breathing rings on the three hottest, live pulses: alive without busy) and its clean reduced-motion still; plain-text tabs on black; the soft blue primary button; the blurred sticky header; the visible blue focus ring; the restrained type scale (64/51/30, tight tracking); the heat colours on the sheet's five signal bars (the best use of colour on the site; the list should borrow from them); no horizontal overflow at 375 or 1440.
+Keep: "The games worth circling." and the calm one-line lede; the radar's sweep and pings on the top games (alive) and its complete reduced-motion frame; the header turning dark over the band; the soft-blue "Add to calendar" as the only interface colour besides heat; heat bars under scores; plain-text sport tabs with counts; the compact live strip; AA greys; the 2px blue focus ring; no horizontal overflow at 375px.
 
-## Last time (run 10 report)
+## Last time (run 11 report)
 
-- Radar mostly identical grey dust, hot dots clumped: not re-raised this run (still open in code).
-- Below the band dead, heat only 3px lines: still open (item 1).
-- 40 identical rows, 3,951px: still open (items 1, 6).
-- Rundown header pile of controls: still open (item 7).
-- Radar doesn't fit the first screen, tabs off the column: still open (items 2, 3, 11).
-- Pipeline copy: still open (item 6).
-- Tracked all-caps micro-labels: fixed in run 10 (not re-raised); three league names: still open (item 4).
-- Lead block half empty, top game four times: still open (item 5).
-- Desktop game sheet dossier: still open (item 9).
-- Same template below the rundown: still open (item 12).
-- Radar collisions, stacked live rings: still open (item 4).
-- Dark band not the contrast moment: still open (item 3).
+- Below the band monochrome, dead: partly fixed in run 11 (hot numerals in heat, row/dot linking); not re-raised as the top item.
+- Centred SaaS hero pushing the radar down: still open (item 1).
+- Radar too small, dark band contrast: still open (items 1, 12).
+- Radar label collisions, names not matching tabs: still open (items 10, 11); live rings piled up: still open (item 2).
+- Top game shown four times: still open (item 3).
+- Pipeline copy, empty reason column: still open (items 4, 6).
+- Rundown controls look like a web form: still open (item 5).
+- Live now looks dead: not re-raised (the critic now lists the live strip under Keep).
+- Game sheet first screen: still open (item 9).
+- Tune panel presets and thumbs: not re-raised this run (still open in code).
+- Tabs off the column, "13 leagues": still open (items 10, 11).
+- Template news grid and footer: still open (items 8, 12).
