@@ -2,6 +2,47 @@
 
 Newest first.
 
+## Run 7, Dec 3 6:56 AM ET (commit 7e5a0c6)
+
+What changed (critique items 1, 6 and 7; research: Wilke on direct labels, the Vega-Lite label layout paper, Muth
+on annotations, Superhuman on dark text; also run 6's best next move 1):
+- The radar names its hottest games on the disc: "Texas Tech–Utah 82" (name white 90%, score 58%, 11px tabular,
+  dark outline, hairline leader when offset). `nameLabels()` in radar.js tries 8 spots at 3 distances around each dot
+  and takes the first that stays inside the disc (corners within R − 6·ks), clears warm dots, ring and league labels,
+  earlier names and leaders, and, without a leader, sits nearer its own dot than any other warm dot. Only 55+ games
+  (same rule as colour), hottest first, live games skipped, and it stops at the first name that won't fit, so a named
+  dot is always one of the very hottest. Up to three per view; cold or crowded views (EPL, home on a phone) show none.
+  Names fade in after the dots land (1100ms delay) and are static under reduced motion.
+- Warm dots in the same league that overlap are eased apart along their ring (angle only, radius is still start
+  time; hottest moves least), so the home CFB clump reads as separate dots instead of halos on halos.
+- Ring labels sit on whichever side of the 12 o'clock spoke has fewer dots under them (warm dots count triple). On
+  the sample data that's the left on home and NBA, the right on NHL. This freed the CFB clump so the #1 game gets named.
+- Tertiary grey `color-ink-3` #7A7A7F → #707075 (4.72:1 on the page, was 4.09). contrast.mjs floor for ink-3 raised
+  from 3.4 to 4.5, with one exception: 4.3 on `color-bg-grouped` (wells). ink-3 is not used as text on wells today;
+  keep it that way or darken it.
+- Heat colour and step use the rounded score in the rundown bar and on the radar, so a "55" never shows the cold colour.
+- Checks: QA 0 issues at 1440/820/375, acceptance passes (no rule changes), 21 tests, contrast passes. Motion added is
+  a one-off opacity fade, so no throttled fps run.
+- Critic gate: FIX on round one (names crossing the rim or sitting off the disc because the bounds test used the SVG
+  square; leaders not treated as obstacles; names stacking beside the wrong dots), all fixed, then SHIP.
+
+What the critic still flags (critique.md): live games are a knot at the hub and "4 live now" is only text (1, live
+part); the first screen still crops the NHL label and caption at 1440x900 and ends in ~150px of black (2); Top game +
+Up next repeat rundown rows 1–5 (3); the 40-row rundown with an empty reason column (4); data-dump copy in reasons,
+top card and sheet (5); dark-mode band seam (8); naming mismatch rim vs tabs, tab bar wider than the column (9); tune
+sheet pills (10); news grid and three-column footer (11); game sheet header and mobile row wrapping (12). Gate notes:
+on home 1440 "Texas Tech–Utah 82" sits on the same line as the "2 days" ring label (add ~4·ks vertical clearance to
+ring-label boxes); text width is estimated at 0.6em per character (safe, slightly wide).
+
+Best next moves:
+1. Rundown as the alive part (items 3 and 4, scorebug research): drop Up next and fold the top game into an expanded
+   first row; rows ~64–72px with matchup and time/live score on one line, reason as a quiet second line or nothing;
+   live games in a "Now" group at the top; break after 12 rows by day using the existing `day-head`.
+2. Live on the radar (item 1): fan live games on a small "now" orbit instead of stacking them on the hub, with a tiny
+   score tag, and make "4 live now" a control that jumps to the Now group. Saarinen's test: motion from data, not loops.
+3. Dark mode stage (item 8) plus first-screen fit (item 2): page ~#161618 in dark or hairline band edges; move the
+   caption into the CTA bar and end the band where the content ends.
+
 ## Run 6, Dec 3 5:56 AM ET (commit 637f66d)
 
 No run 5 entry or commit exists: the 4:56 AM run left nothing in the repo, so this run picked up from run 4's notes.
