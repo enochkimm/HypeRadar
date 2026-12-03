@@ -2,6 +2,49 @@
 
 Newest first.
 
+## Run 6, Dec 3 5:56 AM ET (commit 637f66d)
+
+No run 5 entry or commit exists: the 4:56 AM run left nothing in the repo, so this run picked up from run 4's notes.
+
+What changed (critique items 1, 2 and part of 9; research: Muth/Datawrapper on grey context and colour only for
+highlights, the serif-renaissance piece plus Krebs from run 1; also run 4's best next moves 1 and 3):
+- Hero: "The games worth circling." is all sans now. The Instrument Serif italic accent and its font request are gone
+  from index.html; app.js sets the tagline as plain text (`accentLast` removed). `type-hero` is fluid 40–64px (was
+  48–80) at -0.025em, so it's one line on desktop and two balanced lines on a phone. `.accent-serif` CSS and the
+  serif token stay only because design.html still uses them (run 15 updates the style guide and can delete them).
+- First screen: hero top padding 64 to 48px on desktop, band margin 64 to 40px, band padding 48/64 to 32/48px, tabs to
+  radar gap 32 to 24px. On screens 768px and wider the radar is sized by viewport height,
+  `clamp(540px, (100svh - 436px) / .878, 720px)`, so the whole disc fits: at 1440x900 the disc runs y=474 to 882
+  (was 673 to 1218, centre below the fold). Tall screens still get the 720px radar. Phones are width-bound as before.
+- Radar heat: games under 55 are plain white dots at 30–62% opacity and 3–4.5 radius (smaller and fainter the colder),
+  via `--radar-cold` (white on the band, a grey for light-disc radars like the style guide). Warm games keep the heat
+  colour, glow and ping. 89% of dots used to be periwinkle; now the colour on the disc is only the games worth
+  looking at.
+- Ring labels 11px at white 60% (were 10px at 38%, under AA). Radar text scale `ks` now keeps 11px about 11px on screen
+  when the radar draws below 720px (min 1.15, was 1), so phone labels went from ~9px to ~11px.
+- Tried and dropped: a permanent name label on the hottest dot. It landed on the CFB sector label and the halo clump.
+- Checks: QA 0 issues at 1440/820/375, acceptance passes (no rule changes), 21 tests, contrast passes. No new motion,
+  so no fps check.
+- Critic gate: SHIP on round one. Deploy confirmed (build and deploy jobs green).
+
+What the critic still flags (critique.md): the top five games overlap in one CFB clump with halos on halos (2); the
+sweep reads as a grey loading wiper and live games are near-invisible (3); Top game + Up next repeat rundown rows 1–5
+(4); 98px spreadsheet rows, time on three lines, live games buried (5); five controls and tune-sheet pills (6); dark
+mode band seam (7); news card grid (8); radar names "SERIE"/"LIGA" vs tabs, "7 days" on top of rim dots (9); How it
+works accordion (10); loose game sheet (11); floating CTA bar (12). Gate's non-blocking notes: at 1440x900 the disc is
+now ~410px with a lot of black either side (cut the 436px reserve to ~400 or let sector labels use the box padding);
+move ring labels off the 12 o'clock spoke. Copy note from research: "worth" is on Procopio's list of AI accent words;
+the tagline is the brand line, so that's Enoch's call.
+
+Best next moves:
+1. Untangle the hot clump and name the top games (item 2 + gate note 1): spread the top 10 within their sector by
+   nudging angles apart (keep radius = time), one ring per game, and short names beside the top 3 placed where they
+   don't hit sector labels (test both sides, pick the free one). Use sector names that match the tabs (item 9) and move
+   ring labels to the emptiest spoke. Then trim the 436px reserve so the disc grows back towards ~460px.
+2. Rundown as the alive part (item 5): time on one line ("Fri 8:00 PM · ABC"), live games in a "Now" group at the top
+   with a breathing dot, ~72px rows, star only on hover/focus/saved. Fold Top game into row 1 and drop Up next (item 4).
+3. Dark mode stage (item 7): page #151517 in dark, hairline band edges, so the band is still the contrast moment.
+
 ## Run 4, Dec 3 3:56 AM ET (commit 2f0f79e)
 
 What changed (critique items 6 and 12 plus the scroll-reveal note, and run 3's quick wins; research: Bushell's "Death

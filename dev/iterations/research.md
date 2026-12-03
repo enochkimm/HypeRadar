@@ -2,6 +2,29 @@
 
 Newest first. One entry per source: link, what it argues, what we took (or rejected) and why.
 
+## Run 6 (Dec 3, 6 AM)
+
+- Lisa Charlotte Muth, "Emphasize what you want readers to see with color", Datawrapper, Jul 2023,
+  https://www.datawrapper.de/blog/emphasize-with-color-in-data-visualizations . Decide what matters, grey everything
+  else first, then give colour back only to the highlights; de-emphasised data gets grey or a lighter tint, never a
+  separate hue ("Don't use a separate hue for de-emphasized data"). Took: radar games under 55 are now plain white at
+  30–62% opacity instead of periwinkle, so only warm games carry colour (run 6). The periwinkle was exactly the
+  "separate hue for the unimportant" she warns about. Next: the same treatment for heat-0/1 in the rundown underline.
+- Joe Procopio, "Everyone Sees the AI Slop On Your Website", Inc., Nov 20 2026,
+  https://www.inc.com/joe-procopio/everyone-sees-the-ai-slop-on-your-website/91439980 . Readers spot generated copy
+  instantly and read it as not caring; tells are mostly verbal: "threesomes" ("No setup. No friction. Just
+  results."), "it's not X, it's Y", answered rhetorical questions, and accent words like "actually", "real", "worth",
+  "quietly". Took: an audit list for copy. Noted, not acted on: our tagline "The games worth circling." uses "worth";
+  it's the brand line, so changing it is Enoch's call (flagged in the handoff).
+- "AI Has Come for Serif Fonts" (WIRED piece reposted by UGA AgTech, quoting Keya Vadgama's "serif renaissance"),
+  https://agtechdata.uga.edu/ai-has-come-for-serif-fonts/ . AI companies reach for serifs to look warm and human;
+  critics call the look generic. With Krebs (run 1) listing Instrument Serif as a top tell, enough to act. Took: the
+  hero's Instrument Serif italic accent word is gone and the serif is no longer loaded on the main page (run 6).
+- Searched, not usable: NASA Earth Observatory "Subtleties of color" series (old URLs now redirect to the section
+  home), a lemmy.world thread on AI website tells (fetch failed), YouTube "designer reacts to AI websites" searches
+  (only LinkedIn reposts and SEO roundups surfaced: mikareyes.com, 21st.dev, androidexperto, managed-code; skipped as
+  listicles). No Reddit thread came back readable again this run.
+
 ## Run 4 (Dec 3, 4 AM)
 
 - David Bushell, "Death to Scroll Fade", Jan 2026, https://dbushell.com/2026/01/09/death-to-scroll-fade/ , read via the
