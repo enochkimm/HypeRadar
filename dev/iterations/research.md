@@ -2,6 +2,39 @@
 
 Newest first. One entry per source: link, what it argues, what we took (or rejected) and why.
 
+## Run 2 (Dec 3, 2 AM)
+
+- Matt Strom, "Design better data tables", https://mattstromawn.com/writing/tables/ . Once data is aligned most table
+  chrome is redundant: tabular lining figures, numbers right-aligned, text left, very light rules, no zebra, monochrome,
+  units on the first row only. Took: removed the rank column and the redundant reason text so alignment carries the
+  rows (run 2). Next: records in the text face with tabular-nums rather than the numeric face.
+- Kosta Canatselis, "Spot the slop: a UI designer's guide to fixing AI defaults", HEY World, Jul 2026,
+  https://world.hey.com/kostac/spot-the-slop-a-ui-designer-s-guide-to-fixing-ai-defaults-4c448c9c . AI defaults are
+  sameness (same padding, radius, card height, same fade-in on everything) and happy-path-only states; break it on
+  purpose, primary element bigger and the rest receding; copy test: "would the founder say this out loud?". Took: the
+  copy test for row reasons ("Wikipedia views up 2.9×" over "searches up 2.9× on Wikipedia"). Next: two row densities.
+- Hacker News, "Ask HN: What are good high-information density UIs?", https://news.ycombinator.com/item?id=43925732 .
+  Density works only when every column earns its place: few columns, many rows, cut metadata before shrinking text, no
+  hover-only actions. Took: cut the rank column and redundant reasons rather than shrinking type.
+- Apple, "Animating data updates in widgets and Live Activities",
+  https://developer.apple.com/tutorials/data/documentation/widgetkit/animating-data-updates-in-widgets-and-live-activities.md .
+  Animate only the value that changed (numericText content transition, ~0.2s spring), switch animation off elsewhere,
+  none in low-power states. Noted for the live-row work (critique item 1).
+- AG Grid, "Flashing Cells", https://www.ag-grid.com/react-grid/flashing-cells/ . The finance-grid refresh cue: tint a
+  changed cell ~500ms then fade ~1000ms, only on real data changes, never on sort or filter. Noted for live scores.
+- NumberFlow (Max Barvian), https://github.com/barvian/number-flow (docs via a mirror; the docs site is still blocked).
+  Intl-formatted ticking numbers, digits spin, `trend` sets direction, separate timings for layout/spin/fade, respects
+  reduced motion, ships a web component. Noted; rejected as a dependency for now (our countUp covers the one use).
+- Syntax #1006, "Can AI Make Good Design?", https://syntax.fm/show/1006/can-ai-make-good-design/transcript . Tells:
+  cards in cards, spacing and type drifting after many small edits; lock a small token set, `text-wrap: balance` on
+  headings. Took: no new tokens this run.
+- Capital & Compute, "How to Fix AI Slop in Web Design, Tell by Tell", https://capitalandcompute.net/blog/fix-ai-slop-design/ .
+  Secondary roundup, weighted lower, but it names our exact tell: "A · B · C" meta strings, plus tracked all-caps eyebrows
+  and one orchestrated motion moment at most. Took: the rundown no longer joins reasons with "·" (run 2). Still open:
+  the top card's kicker and meta lines, the caps league tags.
+- Seen only in search results, not read: an "AI slop ban list" wiki (github.com/Laith0003/ux-skill), a pixelslop pattern
+  catalogue, a dev.to post on Tailwind indigo-500, YC's "Design Experts Review Vibe Coded Websites" (recap site gone).
+
 ## Run 1 (Dec 3, 1 AM)
 
 - Adrian Krebs, "Scoring Show HN submissions for AI design patterns", https://adriankrebs.ch/blog/design-slop/ . Ran

@@ -2,6 +2,39 @@
 
 Newest first.
 
+## Run 2, Dec 3 2:00 AM ET (commit 6f1e354)
+
+What changed (critique items 2, 3 and 6; research: Strom on tables, Capital & Compute on "A · B · C" strings, the HN
+density thread, Canatselis's copy test):
+- Rundown rows show one plain reason instead of three "·"-joined ones. `rowReason()` in app.js (presentation only) skips
+  TV/time-slot reasons and the ones that restate ranks or records ("Top-25 clash", "Two winning sides", "#9 ranked team
+  in action"), strips sponsor prefixes (Edward Jones, Cricket…), cuts after a second " - ", drops "(…)" tails and
+  rewords "X searches up 2.9× on Wikipedia" to "X Wikipedia views up 2.9×". About half the rows now show no reason: they
+  say nothing rather than repeat the row.
+- The rank-index column is gone (the list is an `<ol>`; the old number was aria-hidden anyway). The star is pinned to the
+  last grid column so rows without a reason keep it aligned. Row padding 20px to 16px (106px to 98px desktop).
+- News moved from above the rundown to below it: the ranked list now starts at ~2,100px instead of ~3,700px at 1440
+  (~2,000px instead of ~5,000px on a phone).
+- Hero says "13 leagues" (all covered leagues) to match the footer, instead of counting only leagues with games.
+- Checks: QA 0 issues at 1440/820/375, acceptance passes (no rule changes), 21 tests, contrast passes. No motion touched.
+- Critic gate: FIX on round one (star jumped into the reason column on empty rows; rank/record reasons still leaking;
+  "NBA Cup Semifinals May be played on Dec. 9"; Cricket sponsor), all fixed, then SHIP.
+
+What the critic still flags (critique.md): the page goes flat after the radar, no live state in rows; rows are one
+monotonous density (rows 11+ could use the 64px Up next format); pentagon chart; gauge rings; copy inconsistencies
+("7 days" vs "two weeks", "1 days ago", "NBA NBA"); control clutter before row 1; radar polish (ring labels, sector
+names, all-blue dots, sweep cone); the CTA card in the band; dark-mode seam; mobile sheet overflow; template footer and
+square focus box. Up next still repeats ranks 2-5 from the rundown.
+
+Best next moves:
+1. Rundown rhythm and repetition: top 10 rows as now, rows 11+ in the one-line Up next format, and drop Up next (or start
+   the rundown at #2). Also render no `<p>` when the reason is empty, and use the same `rowReason` cleaning for the top
+   card's "why" line.
+2. Replace the pentagon chart and the gauge rings with bare numerals and heat bars (items 4 and 5): removes two
+   dashboard tells at once and brings the heat scale back.
+3. Alive below the band (item 1): live rows pinned first with a breathing dot and tabular score, and an AG Grid-style
+   500ms tint when a live score changes. Needs a live game in the sample (fake one via eval in shot.py).
+
 ## Run 1, Dec 3 1:00 AM ET (commit 1794abd)
 
 What changed (critique items 1, 2 and part of 12; research: Krebs on labels above the H1, Brennan's subtraction pass,
