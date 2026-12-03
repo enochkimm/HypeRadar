@@ -9,10 +9,10 @@
   color-scheme: light dark;
 
   /* ---------------------------------------------------------------- colour (surfaces, ink, brand, accent, status, fills, materials, heat, signals, radar) */
-  --color-bg: light-dark(#FBFAF8, #0E0E10);
-  --color-bg-grouped: light-dark(#F3F2EF, #18181B);
-  --color-elevated: light-dark(#FFFFFF, #1C1C1F);
-  --color-elevated-2: light-dark(#FFFFFF, #242428);
+  --color-bg: light-dark(#FBFAF8, #161618);
+  --color-bg-grouped: light-dark(#F3F2EF, #1E1E21);
+  --color-elevated: light-dark(#FFFFFF, #222225);
+  --color-elevated-2: light-dark(#FFFFFF, #262629);
   --color-ink: light-dark(#1D1D1F, #F5F5F7);
   --color-ink-2: light-dark(#6E6E73, #A1A1A6);
   --color-ink-3: light-dark(#707075, #8E8E93);

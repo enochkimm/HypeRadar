@@ -285,41 +285,10 @@ function revealSelectedChip(smooth) {
 // ------------------------------------------------------------------ motion helpers
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Numbers count up to their value (the bar's game count, the top game's score), once per new value.
-function countUp(el, to, ms = 900) {
-  if (!el) return;
-  if (calm() || el.dataset.to === String(to)) { el.textContent = to; el.dataset.to = to; return; }
-  const from = +el.dataset.to || 0, t0 = performance.now();
-  el.dataset.to = to;
-  const step = (t) => {
-    const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
-    el.textContent = Math.round(from + (to - from) * e);
-    if (k < 1 && el.dataset.to === String(to)) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
-
-// The floating bar under the radar: how many games, how many live, and the main action.
-function renderCtaBar(n, live, win) {
-  const count = $("#ctaCount");
-  if (!count.querySelector(".n")) count.innerHTML = `<span class="n">0</span> <span class="w"></span>`;
-  countUp(count.querySelector(".n"), n);
-  count.querySelector(".w").innerHTML = `game${n === 1 ? "" : "s"}<span class="cta-long">, ranked by hype</span>`;
+// The band's (screen-reader) heading follows the window.
+function renderBandTitle() {
   const span = { 24: "The next 24 hours", 72: "The next three days", 168: "The week", 336: "The next two weeks" }[state.hours] || "What's coming up";
   $("#radarTitle").textContent = `${span} at a glance.`;
-  $("#ctaSub").innerHTML = live
-    ? `<span class="cta-long">Next ${esc(win)} ·</span><a class="cta-live" href="#live"><span class="live-dot" aria-hidden="true"></span>${live} live now</a>`
-    : `Next ${esc(win)}`;
-}
-
-// The floating bar waits until the sport tabs have scrolled into the top third of the screen, so on the first screen it
-// never sits on top of them. Opacity and transform only, so nothing moves.
-{
-  const bar = $("#ctaBar"), tabs = $("#leagueChips");
-  // The observed area runs far above the screen, so a jump (anchor link, restored scroll) past the tabs still counts.
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(([e]) => bar.classList.toggle("is-up", e.isIntersecting), { rootMargin: "100000px 0px -65% 0px", threshold: 0 }).observe(tabs);
-  } else bar.classList.add("is-up");
 }
 
 // Content is simply there when you scroll to it; only the hero copy rises once on load. index.html drops .js-reveal if
@@ -339,7 +308,7 @@ function renderHero(games) {
   const win = WINDOW_LABEL[state.hours];
   const liveText = live ? `, ${live} live now` : "";
 
-  renderCtaBar(n, live, win);
+  renderBandTitle();
   if (one) {
     const name = leagueName(one), hasAny = state.data.leagueMap[one]?.count;
     $("#heroTitle").textContent = `${name}, ranked by hype.`;
@@ -402,7 +371,7 @@ function renderTopPick(games) {
   const el = $("#topPick");
   if (!up.length) { el.innerHTML = ""; el.hidden = true; methodTop = null; return; }
   el.hidden = false;
-  const [top, ...rest] = state.sort === "hype" ? up : up.slice().sort((a, b) => b.score - a.score);
+  const [top] = state.sort === "hype" ? up : up.slice().sort((a, b) => b.score - a.score);
   methodTop = top;
   const isLive = top.status.state === "in";
   const team = (s) => `<div class="team">${teamMark(s)}<span class="team-name">${esc(s.short || s.name)}</span>${recordOf(s) ? `<small>${esc(recordOf(s))}</small>` : ""}</div>`;
@@ -415,7 +384,7 @@ function renderTopPick(games) {
       <p class="kicker">${kicker}</p>
       <div class="pick-card-main">
         <div class="teams">${team(top.away)}${team(top.home)}</div>
-        <div class="score">${bigScore(top.score, calm() ? s0 : 0)}</div>
+        <div class="score">${bigScore(top.score, s0)}</div>
       </div>
       ${why ? `<p class="why">${esc(why)}</p>` : ""}
       <p class="meta">${meta}</p>
@@ -423,26 +392,17 @@ function renderTopPick(games) {
         ${top.status.state === "pre" ? `<button class="btn btn-primary" type="button" data-ics="${esc(top.id)}">${ICON.cal}Add to calendar</button>` : ""}
         <button class="text-link" type="button" data-open="${esc(top.id)}">Why it's No. 1</button>
       </div>
-    </article>
-    ${rest.length ? `<div class="runners-wrap"><h3 id="nextTitle">Up next</h3><ol class="runners" aria-labelledby="nextTitle">${rest.slice(0, 4).map((g) => `
-      <li><button class="runner" type="button" data-open="${esc(g.id)}">
-        <span class="num">${Math.round(g.score)}</span>
-        <span><span class="r-title">${esc(g.away.short)} at ${esc(g.home.short)}</span><span class="r-sub">${g.status.state === "in" ? "Live now" : esc(fmtWhen(startMs(g)))}${g.broadcasts?.[0] ? ` · ${esc(g.broadcasts[0])}` : ""}</span></span>
-        ${!viewSport() ? badge(g.league) : ""}
-      </button></li>`).join("")}
-    </ol></div>` : ""}`;
-  // count the score up when the card first scrolls into view (or straight away if it's on screen)
-  const num = el.querySelector(".score .num"), big = el.querySelector(".big-score");
-  if (num && !calm()) {
-    const seen = el.dataset.counted === top.id;
-    if (seen) { num.textContent = s0; big.classList.add("is-drawn"); return; }
-    el._io?.disconnect();
-    const io = el._io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect(); el.dataset.counted = top.id; countUp(num, s0, 900); big.classList.add("is-drawn");
-    }, { rootMargin: "0px" });   // start as soon as the numeral shows, so it never sits on screen at 0
-    io.observe(big);
-  } else big?.classList.add("is-drawn");
+    </article>`;
+  // the score is simply there; only its heat underline draws in, once, when it first shows
+  const big = el.querySelector(".big-score");
+  if (!big) return;
+  if (calm() || el.dataset.drawn === top.id) { big.classList.add("is-drawn"); return; }
+  el._io?.disconnect();
+  const io = el._io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect(); el.dataset.drawn = top.id; big.classList.add("is-drawn");
+  });
+  io.observe(big);
 }
 
 // ------------------------------------------------------------------ render: rundown

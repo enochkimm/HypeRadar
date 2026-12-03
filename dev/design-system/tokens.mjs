@@ -4,10 +4,10 @@
 // [name, light, dark, usage]
 export const COLORS = [
   // surfaces: warm off-white page, white cards; a neutral near-black in dark
-  ["color-bg", "#FBFAF8", "#0E0E10", "The page. Warm off-white in light, neutral near-black in dark."],
-  ["color-bg-grouped", "#F3F2EF", "#18181B", "Wells only: inputs, the segmented track. Never a wrapper panel behind content."],
-  ["color-elevated", "#FFFFFF", "#1C1C1F", "Cards: the top game, rows on hover, popovers."],
-  ["color-elevated-2", "#FFFFFF", "#242428", "Sheets and dialogs; one step lighter than elevated in dark."],
+  ["color-bg", "#FBFAF8", "#161618", "The page. Warm off-white in light, a lifted near-black in dark so the pure-black radar band still reads as its own stage."],
+  ["color-bg-grouped", "#F3F2EF", "#1E1E21", "Wells only: inputs, the segmented track. Never a wrapper panel behind content."],
+  ["color-elevated", "#FFFFFF", "#222225", "Cards: the top game, rows on hover, popovers."],
+  ["color-elevated-2", "#FFFFFF", "#262629", "Sheets and dialogs; one step lighter than elevated in dark."],
   // ink
   ["color-ink", "#1D1D1F", "#F5F5F7", "Primary text, icons, and links (links are text colour, underlined)."],
   ["color-ink-2", "#6E6E73", "#A1A1A6", "Secondary text: subheads, reason lines, metadata."],
