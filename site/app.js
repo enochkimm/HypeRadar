@@ -422,7 +422,7 @@ function gameRow(g, i) {
   return `<li class="game-row${isMine(g) ? " is-fav" : ""}" data-lg="${esc(g.league)}" data-open="${esc(g.id)}" style="--i:${Math.min(i, 24)}">
     <div class="hype"><span class="num">${s}</span>${heatBar(g.score)}</div>
     <a class="matchup" href="${routeHash([...state.leagues], g.id)}" aria-label="${esc(`${g.away.name} at ${g.home.name}, hype ${s}`)}">${sideRow(g, g.away, "away")}${sideRow(g, g.home, "home")}</a>
-    <div class="game-meta">${showBadge ? badge(g.league) : ""}${statusLine(g)}${tv ? `<span>${esc(tv)}</span>` : ""}${g.eventName ? `<span class="event">${esc(g.eventName)}</span>` : ""}</div>
+    <div class="game-meta">${statusLine(g)}${showBadge || tv ? `<span class="meta-sub">${[showBadge ? badge(g.league) : "", esc(tv)].filter(Boolean).join(" · ")}</span>` : ""}${g.eventName ? `<span class="event">${esc(g.eventName)}</span>` : ""}</div>
     <p class="game-why">${esc(rowReason(g))}</p>
     <button class="icon-btn" type="button" data-save="${esc(g.id)}" aria-pressed="${on}" aria-label="${on ? "Remove from my games" : "Save to my games"}">${ICON.star}</button>
   </li>`;
@@ -635,7 +635,6 @@ function openDetail(id, { updateUrl = true } = {}) {
   const status = live ? `<span class="live-badge">Live · ${esc(liveDetail(g.status.detail))}</span>` : done ? `<b>${esc(g.status.detail || "Final")}</b>` : `<b>${esc(fmtWhen(s))}</b><span>${esc(fmtCountdown(s) || "")}</span>`;
   const savedOn = state.savedGames.has(g.id);
   const sc = Math.round(g.score);
-  const kickName = g.eventName || (lg.name && lg.name !== leagueLabelText(g.league) ? lg.name : "");
 
   dlg.dataset.id = id;
   dlg.style.setProperty("--away-c", ac);
@@ -644,7 +643,7 @@ function openDetail(id, { updateUrl = true } = {}) {
   dlg.innerHTML = `
     <div class="sheet-grabber" aria-hidden="true"></div>
     <div class="sheet-head">
-      <div class="d-kicker">${badge(g.league)}${kickName ? `<span>${esc(kickName)}</span>` : ""}</div>
+      <div class="d-kicker"><span>${esc([lg.name || leagueLabelText(g.league), g.eventName].filter(Boolean).join(" · "))}</span></div>
       <button class="icon-btn is-filled" type="button" data-close aria-label="Close">${ICON.close}</button>
     </div>
     <div class="d-band" aria-hidden="true"></div>

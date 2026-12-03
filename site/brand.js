@@ -32,8 +32,8 @@ export const LEAGUES = {
   mlb:    { label: "MLB",   name: "MLB",              sport: "baseball",   glyph: "M10 2.8l7.2 7.2-7.2 7.2-7.2-7.2zM10 8.7a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 1 0 0-2.6z" },
   epl:    { label: "EPL",   name: "Premier League",   sport: "soccer",     glyph: "M10 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 1 0 0-15zM10 6.8l3 2.2-1.1 3.6H8.1L7 9zM10 6.8V2.5M13 9l4.2-1.3M11.9 12.6l2.6 3.5M8.1 12.6l-2.6 3.5M7 9L2.8 7.7" },
   ucl:    { label: "UCL",   name: "Champions League", sport: "soccer",     glyph: "M10 2.8l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L10 13.7l-4.4 2.5 1.1-4.9-3.8-3.4 5-.5z" },
-  laliga: { label: "LIGA",  name: "LaLiga",           sport: "soccer",     glyph: "M10 6.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7zM10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4" },
-  seriea: { label: "SERIE", name: "Serie A",          sport: "soccer",     glyph: "M10 2.5l6 2.2v4.8c0 4-2.6 6.8-6 8-3.4-1.2-6-4-6-8V4.7zM10 2.5v15" },
+  laliga: { label: "LaLiga",  name: "LaLiga",           sport: "soccer",     glyph: "M10 6.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7zM10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4" },
+  seriea: { label: "Serie A", name: "Serie A",          sport: "soccer",     glyph: "M10 2.5l6 2.2v4.8c0 4-2.6 6.8-6 8-3.4-1.2-6-4-6-8V4.7zM10 2.5v15" },
   mls:    { label: "MLS",   name: "MLS",              sport: "soccer",     glyph: "M3 15V5h14v10M3 8.3h14M3 11.6h14M7.7 5v10M12.3 5v10M1.5 15h17" },
   ufc:    { label: "UFC",   name: "UFC",              sport: "mma",        glyph: "M7 2.5h6l4.5 4.5v6L13 17.5H7L2.5 13V7zM8.3 6h3.4L14 8.3v3.4L11.7 14H8.3L6 11.7V8.3z" },
 };

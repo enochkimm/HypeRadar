@@ -604,7 +604,7 @@
           <div class="side${g.live && g.score[0] < g.score[1] ? " lost" : ""}">${mark(g.away[1], g.away[2])}<span class="nm">${g.away[0]}</span>${g.away[4] ? `<span class="rk">#${g.away[4]}</span>` : ""}<span class="rec">${g.away[3]}</span>${g.live ? `<span class="sc">${g.score[0]}</span>` : ""}</div>
           <div class="side">${mark(g.home[1], g.home[2])}<span class="nm">${g.home[0]}</span>${g.home[4] ? `<span class="rk">#${g.home[4]}</span>` : ""}<span class="rec">${g.home[3]}</span>${g.live ? `<span class="sc">${g.score[1]}</span>` : ""}</div>
         </div>
-        <div class="game-meta">${g.live ? `<span class="live-badge">Live · Q3 4:12</span>` : `<b>${g.when}</b>`}<span>${g.tv}</span>${badge(g.lg)}</div>
+        <div class="game-meta">${g.live ? `<span class="live-badge">Live · Q3 4:12</span>` : `<b>${g.when}</b>`}<span class="meta-sub">${badge(g.lg)} · ${g.tv}</span></div>
         <div class="game-why">${g.why.map(([s, t]) => `<span class="reason" data-s="${s}">${t}</span>`).join("")}</div>
         <button class="icon-btn" aria-label="Save game" aria-pressed="${i === 1}">${ICON.star}</button>
       </div>`;

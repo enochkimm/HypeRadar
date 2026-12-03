@@ -11,7 +11,7 @@ export const COLORS = [
   // ink
   ["color-ink", "#1D1D1F", "#F5F5F7", "Primary text, icons, and links (links are text colour, underlined)."],
   ["color-ink-2", "#6E6E73", "#A1A1A6", "Secondary text: subheads, reason lines, metadata."],
-  ["color-ink-3", "#707075", "#8E8E93", "Tertiary text: counts, timestamps. AA (4.5:1) on the page and cards."],
+  ["color-ink-3", "#6E6E73", "#8E8E93", "Counts and timestamps. Same grey as ink-2 in light (one secondary grey); one step dimmer in dark."],
   ["color-ink-4", "#A1A1A6", "#5A5A5F", "Decoration and disabled only. Never carries information."],
   // brand: no brand colour any more; the mark and solid surfaces are ink
   ["color-brand", "#1D1D1F", "#F5F5F7", "The wordmark tile. Ink, not a colour."],
@@ -110,7 +110,7 @@ export const TYPE_GROUPS = [
     ["t-callout", 15, 1.4, "-0.012em", 400, "Fri 8:00 PM, ABC, AT&T Stadium, Arlington", "Controls, chips, game meta, buttons."],
     ["t-footnote", 13, 1.38, "-0.006em", 400, "Data refreshes every three hours.", "Records, reasons, timestamps, footers."],
     ["t-caption", 12, 1.33, "0em", 500, "Hype score", "Labels under numbers."],
-    ["t-eyebrow", 11, 1.2, "0.06em", 700, "NFL", "League codes and the LIVE label only (they are acronyms); never for headings."],
+    ["t-eyebrow", 12, 1.25, "0em", 500, "NFL", "League short names (NFL, LaLiga, Serie A) as written: no uppercase transform, no added tracking. Never for headings."],
   ]],
   ["Numerals", "numeric", [
     ["numeral-xl", 112, 0.9, "-0.04em", 700, "82", "The hero hype score. Tabular figures. Fluid 72–112px via num-xl."],
@@ -140,7 +140,7 @@ export const OTHER = {
       ...ts("callout", "0.9375rem", 1.4, "-0.016em", 400),
       ...ts("footnote", "0.8125rem", 1.38, "-0.008em", 400),
       ...ts("caption", "0.75rem", 1.33, "0em", 500),
-      ...ts("eyebrow", "0.6875rem", 1.2, "0.06em", 500),
+      ...ts("eyebrow", "0.75rem", 1.25, "0em", 500),
       ["accent-scale", "1.08", "Font-size multiplier for .accent-serif so the serif's smaller x-height matches the sans."],
       ["weight-medium", "500", "Chip labels, metadata emphasis."],
       ["weight-semibold", "600", "Team names, button labels, headings."],

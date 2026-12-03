@@ -15,7 +15,7 @@
   --color-elevated-2: light-dark(#FFFFFF, #262629);
   --color-ink: light-dark(#1D1D1F, #F5F5F7);
   --color-ink-2: light-dark(#6E6E73, #A1A1A6);
-  --color-ink-3: light-dark(#707075, #8E8E93);
+  --color-ink-3: light-dark(#6E6E73, #8E8E93);
   --color-ink-4: light-dark(#A1A1A6, #5A5A5F);
   --color-brand: light-dark(#1D1D1F, #F5F5F7);
   --color-brand-2: light-dark(#3A3A3D, #D2D2D7);
@@ -141,9 +141,9 @@
   --type-caption-leading: 1.33;
   --type-caption-tracking: 0em;
   --type-caption-weight: 500;
-  --type-eyebrow-size: 0.6875rem;
-  --type-eyebrow-leading: 1.2;
-  --type-eyebrow-tracking: 0.06em;
+  --type-eyebrow-size: 0.75rem;
+  --type-eyebrow-leading: 1.25;
+  --type-eyebrow-tracking: 0em;
   --type-eyebrow-weight: 500;
   --accent-scale: 1.08;
   --weight-medium: 500;
@@ -235,7 +235,7 @@
     --color-elevated-2: #FFFFFF;
     --color-ink: #1D1D1F;
     --color-ink-2: #6E6E73;
-    --color-ink-3: #707075;
+    --color-ink-3: #6E6E73;
     --color-ink-4: #A1A1A6;
     --color-brand: #1D1D1F;
     --color-brand-2: #3A3A3D;
