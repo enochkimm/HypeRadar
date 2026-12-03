@@ -2,6 +2,43 @@
 
 Newest first. One entry per source: link, what it argues, what we took (or rejected) and why.
 
+## Run 1 (Dec 3, 1 AM)
+
+- Adrian Krebs, "Scoring Show HN submissions for AI design patterns", https://adriankrebs.ch/blog/design-slop/ . Ran
+  ~1,590 Show HN landing pages through DOM/computed-style checks; 22% hit 4+ "AI design" patterns. Tells: Inter
+  everywhere, Instrument Serif/Geist combos, a badge or pill above the H1, coloured card borders, icon-on-top feature
+  cards, numbered 1-2-3 steps, stat banners, all-caps section labels, mid-grey body text on dark, glows, glass. One
+  pattern proves nothing; stacking does. Took: removed the label above the H1 (run 1). Noted for later: our all-caps
+  kickers ("CFB · TOP GAME") and the Instrument Serif accent word are both on his list.
+- Hacker News, "How do you spot vibe-coded sites?", https://news.ycombinator.com/item?id=49290499 . Practitioners' tells:
+  dark backgrounds with offset glows, 1px border plus 40px blur shadow, over-rounded corners, em dashes in copy, emoji
+  icons. Asking a model to "be different" fails; deterministic linters work. Took: one shadow recipe, one radius scale,
+  no em dashes in copy (to audit next).
+- Maya Brennan, "How to de-slopify your designs", UX Collective, https://uxdesign.cc/how-to-de-slopify-your-designs-4c40c57c1dc9 .
+  A subtraction pass first (cut elements and density), then pin palette/type/icons, then real references. Took: the
+  subtraction framing for run 1 (one fewer headline, one fewer label on the first screen).
+- Linear, "How we redesigned the Linear UI (Part II)", https://linear.app/now/how-we-redesigned-the-linear-ui . Themes
+  from 3 LCH inputs, accent cut back on purpose, darker text in light mode, alignment "felt more than seen". Took: keep
+  accent to live state and heat only. Rejected for now: rebuilding tokens in LCH (too big for one run).
+- Emil Kowalski, "You Don't Need Animations" and "Great Animations", https://emilkowal.ski/ui/you-dont-need-animations ,
+  https://emilkowal.ski/ui/great-animations . Animate by purpose and frequency; frequent things get none or ~150ms;
+  UI motion under 300ms, ease-out, transform/opacity only. Took: the floating bar's 250ms ease-out fade and 8px rise.
+- Rauno Freiberg, "Invisible Details of Interaction Design", https://rauno.me/craft/interaction-design . Motion should
+  be interruptible (transitions, not keyframes), frequency decides whether to animate, a brief low-opacity flash can
+  confirm a change. Took: the bar uses a reversible transition. Idea for later: flash a rundown row when its data refreshes.
+- Vercel, "Web Interface Guidelines", https://vercel.com/design/guidelines . tabular-nums on compared numbers, never
+  `transition: all`, nested radii concentric, loading states delayed 150-300ms, curly quotes and the … character.
+  Took: checklist for the rundown pass (tabular numbers, right-aligned scores).
+- Apple HIG, "Motion", https://developer.apple.com/design/human-interface-guidelines/motion . Purposeful, brief motion,
+  never the only carrier of meaning; avoid sustained oscillation around 0.2 Hz. Took: our live dot pulses at 1.6s, which
+  is outside the 5s band; keep it. Keep the sweep low-contrast.
+- Benjamin De Cock, Stripe, "Connect: behind the front-end experience", https://stripe.com/blog/connect-front-end-experience .
+  Transform/opacity only, custom shared easing curves (signature `cubic-bezier(.2, 1, .2, 1)`), scroll animations fire
+  once then disconnect, reduced-motion gating in CSS and JS. Took: reused our shared `--ease-out` token, no new curves.
+- Skipped: "Stop Building AI Slop Websites (Do This Instead)" (YouTube, https://videohighlight.com/v/uPIIJDmq5OU), an
+  AI-tool workflow rather than design principles. Number Flow docs (https://number-flow.barvian.me) could not be fetched;
+  worth reading for ticking numbers.
+
 ## Before the loop (Nov 30 to Dec 1)
 
 - Enoch's redesign brief (from another chat): the main tells of generated sites are too many colours, pill overload,
