@@ -50,7 +50,7 @@ main > section { max-width: var(--wrap); margin: 0 auto; padding-inline: var(--g
    centrepiece with a floating glass bar that holds the main action. */
 .hero { display: grid; gap: var(--space-10); grid-template-columns: minmax(0, 1fr); padding-block: var(--space-16) 0; }
 .hero-copy { display: grid; gap: var(--space-4); justify-items: center; text-align: center; }
-.hero h1 { max-width: 14ch; text-wrap: balance; }
+.hero h1 { max-width: 26ch; text-wrap: balance; }
 .hero .t-lede { margin-inline: auto; max-width: 40ch; color: var(--color-ink-2); }
 @media (min-width: 768px) { .hero .t-lede { max-width: 62ch; } }
 .hero-meta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-1) var(--space-3); margin-top: var(--space-1); }
@@ -71,7 +71,7 @@ main > section { max-width: var(--wrap); margin: 0 auto; padding-inline: var(--g
 main > section.showcase { max-width: none; padding-inline: 0; }
 .showcase {
   color-scheme: dark; position: relative; isolation: isolate; overflow: clip;
-  margin-top: var(--space-16); background: #000; color: var(--color-ink);
+  margin-top: var(--space-10); background: #000; color: var(--color-ink);
   --radar-disc: #0B0C0F;
 }
 /* a faint pool of light behind the radar gives the band depth */
@@ -79,7 +79,7 @@ main > section.showcase { max-width: none; padding-inline: 0; }
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(60% 55% at 50% 58%, rgb(255 255 255 / .07), transparent 70%);
 }
-.showcase-inner { max-width: var(--wrap); margin: 0 auto; padding: var(--space-12) var(--gutter) var(--space-16); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-8); }
+.showcase-inner { max-width: var(--wrap); margin: 0 auto; padding: var(--space-8) var(--gutter) var(--space-12); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-6); }
 .radar-caption { margin-top: var(--space-4); max-width: 46ch; text-align: center; color: var(--color-ink-2); font-size: var(--type-footnote-size); line-height: 1.4; }
 .showcase .sport-switcher { width: auto; justify-self: stretch; }
 .showcase .btn-primary { --btn-bg: #CFDCEA; --btn-ink: #1D1D1F; }
@@ -87,6 +87,11 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 
 .radar-stage { position: relative; margin: 0; width: 100%; display: grid; justify-items: center; }
 .radar { position: relative; width: 100%; max-width: 720px; aspect-ratio: 1; }
+/* on wider screens the whole disc fits the first screen: the disc is 88% of the way down the box, and ~436px
+   (header, hero, tabs, a little air) sits above and below it. 720px on tall screens, never under 540px. */
+@media (min-width: 768px) {
+  .radar { max-width: clamp(540px, (100vh - 436px) / .878, 720px); max-width: clamp(540px, (100svh - 436px) / .878, 720px); }
+}
 .radar svg { position: relative; height: 100%; }
 
 /* the disc: a dark instrument face with a lit rim */
@@ -98,7 +103,8 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 .radar .spoke { stroke: rgb(255 255 255 / .05); }
 .radar .sector.alt { fill: rgb(255 255 255 / .022); }
 .radar .sector-label { fill: rgb(255 255 255 / .55); }
-.radar .ring-label { fill: rgb(255 255 255 / .38); stroke: #0D0E11; }
+.radar .ring-label { fill: rgb(255 255 255 / .6); stroke: #0D0E11; }
+.showcase .radar { --radar-cold: 255 255 255; }
 .radar .now { fill: #fff; }
 .radar .blip { stroke: #0B0C0F; stroke-width: 1.5; transform-box: fill-box; transform-origin: center; transition: transform 200ms var(--ease-out); }
 .radar .blip:hover, .radar .blip:focus-visible { stroke: #fff; stroke-width: 2; transform: scale(1.5); outline: none; }
@@ -156,7 +162,7 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--heat-4); animation: ds-pulse 1.6s var(--ease-in-out) infinite; }
 .cta-bar .btn { flex: none; }
 @media (max-width: 767px) {
-  .showcase { margin-top: var(--space-12); }
+  .showcase { margin-top: var(--space-10); }
   .showcase-inner { padding: var(--space-10) var(--gutter) var(--space-10); gap: var(--space-6); }
   .cta-bar { gap: var(--space-3); padding-left: var(--space-5); min-height: 68px; border-radius: 20px; }
   .cta-bar .btn { padding: 0 var(--space-4); }
@@ -446,7 +452,7 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 
 /* ---------------------------------------------------------------- wide screens */
 @media (min-width: 1024px) {
-  .hero { padding-block: var(--space-16) 0; gap: var(--space-10); }
+  .hero { padding-block: var(--space-12) 0; gap: var(--space-10); }
 }
 @media (max-width: 767px) {
   .hero { padding-block: var(--space-10) 0; gap: var(--space-8); }

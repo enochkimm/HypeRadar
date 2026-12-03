@@ -98,11 +98,11 @@ export const FAMILIES = {
 // [style, family, px, lineHeight, tracking, weight, sample, usage]
 export const TYPE_GROUPS = [
   ["Display", "display", [
-    ["t-hero", 80, 1.02, "-0.03em", 600, "The games worth circling.", "One per page: the hero headline. Fluid 44–80px via type-hero-size."],
+    ["t-hero", 64, 1.05, "-0.025em", 600, "The games worth circling.", "One per page: the hero headline, one line on desktop, all sans. Fluid 40–64px via type-hero-size."],
     ["t-title1", 56, 1.06, "-0.026em", 600, "The rundown", "Section titles. Fluid 34–56px."],
     ["t-title2", 40, 1.1, "-0.022em", 600, "How the hype score works", "Sub-section titles, sport-view headers. Fluid 26–40px."],
     ["t-title3", 28, 1.14, "-0.016em", 600, "Texas Tech at Utah", "Sheet titles, matchup names in the detail sheet."],
-    ["t-accent", 80, 1.02, "-0.01em", 400, "circling", "The italic serif accent: ONE word inside a hero or section headline, set with .accent-serif. Inherits the headline's size; italic.", "serif"],
+    ["t-accent", 80, 1.02, "-0.01em", 400, "circling", "Retired from the site (Dec 3 2026): headlines are all sans now. Kept only for the style guide until it is updated.", "serif"],
   ]],
   ["Text", "text", [
     ["t-headline", 19, 1.26, "-0.012em", 600, "Big 12 Championship, with a playoff place on the line", "Card titles, news headlines, emphasised lines."],
@@ -131,7 +131,7 @@ export const OTHER = {
   typescale: {
     note: "The CSS variables behind the type styles, with the fluid sizes. bundle.css reads these; keep them equal to the Typography styles.",
     tokens: [
-      ...ts("hero", "clamp(3rem, 1.6rem + 4.4vw, 5rem)", 1.05, "-0.015em", 600),
+      ...ts("hero", "clamp(2.5rem, 1.75rem + 2.4vw, 4rem)", 1.05, "-0.025em", 600),
       ...ts("title1", "clamp(2.125rem, 1.6rem + 1.8vw, 3rem)", 1.08, "-0.01em", 600),
       ...ts("title2", "clamp(1.5rem, 1.35rem + .5vw, 1.75rem)", 1.14, "-0.005em", 600),
       ...ts("title3", "1.375rem", 1.2, "-0.004em", 600),

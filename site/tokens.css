@@ -105,9 +105,9 @@
   --font-numeric: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-serif: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --type-hero-size: clamp(3rem, 1.6rem + 4.4vw, 5rem);
+  --type-hero-size: clamp(2.5rem, 1.75rem + 2.4vw, 4rem);
   --type-hero-leading: 1.05;
-  --type-hero-tracking: -0.015em;
+  --type-hero-tracking: -0.025em;
   --type-hero-weight: 600;
   --type-title1-size: clamp(2.125rem, 1.6rem + 1.8vw, 3rem);
   --type-title1-leading: 1.08;

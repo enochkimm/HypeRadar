@@ -33,8 +33,9 @@ let introTimer;
  */
 export function renderRadar(el, games, { hours, now, order, interactive, sport, leagueName, intro = false }) {
   const R = 236, W = 312;
-  // keep labels legible when the radar is drawn small (phones): scale text in SVG units
-  const ks = Math.min(1.9, Math.max(1, 520 / (el.clientWidth || 520)));
+  // keep labels legible when the radar is drawn small: scale text in SVG units so 11px stays about 11px on screen
+  // (the 624-unit viewBox shrinks below 1:1 under ~720px wide)
+  const ks = Math.min(1.9, Math.max(1.15, 624 / (el.clientWidth || 624)));
   const fs = (px) => `font-size:${(px * ks).toFixed(1)}px`;
   const startMs = (g) => Date.parse(g.start);
   const live = games.filter((g) => g.status.state !== "post");
@@ -85,7 +86,7 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
     const r = radFor(h);
     out.push(`<circle class="ring${h === hours ? " outer" : ""}" r="${f(r)}"/>`);
     const [x, y] = pt(r, -Math.PI / 2 + 0.06);
-    ringLabels.push(`<text class="ring-label" x="${f(x + 4)}" y="${f(y + 4 + 9 * ks)}" style="${fs(10)}">${label}</text>`);
+    ringLabels.push(`<text class="ring-label" x="${f(x + 4)}" y="${f(y + 4 + 9 * ks)}" style="${fs(11)}">${label}</text>`);
   }
 
   if (sectors > 1) leagueKeys.forEach((k, i) => {
@@ -125,10 +126,14 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
     const a = starts[i] + pad + hash(g.id) * (span - 2 * pad);
     const r = rad(g);
     const [x, y] = pt(r, a);
-    const size = 3.5 + Math.pow(g.score / 100, 2) * 10;
+    // Colour is kept for the games that earn it: below 55 a dot is plain white, fainter and smaller the colder it
+    // is, so the warm ramp is what you see first. 55 and up keep the heat colour and grow with the score.
+    const hot = g.score >= 55;
+    const size = hot ? 3.5 + Math.pow(g.score / 100, 2) * 10 : 3 + 1.5 * (g.score / 55);
+    const fill = hot ? heatFill(g.score) : `rgb(var(--radar-cold, 255 255 255) / ${(0.3 + 0.32 * (g.score / 55)).toFixed(2)})`;
     pos[g.id] = [x, y, size];
     const d = Math.round((r / R) * 520); // blips land from the centre outwards
-    const t = beamDelay(a), hot = g.score >= 55, step = heatStep(g.score);
+    const t = beamDelay(a), step = heatStep(g.score);
     const label = `${g.away.short} at ${g.home.short}, hype ${Math.round(g.score)}, ${g.status.state === "in" ? "live now" : fmtWhen(startMs(g), now)}`;
     // a soft glow under warm dots, and a ping that goes out as the beam passes
     if (hot) {
@@ -139,7 +144,7 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
     // the three hottest games breathe: a soft ring in their heat colour, staggered
     const rk = rankOf.get(g.id);
     if (rk < 3) out.push(`<circle class="blip-halo" cx="${f(x)}" cy="${f(y)}" r="${f(size + 2)}" style="--k:${rk};stroke:${heatFill(g.score)}"/>`);
-    out.push(`<circle class="blip" data-id="${esc(g.id)}" data-rank="${rankOf.get(g.id)}" tabindex="${rankOf.get(g.id) === 0 ? 0 : -1}" role="button" aria-label="${esc(label)}" cx="${f(x)}" cy="${f(y)}" r="${f(size)}" fill="${heatRgb(g.score)}" style="--d:${d};--t:${t}ms;fill:${heatFill(g.score)}"/>`);
+    out.push(`<circle class="blip" data-id="${esc(g.id)}" data-rank="${rankOf.get(g.id)}" tabindex="${rankOf.get(g.id) === 0 ? 0 : -1}" role="button" aria-label="${esc(label)}" cx="${f(x)}" cy="${f(y)}" r="${f(size)}" fill="${hot ? heatRgb(g.score) : "#8A8F99"}" style="--d:${d};--t:${t}ms;fill:${fill}"/>`);
   }
   out.push(...ringLabels);
 

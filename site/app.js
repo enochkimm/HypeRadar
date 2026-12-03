@@ -19,8 +19,6 @@ import { BRAND, applyBrand, LEAGUES, leagueGlyph, heatStep } from "./brand.js";
 import { $, $$, esc, leagueBadge, leagueLabel as leagueLabelText, fmtWhen, fmtDay, fmtAgo, fmtCountdown, timeFmt, longDateFmt } from "./util.js";
 import { renderRadar, bindRadar } from "./radar.js";
 
-// The italic serif accent (design system: .accent-serif): the last word of a headline, set in the serif.
-const accentLast = (t) => { const m = String(t).match(/^(.*\s)(\S+?)([.!?]?)$/); return m ? `${esc(m[1])}<em class="accent-serif">${esc(m[2])}</em>${esc(m[3])}` : esc(t); };
 import { connectNews, hasNews, relatedTo, compactCard } from "./news.js";
 
 const DATA_URL = "data/hype.json";
@@ -355,7 +353,7 @@ function renderHero(games) {
     if (sports.length) {
       $("#heroTitle").textContent = `${sports.map(leagueName).join(" and ")}, ranked by hype.`;
     } else {
-      $("#heroTitle").innerHTML = accentLast(BRAND.tagline);
+      $("#heroTitle").textContent = BRAND.tagline;
     }
     $("#lede").textContent = `Every game in the next two weeks across ${state.data.leagues.length} leagues, ranked by hype.`;
     document.title = `${BRAND.name}: ${BRAND.tagline.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}`;
