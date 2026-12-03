@@ -149,11 +149,14 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 @keyframes beam-ping { 0% { opacity: .9; transform: scale(1); } 22% { opacity: 0; transform: scale(3); } 100% { opacity: 0; transform: scale(3); } }
 
 .radar .live-ring { fill: none; stroke: var(--heat-4); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; pointer-events: none; }
-/* live rings breathe slowly and out of step with each other, so four of them never strobe together */
-.radar .live-ring.is-pulse { animation: live-pulse 2.6s var(--ease-out) infinite; animation-delay: calc(var(--k, 0) * 650ms); }
-@keyframes live-pulse { 0% { transform: scale(1); opacity: .8; } 70%, 100% { transform: scale(1.9); opacity: 0; } }
-.radar .blip-halo { fill: none; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ring-pulse 2.8s var(--ease-out) infinite; animation-delay: calc(var(--k, 0) * 900ms); pointer-events: none; }
-@keyframes ring-pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(2.4); opacity: 0; } }
+/* live rings breathe slowly and out of step with each other, so they never strobe together */
+.radar .live-ring.is-pulse { animation: live-pulse 4s var(--ease-out) infinite; animation-delay: calc(var(--k, 0) * 1000ms); }
+@keyframes live-pulse { 0% { transform: scale(1); opacity: .7; } 60%, 100% { transform: scale(1.7); opacity: 0; } }
+/* the three hottest games keep a quiet ring in their heat colour that only catches light as the beam crosses it,
+   so every flare on the disc follows the sweep instead of running on its own clock */
+.radar .blip-halo { fill: none; stroke-width: 1.5; opacity: .3; transform-box: fill-box; transform-origin: center; pointer-events: none; }
+.radar:not(.is-intro) .blip-halo { animation: halo-catch 7000ms linear infinite; animation-delay: var(--t, 0ms); }
+@keyframes halo-catch { 0% { opacity: 1; transform: scale(1.2); } 10% { opacity: .6; transform: scale(1); } 45%, 100% { opacity: .3; transform: scale(1); } }
 .radar .sector-mark { cursor: pointer; }
 .radar .sector-mark:hover .sector-label, .radar .sector-mark:focus-visible .sector-label { fill: #fff; }
 .radar .sector-mark:focus-visible { outline: none; }
@@ -183,13 +186,8 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 .tip b { display: block; font-weight: var(--weight-semibold); }
 .tip span { color: var(--color-ink-2); }
 
-/* ---------------------------------------------------------------- top game (component: .pick-card)
-   No card: the lead game sits straight under the band, its score first like a rank, then the matchup. */
-.feature { padding-block: var(--space-16) 0; }
-.top-pick { min-width: 0; }
-/* reserve the block before the data loads, so nothing below jumps */
-.top-pick:empty { min-height: 300px; }
-@media (max-width: 767px) { .top-pick:empty { min-height: 420px; } }
+/* The top game has no block of its own: it is rundown row 1 and the radar's first name. (.pick-card stays in the
+   style guide as a component.) */
 .pick-card { cursor: pointer; }
 
 /* ---------------------------------------------------------------- news (#sportPanel, filled by news.js) */
@@ -259,8 +257,8 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 
 /* ---------------------------------------------------------------- rundown */
 .rundown { padding-block: var(--section-gap) 0; }
-/* straight after the top game the list is its continuation, so a shorter gap */
-.feature:not([hidden]) + .rundown { padding-block-start: clamp(64px, 7vw, 96px); }
+/* straight under the band the list is the radar's continuation, so a shorter gap */
+.showcase + .rundown { padding-block-start: clamp(56px, 6vw, 80px); }
 .rundown:focus { outline: none; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); margin-bottom: var(--space-6); }
 .toolbar .search-field { flex: 1 1 240px; max-width: 380px; }

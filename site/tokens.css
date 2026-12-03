@@ -111,9 +111,9 @@
   --type-hero-leading: 1.08;
   --type-hero-tracking: -0.022em;
   --type-hero-weight: 600;
-  --type-title1-size: clamp(2.125rem, 1.6rem + 1.8vw, 3rem);
-  --type-title1-leading: 1.08;
-  --type-title1-tracking: -0.01em;
+  --type-title1-size: clamp(1.625rem, 1.45rem + .6vw, 2rem);
+  --type-title1-leading: 1.12;
+  --type-title1-tracking: -0.008em;
   --type-title1-weight: 600;
   --type-title2-size: clamp(1.5rem, 1.35rem + .5vw, 1.75rem);
   --type-title2-leading: 1.14;

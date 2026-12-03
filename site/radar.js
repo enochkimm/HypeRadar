@@ -225,9 +225,9 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
       out.push(`<circle class="blip-ping" cx="${f(x)}" cy="${f(y)}" r="${f(size + 1)}" style="--t:${t}ms;stroke:${heatFill(sc(g))}"/>`);
     }
     if (g.status.state === "in") out.push(`<circle class="live-ring" cx="${f(x)}" cy="${f(y)}" r="${f(size + 3)}" style="--d:${d}"/><circle class="live-ring is-pulse" cx="${f(x)}" cy="${f(y)}" r="${f(size + 3)}" style="--d:${d};--k:${liveG.indexOf(g)}"/>`);
-    // the three hottest games breathe: a soft ring in their heat colour, staggered
+    // the three hottest games keep a quiet ring in their heat colour that brightens as the beam crosses it
     const rk = rankOf.get(g.id);
-    if (rk < 3 && g.status.state !== "in") out.push(`<circle class="blip-halo" cx="${f(x)}" cy="${f(y)}" r="${f(size + 2)}" style="--k:${rk};stroke:${heatFill(sc(g))}"/>`);
+    if (rk < 3 && g.status.state !== "in") out.push(`<circle class="blip-halo" cx="${f(x)}" cy="${f(y)}" r="${f(size + 2.5)}" style="--t:${t}ms;stroke:${heatFill(sc(g))}"/>`);
     out.push(`<circle class="blip" data-id="${esc(g.id)}" data-rank="${rk}" tabindex="${rk === 0 ? 0 : -1}" role="button" aria-label="${esc(label)}" cx="${f(x)}" cy="${f(y)}" r="${f(size)}" fill="${hot ? heatRgb(sc(g)) : "#8A8F99"}" style="--d:${d};--t:${t}ms;fill:${fill}"/>`);
   }
   out.push(...ringLabels);

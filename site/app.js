@@ -363,46 +363,11 @@ function rowReason(g) {
 let methodTop = null;   // the top game, drawn as the example in "How it works"
 const recordOf = (s) => [s.rank ? `#${s.rank}` : "", s.record?.summary || ""].filter(Boolean).join(" · ");
 const heatBar = (score) => `<span class="heat-bar" data-heat="${heatStep(Math.round(score))}" style="--v:${Math.round(score)}" aria-hidden="true"><i></i></span>`;
-// The top game's score: a big numeral over the same heat underline the rundown rows use.
-// The numeral reserves its final width so the count-up from 0 doesn't reflow the card.
-const bigScore = (score, shown) => `<span class="big-score" data-heat="${heatStep(Math.round(score))}"><span class="num" style="min-width:${String(Math.round(score)).length}ch">${shown}</span>${heatBar(score)}</span>`;
-function renderTopPick(games) {
+// The top game is rundown row 1 (and the radar's first name), so it isn't drawn a second time; it's only picked here
+// as the worked example in "How the score works".
+function pickTop(games) {
   const up = games.filter((g) => g.status.state !== "post");
-  const el = $("#topPick");
-  if (!up.length) { el.innerHTML = ""; el.hidden = true; methodTop = null; return; }
-  el.hidden = false;
-  const [top] = state.sort === "hype" ? up : up.slice().sort((a, b) => b.score - a.score);
-  methodTop = top;
-  const isLive = top.status.state === "in";
-  const team = (s) => `<div class="team">${teamMark(s)}<span class="team-name">${esc(s.short || s.name)}</span>${recordOf(s) ? `<small>${esc(recordOf(s))}</small>` : ""}</div>`;
-  const meta = [isLive ? `Live, ${liveDetail(top.status.detail)}` : fmtWhen(startMs(top)), top.broadcasts?.slice(0, 2).join(" / "), top.venue].filter(Boolean).map(esc).join(" · ");
-  const kicker = [leagueLabelText(top.league), isLive ? "Top game, live now" : "Top game", top.eventName].filter(Boolean).map(esc).join(" · ");
-  const why = reasonsFor(top).map((r) => r.text).join(" · ");
-  const s0 = Math.round(top.score);
-  el.innerHTML = `
-    <article class="pick-card" data-open="${esc(top.id)}" aria-label="${esc(`Top game: ${top.away.name} at ${top.home.name}, hype ${s0}`)}">
-      <p class="kicker">${kicker}</p>
-      <div class="pick-card-main">
-        <div class="teams">${team(top.away)}${team(top.home)}</div>
-        <div class="score">${bigScore(top.score, s0)}</div>
-      </div>
-      ${why ? `<p class="why">${esc(why)}</p>` : ""}
-      <p class="meta">${meta}</p>
-      <div class="actions">
-        ${top.status.state === "pre" ? `<button class="btn btn-primary" type="button" data-ics="${esc(top.id)}">${ICON.cal}Add to calendar</button>` : ""}
-        <button class="text-link" type="button" data-open="${esc(top.id)}">Why it's No. 1</button>
-      </div>
-    </article>`;
-  // the score is simply there; only its heat underline draws in, once, when it first shows
-  const big = el.querySelector(".big-score");
-  if (!big) return;
-  if (calm() || el.dataset.drawn === top.id) { big.classList.add("is-drawn"); return; }
-  el._io?.disconnect();
-  const io = el._io = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return;
-    io.disconnect(); el.dataset.drawn = top.id; big.classList.add("is-drawn");
-  });
-  io.observe(big);
+  methodTop = !up.length ? null : state.sort === "hype" ? up[0] : up.slice().sort((a, b) => b.score - a.score)[0];
 }
 
 // ------------------------------------------------------------------ render: rundown
@@ -563,7 +528,7 @@ function render({ intro = false, animateRows = false } = {}) {
       hours: state.hours, now: state.now, intro, sport: viewSport(), leagueName,
       order: state.data.leagues.map((l) => l.key), interactive: state.leagues.size !== 1,
     });
-    renderTopPick(games);
+    pickTop(games);
     renderList(games, animateRows);
     renderMethod();
     renderFreshness();
@@ -920,15 +885,15 @@ function bind() {
     // a dot under the pointer lights its row, the top game or its live line, if one is on screen
     onHover: (id) => {
       $$("main [data-open].is-linked").forEach((n) => n.classList.remove("is-linked"));
-      if (id) $$(`main .game-row[data-open="${CSS.escape(id)}"], main .pick-card[data-open="${CSS.escape(id)}"], main .now-game[data-open="${CSS.escape(id)}"]`).forEach((n) => n.classList.add("is-linked"));
+      if (id) $$(`main .game-row[data-open="${CSS.escape(id)}"], main .now-game[data-open="${CSS.escape(id)}"]`).forEach((n) => n.classList.add("is-linked"));
     },
   });
   // and the other way: hovering or focusing a game below rings its dot on the radar
   const linkFrom = (e) => {
-    const n = e.target.closest?.(".game-row, .pick-card, .now-game");
+    const n = e.target.closest?.(".game-row, .now-game");
     markBlip($("#radar"), n ? n.dataset.open : null);
   };
-  for (const sel of ["#rundown", "#feature", "#live"]) {
+  for (const sel of ["#rundown", "#live"]) {
     const box = $(sel);
     if (!box) continue;
     box.addEventListener("pointerover", linkFrom);
@@ -982,7 +947,6 @@ async function boot() {
     const fresh = $("#freshness");
     fresh.textContent = "Couldn't load game data";
     fresh.classList.add("is-error");
-    $("#topPick").hidden = true;
     $(".radar-stage").hidden = true;
     $("#games").innerHTML = `<li class="state is-error"><span class="state-icon">${ICON.cloud}</span><h3>The slate didn't load</h3><p>We couldn't reach the latest game data (${esc(err.message)}). Check your connection and try again. Running ${esc(BRAND.name)} yourself? Build the data first with <code>python -m pipeline.build</code>.</p><button class="btn btn-primary btn-sm" type="button" data-action="retry">Try again</button></li>`;
     return;

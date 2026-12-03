@@ -92,7 +92,7 @@ async def main(url):
                     await check(pg, f"{w} {scheme} y={y}", fails)
                     y += h
                 await pg.evaluate("window.scrollTo(0,0)")
-                await pg.click(".pick-card .text-link"); await pg.wait_for_timeout(700)
+                await pg.click("#games .game-row .matchup"); await pg.wait_for_timeout(700)  # the top game is rundown row 1 now
                 await check(pg, f"{w} {scheme} game sheet", fails)
                 await pg.keyboard.press("Escape"); await pg.wait_for_timeout(400)
                 await pg.click(".hero-meta [data-open-tune]"); await pg.wait_for_timeout(700)
