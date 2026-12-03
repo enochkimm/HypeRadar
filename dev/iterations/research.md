@@ -2,6 +2,53 @@
 
 Newest first. One entry per source: link, what it argues, what we took (or rejected) and why.
 
+## Run 7 (Dec 3, 7 AM)
+
+- Claus O. Wilke, "Redundant coding", ch. 20 of *Fundamentals of Data Visualization* (O'Reilly 2019),
+  https://clauswilke.com/dataviz/redundant-coding.html . "Legends always put an extra mental burden on the reader";
+  label the data directly, label groups on crowded scatters, drop grid lines once labels carry the meaning. Took: the
+  radar now names its hottest warm games on the disc instead of relying on the hover tooltip (run 7). Not yet: group
+  labels for a clump, thinning rings once names are there.
+- Chanwut Kittivorawong, Jeffrey Heer et al., "Legible Label Layout for Data Visualization" (UW IDL, Vega-Lite),
+  https://arxiv.org/html/2405.10953v2 . Occupancy bitmap; points in priority order; try 8 candidate spots around each
+  mark and take the first free one; labels that can't be placed are dropped. Took: the placement recipe in
+  `nameLabels()` (8 spots, 3 distances, hottest first), plus our own rule to stop at the first name that won't fit so a
+  named dot is always one of the very hottest (run 7).
+- Lisa Charlotte Muth, "Better, more responsive annotations", Datawrapper, Nov 2020,
+  https://www.datawrapper.de/blog/better-more-responsive-annotations-in-Datawrapper-data-visualizations/ . Text
+  outlines so labels survive busy marks; leader lines to the important points; on small screens number the annotations
+  instead. Took: the dark paint-order outline and hairline leaders on radar names. Rejected for now: numbered markers on
+  phones (the rundown would have to act as the key); phones just show fewer names.
+- Teresa Man, "How to design delightful dark themes", Superhuman, Oct 2019,
+  https://blog.superhuman.com/how-to-design-delightful-dark-themes/ . Don't invert; nearer layers lighter, farther
+  darker, 4–5 grey steps; no pure black, no pure white text (65–90% white); accents keep hue, lose lightness, gain
+  saturation. Took: names at white 90%, scores at 58%. Next: the dark-mode band seam (critique 8) — page and band need
+  a visible step.
+- Karri Saarinen reviewing startup sites, Y Combinator, Jul 2025, https://www.youtube.com/watch?v=uEeFsW9343g (read
+  via the transcript at rosetta.to). "If that moving grid went away, I don't think anything would be lost"; standard
+  body type; plain specific copy; don't copy big companies. Took: the test for decorative motion. Not acted on yet: it
+  argues motion should come from data (a dot closing in, a score changing) more than from the sweep.
+- Brandon Costa, "Designing the Modern Scorebug", Sports Video Group, Jun 9 2026,
+  https://www.sportsvideo.org/2026/06/09/designing-the-modern-scorebug-how-broadcast-graphics-teams-are-rethinking-the-most-important-element-on-screen/ .
+  Score and clock are the protected core ("Protect that at all costs"); gradients and dimension gone; "a smaller bug
+  can be more legible than a larger one"; expand briefly, then return. Next: rundown rows with matchup and time or live
+  score on one line, well under 98px (critique 4).
+- Sam Henri Gold, "Our Apple Sports design critique", Lickability, Mar 2024, https://lickability.com/blog/apple-sports/ .
+  Compact bold tabular scores, a deliberately quiet day switcher, names truncate before columns break; ambient motion
+  keeps static data from feeling lifeless. Next: quieter controls (critique 10) and one-line rows.
+- Tildes thread on Kyle Chayka's "The AI design aesthetic that is taking over the internet" (New Yorker, Jun 2026),
+  https://tildes.net/~comp/1vdl/the_ai_design_aesthetic_that_is_taking_over_the_internet . Tells named: "layouts with
+  top cards", tiny monospace menu text, font mixing, random one-pixel borders, filler copy; "small visual oddities
+  accumulate the same way bad code does". Took: supports dropping the Top game card + Up next block (critique 3).
+- Also read, thinner: Gruber on Apple Sports (https://daringfireball.net/2024/02/apple_sports), Snell on Apple's sports
+  apps (https://sixcolors.com/post/2024/02/simple-complexity-apples-trio-of-sports-apps/: news deliberately left out,
+  "just display scores, fast", which backs demoting news), EU data viz guide on labelling scatter plots
+  (https://data.europa.eu/apps/data-visualisation-guide/labelling-scatter-plots: label only the points that carry the
+  story), Google Design "Into the Dark" (https://design.google/library/material-design-dark-theme), Hassan El Mghari's
+  AI Engineer talk page (https://www.ai.engineer/talks/7GMKdpLsxwU-missing-layer-design-taste-in-ai-agents, write-up
+  only). Unusable: Reddit searches (proxy rejected site: queries), Material dark-theme spec (JS shell), Recapio digest
+  (service closed), The Athletic/live-list searches (portfolio pieces only).
+
 ## Run 6 (Dec 3, 6 AM)
 
 - Lisa Charlotte Muth, "Emphasize what you want readers to see with color", Datawrapper, Jul 2023,

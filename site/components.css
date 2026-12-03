@@ -512,6 +512,9 @@ img.team-mark { object-fit: contain; background: transparent; padding: 0; border
 .radar { --radar-cold: 110 115 130; }
 .radar .ring-label { font: 400 11px var(--font-text); fill: var(--color-ink-3); paint-order: stroke; stroke: var(--radar-disc); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
 .radar .blip { stroke: var(--radar-disc); stroke-width: 1.5; cursor: pointer; }
+.radar .blip-name { font-family: var(--font-text); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; letter-spacing: -.005em; fill: var(--color-ink); paint-order: stroke; stroke: var(--radar-disc); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.radar .blip-name-score { font-weight: 400; fill: var(--color-ink-2); }
+.radar .blip-leader { stroke: var(--color-ink-3); stroke-width: 1; pointer-events: none; }
 .radar .blip:hover, .radar .blip:focus-visible { stroke: var(--color-ink); stroke-width: 2; outline: none; }
 .radar .now { fill: var(--color-ink); }
 

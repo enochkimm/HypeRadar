@@ -11,7 +11,7 @@ export const COLORS = [
   // ink
   ["color-ink", "#1D1D1F", "#F5F5F7", "Primary text, icons, and links (links are text colour, underlined)."],
   ["color-ink-2", "#6E6E73", "#A1A1A6", "Secondary text: subheads, reason lines, metadata."],
-  ["color-ink-3", "#7A7A7F", "#8E8E93", "Tertiary text: counts, timestamps (4:1 or better)."],
+  ["color-ink-3", "#707075", "#8E8E93", "Tertiary text: counts, timestamps. AA (4.5:1) on the page and cards."],
   ["color-ink-4", "#A1A1A6", "#5A5A5F", "Decoration and disabled only. Never carries information."],
   // brand: no brand colour any more; the mark and solid surfaces are ink
   ["color-brand", "#1D1D1F", "#F5F5F7", "The wordmark tile. Ink, not a colour."],

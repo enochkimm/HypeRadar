@@ -104,6 +104,9 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 .radar .sector.alt { fill: rgb(255 255 255 / .022); }
 .radar .sector-label { fill: rgb(255 255 255 / .55); }
 .radar .ring-label { fill: rgb(255 255 255 / .6); stroke: #0D0E11; }
+.radar .blip-name { fill: rgb(255 255 255 / .9); stroke: #0D0E11; }
+.radar .blip-name-score { fill: rgb(255 255 255 / .58); }
+.radar .blip-leader { stroke: rgb(255 255 255 / .32); }
 .showcase .radar { --radar-cold: 255 255 255; }
 .radar .now { fill: #fff; }
 .radar .blip { stroke: #0B0C0F; stroke-width: 1.5; transform-box: fill-box; transform-origin: center; transition: transform 200ms var(--ease-out); }
@@ -137,6 +140,8 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 .radar .sector-hit { fill: transparent; stroke: none; }
 /* when the radar first draws (and on a sport switch) the dots land from the centre outwards and the beam fades in */
 .radar.is-intro .ring, .radar.is-intro .spoke, .radar.is-intro .sector-label { animation: fade-in 600ms var(--ease-out) both; }
+/* the names come in once the dots have landed */
+.radar.is-intro .blip-name, .radar.is-intro .blip-leader { animation: fade-in 500ms var(--ease-out) 1100ms both; }
 .radar.is-intro .sweep { animation: sweep 7000ms linear infinite, fade-in 1200ms var(--ease-out) both; }
 .radar.is-intro .blip { animation: blip-in 700ms var(--ease-spring) both; animation-delay: calc(var(--d, 0) * 1.4ms + 150ms); }
 @keyframes blip-in { from { transform: scale(0); opacity: 0; } }

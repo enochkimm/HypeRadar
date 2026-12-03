@@ -393,7 +393,7 @@ function rowReason(g) {
 
 let methodTop = null;   // the top game, drawn as the example in "How it works"
 const recordOf = (s) => [s.rank ? `#${s.rank}` : "", s.record?.summary || ""].filter(Boolean).join(" · ");
-const heatBar = (score) => `<span class="heat-bar" data-heat="${heatStep(score)}" style="--v:${Math.round(score)}" aria-hidden="true"><i></i></span>`;
+const heatBar = (score) => `<span class="heat-bar" data-heat="${heatStep(Math.round(score))}" style="--v:${Math.round(score)}" aria-hidden="true"><i></i></span>`;
 // The top game's score: a big numeral over the same heat underline the rundown rows use.
 // The numeral reserves its final width so the count-up from 0 doesn't reflow the card.
 const bigScore = (score, shown) => `<span class="big-score"><span class="num" style="min-width:${String(Math.round(score)).length}ch">${shown}</span>${heatBar(score)}</span>`;

@@ -1,7 +1,8 @@
 // The radar: every upcoming game is a dot; closer to the centre starts sooner, bigger and hotter dots have
 // more hype. It sits on a dark instrument disc with a slow phosphor sweep: each dot flares as the beam passes
 // and fades until the next turn, and warm games send out a ping. League names sit outside the rim (click to
-// open that sport's view when more than one sport is shown). Games are named in the hover tooltip.
+// open that sport's view when more than one sport is shown). Up to three of the hottest warm
+// games are named on the disc; every game is named in the hover tooltip.
 //
 // renderRadar(el, games, ctx) draws it; bindRadar(el, opts) wires the tooltip and keyboard once.
 
@@ -81,13 +82,8 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
     out.push(`<g data-lg="${k}"><path class="sector${i % 2 ? " alt" : ""}" d="M0 0L${f(x0)} ${f(y0)}A${R} ${R} 0 ${spans[i] > Math.PI ? 1 : 0} 1 ${f(x1)} ${f(y1)}Z"/></g>`);
   });
 
-  const ringLabels = [];
-  for (const [h, label] of RINGS[hours]) {
-    const r = radFor(h);
-    out.push(`<circle class="ring${h === hours ? " outer" : ""}" r="${f(r)}"/>`);
-    const [x, y] = pt(r, -Math.PI / 2 + 0.06);
-    ringLabels.push(`<text class="ring-label" x="${f(x + 4)}" y="${f(y + 4 + 9 * ks)}" style="${fs(11)}">${label}</text>`);
-  }
+  const blocked = []; // boxes the game names must keep clear of: ring and league labels
+  for (const [h] of RINGS[hours]) out.push(`<circle class="ring${h === hours ? " outer" : ""}" r="${f(radFor(h))}"/>`);
 
   if (sectors > 1) leagueKeys.forEach((k, i) => {
     const [x, y] = pt(R, starts[i]);
@@ -109,6 +105,7 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
     else { gx = px - (gw + gap + tw) / 2; tx = gx + gw + gap; }
     const ty = py + 4 * ks + (Math.abs(cos) < 0.3 ? sin * 6 * ks : 0);
     const hitX = Math.min(gx, anchor === "end" ? tx - tw : tx) - 4, hitW = gw + gap + tw + 8;
+    blocked.push([hitX, ty - 13 * ks, hitW, 18 * ks]);
     out.push(`<g class="${linked ? "sector-mark" : ""}" data-lg="${k}"${linked ? ` data-route="${k}"` : ""} aria-hidden="true">
       ${linked ? `<rect class="sector-hit" x="${f(hitX)}" y="${f(ty - 14 * ks)}" width="${f(hitW)}" height="${f(20 * ks)}" rx="6"/>` : ""}
       <text class="sector-label" x="${f(tx)}" y="${f(ty)}" text-anchor="${anchor === "end" ? "end" : "start"}" style="${fs(11)}">${esc(label)}</text></g>`);
@@ -118,35 +115,75 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
 
   const pos = {};
   const rankOf = new Map(blips.map((g, i) => [g.id, i])); // keyboard order: hottest first
+  // Colour is kept for the games that earn it: below 55 a dot is plain white, fainter and smaller the colder it
+  // is, so the warm ramp is what you see first. 55 and up keep the heat colour and grow with the score.
+  // (Scores are rounded first so a dot agrees with the number printed next to it.)
+  const sc = (g) => Math.round(g.score);
+  const isHot = (g) => sc(g) >= 55;
+  const sizeOf = (g) => (isHot(g) ? 3.5 + Math.pow(g.score / 100, 2) * 10 : 3 + 1.5 * (g.score / 55));
+  const bounds = (g) => {
+    const i = leagueKeys.indexOf(g.league), span = spans[i], pad = Math.min(0.1, span * 0.12);
+    return [starts[i] + pad, starts[i] + span - pad];
+  };
+  const ang = new Map(blips.map((g) => { const [lo, hi] = bounds(g); return [g.id, lo + hash(g.id) * (hi - lo)]; }));
+  // Warm dots that land on top of each other are eased apart along their ring (the distance from the centre is
+  // the start time, so only the angle moves), hottest games moving least, so the top games read as separate dots.
+  const hotDots = blips.filter((g) => isHot(g) && g.status.state !== "in");
+  for (let pass = 0; pass < 40; pass++) {
+    let moved = false;
+    for (let i = 0; i < hotDots.length; i++) for (let j = i + 1; j < hotDots.length; j++) {
+      const A = hotDots[i], B = hotDots[j];
+      if (A.league !== B.league) continue;
+      const ra = rad(A), rb = rad(B), aa = ang.get(A.id), ab = ang.get(B.id);
+      const [xa, ya] = pt(ra, aa), [xb, yb] = pt(rb, ab);
+      const need = sizeOf(A) + sizeOf(B) + 7, dist = Math.hypot(xa - xb, ya - yb);
+      if (dist >= need) continue;
+      const dir = ab >= aa ? 1 : -1, step = Math.min(0.08, (need - dist) / Math.max(24, (ra + rb) / 2));
+      const [loA, hiA] = bounds(A), [loB, hiB] = bounds(B);
+      ang.set(A.id, Math.min(hiA, Math.max(loA, aa - dir * step * 0.3)));
+      ang.set(B.id, Math.min(hiB, Math.max(loB, ab + dir * step * 0.7)));
+      moved = true;
+    }
+    if (!moved) break;
+  }
+  for (const g of blips) { const [x, y] = pt(rad(g), ang.get(g.id)); pos[g.id] = [x, y, sizeOf(g)]; }
+
+  // Ring labels run down the 12 o'clock spoke, on whichever side of it has fewer dots under them (warm dots count
+  // triple), so they don't print over the games or take the space the game names need.
+  const ringBoxes = (side) => RINGS[hours].map(([h, label]) => {
+    const [x, y] = pt(radFor(h), -Math.PI / 2 + side * 0.06), w = label.length * 6.2 * ks + 4;
+    return { label, x: x + side * 4, y: y + 4 + 9 * ks, box: [side > 0 ? x + 2 : x - 2 - w, y + 4 + 9 * ks - 11 * ks, w, 14 * ks] };
+  });
+  const crowd = (side) => ringBoxes(side).reduce((n, { box }) => n + Object.values(pos).filter(([x, y, r]) =>
+    x > box[0] - r - 6 && x < box[0] + box[2] + r + 6 && y > box[1] - r - 6 && y < box[1] + box[3] + r + 6).reduce((m, [, , r]) => m + (r > 4.6 ? 3 : 1), 0), 0);
+  const side = crowd(-1) < crowd(1) ? -1 : 1;
+  const ringLabels = ringBoxes(side).map(({ label, x, y, box }) => {
+    blocked.push(box);
+    return `<text class="ring-label" x="${f(x)}" y="${f(y)}"${side < 0 ? ' text-anchor="end"' : ""} style="${fs(11)}">${label}</text>`;
+  });
+
   const drawOrder = blips.slice().sort((a, b) => a.score - b.score);
   for (const g of drawOrder) {
-    const i = leagueKeys.indexOf(g.league);
-    const span = spans[i];
-    const pad = Math.min(0.1, span * 0.12);
-    const a = starts[i] + pad + hash(g.id) * (span - 2 * pad);
-    const r = rad(g);
-    const [x, y] = pt(r, a);
-    // Colour is kept for the games that earn it: below 55 a dot is plain white, fainter and smaller the colder it
-    // is, so the warm ramp is what you see first. 55 and up keep the heat colour and grow with the score.
-    const hot = g.score >= 55;
-    const size = hot ? 3.5 + Math.pow(g.score / 100, 2) * 10 : 3 + 1.5 * (g.score / 55);
-    const fill = hot ? heatFill(g.score) : `rgb(var(--radar-cold, 255 255 255) / ${(0.3 + 0.32 * (g.score / 55)).toFixed(2)})`;
-    pos[g.id] = [x, y, size];
+    const a = ang.get(g.id), r = rad(g);
+    const [x, y, size] = pos[g.id];
+    const hot = isHot(g);
+    const fill = hot ? heatFill(sc(g)) : `rgb(var(--radar-cold, 255 255 255) / ${(0.3 + 0.32 * (g.score / 55)).toFixed(2)})`;
     const d = Math.round((r / R) * 520); // blips land from the centre outwards
-    const t = beamDelay(a), step = heatStep(g.score);
-    const label = `${g.away.short} at ${g.home.short}, hype ${Math.round(g.score)}, ${g.status.state === "in" ? "live now" : fmtWhen(startMs(g), now)}`;
+    const t = beamDelay(a), step = heatStep(sc(g));
+    const label = `${g.away.short} at ${g.home.short}, hype ${sc(g)}, ${g.status.state === "in" ? "live now" : fmtWhen(startMs(g), now)}`;
     // a soft glow under warm dots, and a ping that goes out as the beam passes
     if (hot) {
       out.push(`<circle class="blip-glow" cx="${f(x)}" cy="${f(y)}" r="${f(size * 3.2)}" fill="url(#glow${step})" style="--t:${t}ms"/>`);
-      out.push(`<circle class="blip-ping" cx="${f(x)}" cy="${f(y)}" r="${f(size + 1)}" style="--t:${t}ms;stroke:${heatFill(g.score)}"/>`);
+      out.push(`<circle class="blip-ping" cx="${f(x)}" cy="${f(y)}" r="${f(size + 1)}" style="--t:${t}ms;stroke:${heatFill(sc(g))}"/>`);
     }
     if (g.status.state === "in") out.push(`<circle class="live-ring" cx="${f(x)}" cy="${f(y)}" r="${f(size + 4)}" style="--d:${d}"/>`);
     // the three hottest games breathe: a soft ring in their heat colour, staggered
     const rk = rankOf.get(g.id);
-    if (rk < 3) out.push(`<circle class="blip-halo" cx="${f(x)}" cy="${f(y)}" r="${f(size + 2)}" style="--k:${rk};stroke:${heatFill(g.score)}"/>`);
-    out.push(`<circle class="blip" data-id="${esc(g.id)}" data-rank="${rankOf.get(g.id)}" tabindex="${rankOf.get(g.id) === 0 ? 0 : -1}" role="button" aria-label="${esc(label)}" cx="${f(x)}" cy="${f(y)}" r="${f(size)}" fill="${hot ? heatRgb(g.score) : "#8A8F99"}" style="--d:${d};--t:${t}ms;fill:${fill}"/>`);
+    if (rk < 3) out.push(`<circle class="blip-halo" cx="${f(x)}" cy="${f(y)}" r="${f(size + 2)}" style="--k:${rk};stroke:${heatFill(sc(g))}"/>`);
+    out.push(`<circle class="blip" data-id="${esc(g.id)}" data-rank="${rk}" tabindex="${rk === 0 ? 0 : -1}" role="button" aria-label="${esc(label)}" cx="${f(x)}" cy="${f(y)}" r="${f(size)}" fill="${hot ? heatRgb(sc(g)) : "#8A8F99"}" style="--d:${d};--t:${t}ms;fill:${fill}"/>`);
   }
   out.push(...ringLabels);
+  out.push(...nameLabels(blips.filter((g) => g.status.state !== "in").slice(0, 3), pos, { ks, f, W, R, blocked, isLive: (g) => g.status.state === "in", sc }));
 
   out.push(`</svg>`);
 
@@ -155,6 +192,80 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
   clearTimeout(introTimer);
   if (intro) introTimer = setTimeout(() => el.classList.remove("is-intro"), 2200);
   el.setAttribute("aria-label", `Radar of ${blips.length} upcoming ${sport ? `${leagueName(sport)} ` : ""}games. Closer to the centre starts sooner; bigger, hotter dots have more hype. Arrow keys move between games, hottest first; Enter opens one.`);
+}
+
+// The hottest games are named on the disc, so the radar says something before you hover. Only warm games (55+)
+// get a name, the same rule as colour. Each name tries eight spots around its dot, close first, then a little
+// further out on a hairline leader, and takes the first that stays inside the disc, keeps clear of the warm dots,
+// the ring and league labels and the names and leaders already placed, and (without a leader) sits nearer its own
+// dot than any other warm dot (white dots may sit under a name; its dark outline keeps it legible). Names go hottest first and stop
+// at the first one with no clean spot, so a named dot is always one of the very hottest; the tooltip has the rest.
+function nameLabels(games, pos, { ks, f, R, blocked, sc }) {
+  const out = [], placed = blocked.slice(), leaders = [];
+  const fsz = 11 * ks, h = 13 * ks, cw = 0.6 * fsz, pad = 5 * ks, rim = R - 6 * ks;
+  const dots = Object.entries(pos);
+  const warm = dots.filter(([, d]) => d[2] > 4.6);
+  const hits = (a, b, p = pad) => a[0] < b[0] + b[2] + p && b[0] < a[0] + a[2] + p && a[1] < b[1] + b[3] + p && b[1] < a[1] + a[3] + p;
+  const gapTo = (bx, cx, cy) => {
+    const nx = Math.max(bx[0], Math.min(cx, bx[0] + bx[2])), ny = Math.max(bx[1], Math.min(cy, bx[1] + bx[3]));
+    return Math.hypot(cx - nx, cy - ny);
+  };
+  const segHits = (x1, y1, x2, y2, cx, cy, r) => {
+    const vx = x2 - x1, vy = y2 - y1, t = Math.max(0, Math.min(1, ((cx - x1) * vx + (cy - y1) * vy) / (vx * vx + vy * vy || 1)));
+    return Math.hypot(x1 + t * vx - cx, y1 + t * vy - cy) < r;
+  };
+  const segBox = ([x1, y1, x2, y2], bx, p) => {
+    for (let i = 0; i <= 12; i++) {
+      const x = x1 + ((x2 - x1) * i) / 12, y = y1 + ((y2 - y1) * i) / 12;
+      if (x > bx[0] - p && x < bx[0] + bx[2] + p && y > bx[1] - p && y < bx[1] + bx[3] + p) return true;
+    }
+    return false;
+  };
+  const DIRS = [[1, 0], [-1, 0], [0.71, -0.71], [0.71, 0.71], [-0.71, -0.71], [-0.71, 0.71], [0, -1], [0, 1]];
+  for (const g of games) {
+    if (sc(g) < 55) break;
+    const p = pos[g.id];
+    if (!p) continue;
+    const [x, y, size] = p;
+    const name = `${g.away.short}\u2013${g.home.short}`, score = String(sc(g));
+    const w = (name.length + 1 + score.length) * cw;
+    let best = null;
+    [8, 18, 34].map((n) => size + n * Math.max(1, ks / 1.5)).forEach((d, far) => DIRS.forEach(([dx, dy], k) => {
+      const ax = x + dx * d, ay = y + dy * d;
+      const box = [dx > 0.3 ? ax : dx < -0.3 ? ax - w : ax - w / 2, dy > 0.3 ? ay : dy < -0.3 ? ay - h : ay - h / 2, w, h];
+      // inside the disc, clear of the rim
+      if ([[0, 0], [w, 0], [0, h], [w, h]].some(([ox, oy]) => Math.hypot(box[0] + ox, box[1] + oy) > rim)) return;
+      if (placed.some((b) => hits(box, b))) return;
+      if (leaders.some((sg) => segBox(sg, box, 2 * ks))) return;
+      const own = gapTo(box, x, y);
+      let cold = 0;
+      for (const [id, dot] of dots) {
+        if (id === g.id) continue;
+        const gap = gapTo(box, dot[0], dot[1]);
+        // close to its dot a name must be nearer that dot than any other warm one; further out the leader
+        // says which dot it belongs to, so it only needs clear space around the other warm dots
+        if (dot[2] > 4.6) { if (far ? gap < dot[2] + 4 * ks : gap < dot[2] + 1.5 || gap < own) return; }
+        else if (gap < dot[2] + 1.5) cold++;
+      }
+      const seg = far ? [x + dx * (size + 2.5), y + dy * (size + 2.5), x + dx * (d - 3), y + dy * (d - 3)] : null;
+      if (seg) {
+        // a leader must not run through another warm dot, a label or a name
+        if (warm.some(([id, [cx, cy, r]]) => id !== g.id && segHits(...seg, cx, cy, r + 1.5))) return;
+        if (placed.some((b) => segBox(seg, b, 1))) return;
+      }
+      const cost = far * 10 + k + cold * 3;
+      if (!best || cost < best.cost) best = { cost, box, seg };
+    }));
+    if (!best) break; // once one can't be placed cleanly, the rest stay in the tooltip
+    placed.push(best.box);
+    const { box, seg } = best;
+    if (seg) {
+      leaders.push(seg);
+      out.push(`<line class="blip-leader" x1="${f(seg[0])}" y1="${f(seg[1])}" x2="${f(seg[2])}" y2="${f(seg[3])}"/>`);
+    }
+    out.push(`<text class="blip-name" aria-hidden="true" x="${f(box[0])}" y="${f(box[1] + 10 * ks)}" style="font-size:${fsz.toFixed(1)}px">${esc(name)}<tspan class="blip-name-score" dx="${f(4 * ks)}">${score}</tspan></text>`);
+  }
+  return out;
 }
 
 /**

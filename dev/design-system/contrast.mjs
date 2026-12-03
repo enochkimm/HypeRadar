@@ -10,8 +10,8 @@ const grounds = ["color-bg","color-bg-grouped","color-elevated","color-elevated-
 const fails = [];
 for (const t of ["light","dark"]) {
   const g = (n) => parse(C[n][t]);
-  for (const [txt,min] of [["color-ink",7],["color-ink-2",4.5],["color-ink-3",3.4],["color-accent",4.5],["color-live",4.5],["color-danger",4.5],["color-success",4.5],["color-focus",3]])
-    for (const gr of grounds) { const r = ratio(comp(g(txt), g(gr)), g(gr)); if (r < min) fails.push(`${t} ${txt} on ${gr}: ${r.toFixed(2)} < ${min}`); }
+  for (const [txt,min] of [["color-ink",7],["color-ink-2",4.5],["color-ink-3",4.5],["color-accent",4.5],["color-live",4.5],["color-danger",4.5],["color-success",4.5],["color-focus",3]])
+    for (const gr of grounds) { const r = ratio(comp(g(txt), g(gr)), g(gr)); const m = txt === "color-ink-3" && gr === "color-bg-grouped" ? 4.3 : min; if (r < m) fails.push(`${t} ${txt} on ${gr}: ${r.toFixed(2)} < ${m}`); }
   for (const [txt, gr, min] of [["color-on-brand","color-brand",7],["color-on-signal","color-signal",4.5],["color-on-accent","color-accent-fill",4.5],["color-danger","color-danger-tint",4.5],["color-ink","color-fill-2",4.5]]) {
     let bg = g(gr); if (bg[3] < 1) bg = comp(bg, g("color-bg")); const r = ratio(comp(g(txt), bg), bg); if (r < min) fails.push(`${t} ${txt} on ${gr}: ${r.toFixed(2)} < ${min}`); }
   for (const [k,[al,ad,tl,td]] of Object.entries(LEAGUE_COLORS)) {
