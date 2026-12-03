@@ -16,7 +16,7 @@
 //   #g=<id>            v2 deep link: still opens the game, then rewrites to the new form
 
 import { BRAND, applyBrand, LEAGUES, leagueGlyph, heatStep } from "./brand.js";
-import { $, $$, esc, leagueBadge, leagueLabel as leagueLabelText, fmtWhen, fmtDay, fmtAgo, fmtCountdown, timeFmt, longDateFmt, heatFill } from "./util.js";
+import { $, $$, esc, leagueBadge, leagueLabel as leagueLabelText, fmtWhen, fmtDay, fmtAgo, fmtCountdown, timeFmt, longDateFmt } from "./util.js";
 import { renderRadar, bindRadar } from "./radar.js";
 
 // The italic serif accent (design system: .accent-serif): the last word of a headline, set in the serif.
@@ -400,11 +400,10 @@ function rowReason(g) {
 
 let methodTop = null;   // the top game, drawn as the example in "How it works"
 const recordOf = (s) => [s.rank ? `#${s.rank}` : "", s.record?.summary || ""].filter(Boolean).join(" · ");
-// The top game's score inside a ring that fills to the score in its heat colour (like an Activity ring).
-const scoreRing = (score, shown) => `<span class="ring-score" data-heat="${heatStep(score)}" style="--v:${Math.round(score)}">
-  <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52" pathLength="100" style="stroke:${heatFill(score)}"/></svg>
-  <span class="num">${shown}</span></span>`;
 const heatBar = (score) => `<span class="heat-bar" data-heat="${heatStep(score)}" style="--v:${Math.round(score)}" aria-hidden="true"><i></i></span>`;
+// The top game's score: a big numeral over the same heat underline the rundown rows use.
+// The numeral reserves its final width so the count-up from 0 doesn't reflow the card.
+const bigScore = (score, shown) => `<span class="big-score"><span class="num" style="min-width:${String(Math.round(score)).length}ch">${shown}</span>${heatBar(score)}</span>`;
 function renderTopPick(games) {
   const up = games.filter((g) => g.status.state !== "post");
   const el = $("#topPick");
@@ -423,7 +422,7 @@ function renderTopPick(games) {
       <p class="kicker">${kicker}</p>
       <div class="pick-card-main">
         <div class="teams">${team(top.away)}${team(top.home)}</div>
-        <div class="score">${scoreRing(top.score, calm() ? s0 : 0)}<span class="score-label">Hype score</span></div>
+        <div class="score">${bigScore(top.score, calm() ? s0 : 0)}</div>
       </div>
       ${why ? `<p class="why">${esc(why)}</p>` : ""}
       <p class="meta">${meta}</p>
@@ -440,17 +439,17 @@ function renderTopPick(games) {
       </button></li>`).join("")}
     </ol></div>` : ""}`;
   // count the score up when the card first scrolls into view (or straight away if it's on screen)
-  const num = el.querySelector(".score .num"), ring = el.querySelector(".ring-score");
+  const num = el.querySelector(".score .num"), big = el.querySelector(".big-score");
   if (num && !calm()) {
     const seen = el.dataset.counted === top.id;
-    if (seen) { num.textContent = s0; ring.classList.add("is-drawn"); return; }
+    if (seen) { num.textContent = s0; big.classList.add("is-drawn"); return; }
     el._io?.disconnect();
     const io = el._io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
-      io.disconnect(); el.dataset.counted = top.id; countUp(num, s0, 1200); ring.classList.add("is-drawn");
+      io.disconnect(); el.dataset.counted = top.id; countUp(num, s0, 900); big.classList.add("is-drawn");
     }, { rootMargin: "0px 0px -15% 0px" });
-    io.observe(ring);
-  } else ring?.classList.add("is-drawn");
+    io.observe(big);
+  } else big?.classList.add("is-drawn");
 }
 
 // ------------------------------------------------------------------ render: rundown
@@ -540,8 +539,11 @@ function renderMethod() {
   }).join("");
   const vis = $("#methodVisual");
   if (vis) vis.innerHTML = methodTop
-    ? `<div class="pentagon">${pentagon(methodTop)}</div><figcaption>How the top game, ${esc(methodTop.away.short)} at ${esc(methodTop.home.short)}, rates on each one.</figcaption>`
+    ? `${signalBars(methodTop)}<figcaption>How the top game, ${esc(methodTop.away.short)} at ${esc(methodTop.home.short)}, rates on each one.</figcaption>`
     : "";
+  const bars = vis?.querySelector(".sig-bars");
+  vis?._io?.disconnect();
+  if (vis?.dataset.drawn) bars?.classList.add("is-drawn"); else if (vis) vis._io = drawWhenSeen(bars, () => { vis.dataset.drawn = "1"; });
 }
 // the header gets its hairline once the page has scrolled
 {
@@ -593,23 +595,21 @@ function render({ intro = false, animateRows = false } = {}) {
 
 // ------------------------------------------------------------------ detail sheet
 
-function pentagon(g) {
-  const R = 70, cx = 130, cy = 108;
-  const pts = (scale) => SIGNALS.map((s, i) => {
-    const a = -Math.PI / 2 + (i * 2 * Math.PI) / SIGNALS.length;
-    const v = typeof scale === "number" ? scale : Math.max(0.04, g.signals[s.key] || 0);
-    return [cx + R * v * Math.cos(a), cy + R * v * Math.sin(a), a, s];
-  });
-  const poly = (p) => p.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-  const grid = [0.33, 0.66, 1].map((v) => `<polygon class="grid${v === 1 ? " outer" : ""}" points="${poly(pts(v))}"/>`).join("");
-  const axes = pts(1).map(([x, y]) => `<line class="axis" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`).join("");
-  const vertices = pts().map(([x, y, , s]) => `<circle class="vertex" data-sig="${s.key}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4"/>`).join("");
-  const labels = pts(1.3).map(([x, y, a, s]) => {
-    const anchor = Math.abs(Math.cos(a)) < 0.3 ? "middle" : Math.cos(a) > 0 ? "start" : "end";
-    return `<text class="lbl" x="${x.toFixed(1)}" y="${(y - 2).toFixed(1)}" text-anchor="${anchor}">${s.label}</text>
-            <text class="val" x="${x.toFixed(1)}" y="${(y + 13).toFixed(1)}" text-anchor="${anchor}">${Math.round(g.signals[s.key] * 100)}</text>`;
-  }).join("");
-  return `<svg viewBox="0 0 260 216" role="img" aria-label="Signal breakdown: ${SIGNALS.map((s) => `${s.label} ${Math.round(g.signals[s.key] * 100)}`).join(", ")}">${grid}${axes}<polygon class="shape" points="${poly(pts())}"/>${vertices}${labels}</svg>`;
+// Each signal as a row: name, a heat bar filled to the value, the value. Same order every game, so games compare.
+function signalBars(g) {
+  return `<ul class="sig-bars">${SIGNALS.map((s, i) => {
+    const v = Math.round((g.signals[s.key] || 0) * 100);
+    return `<li style="--i:${i}"><span class="sig-name">${s.label}</span>${heatBar(v)}<span class="sig-val num">${v}</span></li>`;
+  }).join("")}</ul>`;
+}
+// Bars grow in once, when they first come into view (straight away under reduced motion).
+function drawWhenSeen(el, done) {
+  if (!el || el.classList.contains("is-drawn")) return;
+  const draw = () => { el.classList.add("is-drawn"); done?.(); };
+  if (calm()) { draw(); return; }
+  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); draw(); } }, { rootMargin: "0px 0px -10% 0px" });
+  io.observe(el);
+  return io;
 }
 
 function spark(values) {
@@ -656,6 +656,7 @@ function openDetail(id, { updateUrl = true } = {}) {
   const status = live ? `<span class="live-badge">Live · ${esc(g.status.detail)}</span>` : done ? `<b>${esc(g.status.detail || "Final")}</b>` : `<b>${esc(fmtWhen(s))}</b><span>${esc(fmtCountdown(s) || "")}</span>`;
   const savedOn = state.savedGames.has(g.id);
   const sc = Math.round(g.score);
+  const kickName = g.eventName || (lg.name && lg.name !== leagueLabelText(g.league) ? lg.name : "");
 
   dlg.dataset.id = id;
   dlg.style.setProperty("--away-c", ac);
@@ -664,14 +665,14 @@ function openDetail(id, { updateUrl = true } = {}) {
   dlg.innerHTML = `
     <div class="sheet-grabber" aria-hidden="true"></div>
     <div class="sheet-head">
-      <div class="d-kicker">${badge(g.league)}<span>${esc(g.eventName || lg.name)}</span></div>
+      <div class="d-kicker">${badge(g.league)}${kickName ? `<span>${esc(kickName)}</span>` : ""}</div>
       <button class="icon-btn is-filled" type="button" data-close aria-label="Close">${ICON.close}</button>
     </div>
     <div class="d-band" aria-hidden="true"></div>
     <h2 class="sr-only" id="detailTitle" tabindex="-1" data-autofocus autofocus>${esc(`${g.away.name} at ${g.home.name}`)}</h2>
     <div class="d-hero">
       <div class="d-teams">${team("away", "h3")}${team("home", "h3")}</div>
-      <div class="d-score" data-heat="${heatStep(g.score)}" style="--v:${g.score}" role="img" aria-label="Hype score ${sc} out of 100"><span class="num">${sc}</span><small>hype</small></div>
+      <div class="d-score" role="img" aria-label="Hype score ${sc} out of 100"><span class="num">${sc}</span>${heatBar(g.score)}</div>
     </div>
     <p class="d-status">${status}</p>
     <div class="d-body">
@@ -685,7 +686,7 @@ function openDetail(id, { updateUrl = true } = {}) {
         ${g.news?.headlines?.length ? `<section class="d-section"><h4>${relatedTo(g, 1).length ? "More headlines" : "In the news"}</h4><ul class="inset-list heads">${g.news.headlines.map((h) => `<li><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.title)}</a><span>${esc(h.source)}${h.published ? ` · ${esc(fmtAgo(Date.parse(h.published)))}` : ""}</span></li>`).join("")}</ul></section>` : ""}
       </div>
       <div class="d-col">
-        <section class="d-section"><h4>Signal breakdown</h4><div class="d-card pentagon">${pentagon(g)}</div></section>
+        <section class="d-section"><h4>The five signals</h4><div class="d-card">${signalBars(g)}</div></section>
         ${["away", "home"].some((k) => g[k].wiki) ? `<section class="d-section"><h4>Searches, last 14 days</h4><div class="d-card">${["away", "home"].map((k) => g[k].wiki ? `<div class="spark-row"><span>${esc(g[k].short)}: ${g[k].wiki.week.toLocaleString()} views this week</span><span class="surge${g[k].wiki.surge >= 1.5 ? " is-hot" : ""}">${g[k].wiki.surge.toFixed(1)}×</span>${spark(g[k].wiki.spark)}</div>` : "").join("")}</div></section>` : ""}
       </div>
     </div>
@@ -696,6 +697,7 @@ function openDetail(id, { updateUrl = true } = {}) {
       <button class="icon-btn is-filled" type="button" data-copy="${esc(g.id)}" aria-label="Copy link to this game">${ICON.link}</button>
     </div>`;
   if (!dlg.open) { dlg.showModal(); dlg.scrollTop = 0; }
+  drawWhenSeen(dlg.querySelector(".d-score")); drawWhenSeen(dlg.querySelector(".sig-bars"));
   if (updateUrl) setRoute(routeHash([...state.leagues], id));
   return true;
 }

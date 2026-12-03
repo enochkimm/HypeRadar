@@ -75,7 +75,10 @@ export function fmtAgo(ms, now = Date.now()) {
   if (m < 2) return "just now";
   if (m < 60) return `${m} minutes ago`;
   const h = Math.round(m / 60);
-  return h === 1 ? "an hour ago" : h < 24 ? `${h} hours ago` : `${Math.round(h / 24)} days ago`;
+  if (h === 1) return "an hour ago";
+  if (h < 24) return `${h} hours ago`;
+  const d = Math.round(h / 24);
+  return d === 1 ? "yesterday" : `${d} days ago`;
 }
 /** Compact form for story ages: "12m ago", "3h ago", "yesterday", "Nov 24". */
 export function fmtAgoShort(ms, now = Date.now()) {
