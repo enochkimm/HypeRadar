@@ -314,6 +314,16 @@ function renderCtaBar(n, live, win) {
     : `Next ${esc(win)}`;
 }
 
+// The floating bar waits until the sport tabs have scrolled into the top third of the screen, so on the first screen it
+// never sits on top of them. Opacity and transform only, so nothing moves.
+{
+  const bar = $("#ctaBar"), tabs = $("#leagueChips");
+  // The observed area runs far above the screen, so a jump (anchor link, restored scroll) past the tabs still counts.
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => bar.classList.toggle("is-up", e.isIntersecting), { rootMargin: "100000px 0px -65% 0px", threshold: 0 }).observe(tabs);
+  } else bar.classList.add("is-up");
+}
+
 // Sections fade up as they scroll into view (once). Off under reduced motion.
 {
   const els = $$("[data-reveal]");
@@ -342,20 +352,17 @@ function renderHero(games) {
   renderCtaBar(n, live, win);
   if (one) {
     const name = leagueName(one), hasAny = state.data.leagueMap[one]?.count;
-    $("#heroEyebrow").textContent = name;
-    $("#heroTitle").textContent = "The biggest games coming up.";
+    $("#heroTitle").textContent = `${name}, ranked by hype.`;
     $("#lede").textContent = !hasAny
       ? `No ${name} games are on the schedule right now. They'll show up here as soon as ESPN lists them.`
       : n || live
-        ? `${n} game${n === 1 ? "" : "s"} in the next ${win}${liveText}, ranked by hype.`
+        ? `${n} game${n === 1 ? "" : "s"} in the next ${win}${liveText}.`
         : `Nothing in the next ${win}. Try a longer window in the rundown.`;
     document.title = `${name} · ${BRAND.name}`;
   } else {
     if (sports.length) {
-      $("#heroEyebrow").textContent = sports.map(leagueName).join(" and ");
-      $("#heroTitle").textContent = "The biggest games coming up.";
+      $("#heroTitle").textContent = `${sports.map(leagueName).join(" and ")}, ranked by hype.`;
     } else {
-      $("#heroEyebrow").textContent = BRAND.name;
       $("#heroTitle").innerHTML = accentLast(BRAND.tagline);
     }
     const leagueCount = state.data.leagues.filter((l) => l.count).length;

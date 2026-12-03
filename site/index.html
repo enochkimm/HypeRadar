@@ -55,7 +55,6 @@
   <main>
     <section class="hero" id="hero" aria-labelledby="heroTitle">
       <div class="hero-copy">
-        <p class="hero-eyebrow" id="heroEyebrow">Circled</p>
         <h1 class="t-hero" id="heroTitle">The games worth <em class="accent-serif">circling</em>.</h1>
         <p class="t-lede" id="lede">Every game in the next two weeks, ranked by hype.</p>
         <p class="hero-meta"><span class="freshness" id="freshness" aria-live="polite">Loading…</span><span class="sep" aria-hidden="true"></span><button class="text-link" type="button" data-open-tune>Tune the score</button></p>
@@ -69,25 +68,22 @@
           if (!name) return;
           var $ = function (id) { return document.getElementById(id); }, b = document.body;
           b.setAttribute("data-view", "sport"); b.setAttribute("data-lg", k);
-          $("heroEyebrow").textContent = name;
-          $("heroTitle").textContent = "The biggest games coming up.";
-          $("lede").textContent = "Loading the next " + name + " games, ranked by hype.";
+          $("heroTitle").textContent = name + ", ranked by hype.";
+          $("lede").textContent = "Loading the next " + name + " games.";
         })();
       </script>
     </section>
 
     <!-- The showcase: a full-width dark band with the radar as the centrepiece, the sport tabs above it and a
-         floating bar that holds the main action. -->
+         floating bar that holds the main action (it rises in once the tabs have scrolled up, so it never covers them). -->
     <section class="showcase" id="radarSection" aria-labelledby="radarTitle">
       <div class="showcase-inner">
-        <header class="showcase-head" data-reveal>
-          <h2 class="t-title1" id="radarTitle">The week at a glance.</h2>
-          <p class="section-sub">Closer to the centre starts sooner. Bigger, brighter dots have more hype.</p>
-        </header>
+        <h2 class="sr-only" id="radarTitle">The week at a glance.</h2>
         <nav class="sport-switcher" id="leagueChips" aria-label="Choose a sport"></nav>
         <figure class="radar-stage">
           <div class="radar" id="radar" role="group" aria-label="Radar of upcoming games"></div>
           <div class="tip" id="tip" role="tooltip" hidden></div>
+          <figcaption class="radar-caption">Closer to the centre starts sooner. Bigger, brighter dots have more hype.</figcaption>
         </figure>
         <div class="cta-bar" id="ctaBar">
           <p class="cta-text"><b id="ctaCount">Loading games…</b><span id="ctaSub">Next 7 days</span></p>
