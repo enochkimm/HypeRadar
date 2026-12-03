@@ -2,6 +2,49 @@
 
 Newest first.
 
+## Run 15 (last of the series), Dec 3 2:56 PM ET (commits 7216b51, 24a08e4)
+
+What changed (critique item 2; run 14's best next move 2, run 13's move 3, run 12's move 3; research: Apple HIG
+"Toolbars", Baymard "Essential Sort Types", Ryo Lu's YC website roast):
+- Rundown controls are one line of text in the section header: "Rundown · 204 games, 4 live now" on the left, then
+  "Next 7 days ⌄" and "By hype ⌄" (native selects styled as text: `.menu-field` in components.css, `field-sizing:
+  content` so the width follows the choice), a plain search (`.search-field.is-plain`: glass + "Search teams", no
+  fill, hairline underline on hover/focus, 2px focus underline on keyboard focus) and the two checkboxes. Three groups,
+  no backgrounds, no tint. Below 1200px the controls wrap under the title; on phones menus, then checks, then search
+  (`.toolbar::after` line break + `order`). Phone controls went from ~275px to ~130px.
+- The pill segmented controls are gone from the site: `#windowSeg`/`#sortSeg`, `setSegmented`, the data-hours /
+  data-sort click branches and the radiogroup arrow-key handler were removed from app.js. `.segmented` CSS stays in
+  components.css (unused on the site now).
+- The all-sports lede follows the window: "Every game in the next 7 days, ranked by hype." (static HTML matches the
+  default, so no shift). Fixes the "two weeks" vs 7 days mismatch.
+- Style guide (site/design.html) rewritten for the current system: six rules as a hairline list, warm neutral swatches
+  plus accent/status/heat-text, the heat scale, the current type ramp, a radar rules table on a black band, and live
+  components (buttons, sport tabs, rundown controls, hairline game rows, sheet, toast, states, news). Dropped the v3
+  cobalt/yellow copy, sport identity tiles, chips, reason pills, top-pick card, game cards, the serif accent and the
+  fake hero radar. The theme switch is a text menu too. Rules are static HTML (rendering them from JS caused CLS 0.5).
+- Design system artifact (Circled, Design System type) synced to v4: tokens.json colours/type/layout from
+  site/tokens.css (+ heat-text-3/4, serif and accent-scale removed, legacy brand/signal tokens marked legacy),
+  bundle.css = site/components.css, new README brand book, updated GameRow, SportSwitcher (text tabs), SearchField
+  (plain), HeatMeter, Button and Cover previews, new MenuField; removed TopPickCard, GameCard, Chip, ReasonPill,
+  SegmentedControl.
+- Checks: QA 0 issues at 1440/820/375 (both commits), acceptance passes (no rule changes), 21 tests, contrast passes.
+  No motion changed. Pages build and deploy green for both commits.
+- Critic gate: SHIP on round one. Its nit (search text only ~116px wide) fixed before shipping (padding-right 32px).
+  Non-blocking: picking "Next 14 days" widens the menu ~7px and nudges the controls beside it (user-initiated).
+
+What the critic still flags (critique.md): 40-row wall with no lead treatment and 185px phone rows, filler reasons (1);
+news card grid (3); radar labels detached/colliding and none on phones, league naming drift (4); sweep bloom and
+off-screen animations (5); empty black either side of the disc, tabs off the column (6); Tune sheet presets, thumbs
+and a 343px mobile width (7); game sheet balance and "Searches" label (8); accordion + floating chart (9); template
+footer (10); live block a third layout (11); hero meta far right (12).
+
+Best next moves (for whoever picks this up after the series):
+1. Rundown hierarchy (item 1): a lead treatment for 75+, 64px desktop / ~80px phone rows, the reason under the
+   matchup, 15–20 rows before "Show more". Biggest remaining "generated table" tell.
+2. News (item 3): one text-first list of 6–8 headlines tied to the top games, full headlines, small thumb right.
+3. Band readout and ledger (items 4, 6): top three as a numbered ledger beside the disc (under it on phones), numerals
+   at the dots, linked on hover; pause radar animations off-screen (IntersectionObserver) while there.
+
 ## Run 14, Dec 3 1:57 PM ET (commit 74cde9e)
 
 What changed (critique items 2 and 4; run 13's critique item 6 and best next moves 1, in part, and 2; research:
