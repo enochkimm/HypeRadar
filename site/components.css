@@ -266,11 +266,11 @@ img.team-mark { object-fit: contain; background: transparent; padding: 0; border
 .check:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 
 /* ---------------------------------------------------------------- game row (the rundown)
-   Columns: hype | matchup | when + where | why | save. Names never truncate: they wrap. */
+   Columns: hype | matchup | when + where | one reason | save. Names never truncate: they wrap. */
 .game-row {
   position: relative; display: grid; align-items: center; gap: var(--space-2) var(--space-6);
   grid-template-columns: 64px minmax(180px, 1.2fr) minmax(140px, .8fr) minmax(0, 1.2fr) var(--hit-min);
-  padding: var(--space-5) var(--space-3); border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-3); border-radius: var(--radius-md);
   transition: background-color var(--dur-fast) var(--ease-standard);
   cursor: pointer;
 }

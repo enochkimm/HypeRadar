@@ -365,8 +365,7 @@ function renderHero(games) {
     } else {
       $("#heroTitle").innerHTML = accentLast(BRAND.tagline);
     }
-    const leagueCount = state.data.leagues.filter((l) => l.count).length;
-    $("#lede").textContent = `Every game in the next two weeks across ${leagueCount} leagues, ranked by hype.`;
+    $("#lede").textContent = `Every game in the next two weeks across ${state.data.leagues.length} leagues, ranked by hype.`;
     document.title = `${BRAND.name}: ${BRAND.tagline.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}`;
   }
 }
@@ -382,6 +381,22 @@ function renderFreshness() {
 // ------------------------------------------------------------------ render: top pick
 
 const reasonsFor = (g, n = 3) => (g.reasons || []).slice(0, n);
+// One plain reason for a rundown row. The row already shows ranks, records, the network and the event name, so a
+// reason that only repeats one of those is skipped, along with sponsor prefixes and "(…)" tails.
+function rowReason(g) {
+  const ev = (g.eventName || "").toLowerCase();
+  for (const r of g.reasons || []) {
+    if (r.signal === "spotlight") continue;                      // TV and time slot are in the row already
+    if (/^(top-25 clash|two winning sides)|ranked team in action$/i.test(r.text)) continue;  // ranks and records are too
+    const t = r.text.split(/\s+-\s+/).slice(0, 2).join(" ")
+      .replace(/^(Edward Jones|Dr Pepper|Allstate|Capital One|Goodyear|Vrbo|Cheez-It|Discover|Baldwin|Cricket)\s+/, "")
+      .replace(/^(.+) searches up ([\d.]+×) on Wikipedia$/, "$1 Wikipedia views up $2")
+      .replace(/\s*\([^)]*\)\s*$/, "").trim();
+    if (!t || (ev && (ev.includes(t.toLowerCase()) || t.toLowerCase().includes(ev)))) continue;
+    return t;
+  }
+  return "";
+}
 
 let methodTop = null;   // the top game, drawn as the example in "How it works"
 const recordOf = (s) => [s.rank ? `#${s.rank}` : "", s.record?.summary || ""].filter(Boolean).join(" · ");
@@ -447,17 +462,16 @@ function sideRow(g, s, which) {
   return `<div class="side${lost ? " lost" : ""}">${teamMark(s)}<span class="nm">${esc(s.short || s.name)}</span>${s.rank ? `<span class="rk">#${s.rank}</span>` : ""}<span class="rec">${esc(s.record?.summary || "")}</span>${g.status.state !== "pre" && s.score != null ? `<span class="sc">${esc(s.score)}</span>` : ""}</div>`;
 }
 
-function gameRow(g, rank, i) {
+function gameRow(g, i) {
   const showBadge = !viewSport();
   const tv = g.broadcasts?.length ? g.broadcasts.slice(0, 2).join(", ") : "";
   const s = Math.round(g.score);
   const on = state.savedGames.has(g.id);
   return `<li class="game-row${isMine(g) ? " is-fav" : ""}" data-lg="${esc(g.league)}" data-open="${esc(g.id)}" style="--i:${Math.min(i, 24)}">
-    <span class="rank num" aria-hidden="true">${rank ?? ""}</span>
     <div class="hype"><span class="num">${s}</span>${heatBar(g.score)}</div>
     <a class="matchup" href="${routeHash([...state.leagues], g.id)}" aria-label="${esc(`${g.away.name} at ${g.home.name}, hype ${s}`)}">${sideRow(g, g.away, "away")}${sideRow(g, g.home, "home")}</a>
     <div class="game-meta">${showBadge ? badge(g.league) : ""}${statusLine(g)}${tv ? `<span>${esc(tv)}</span>` : ""}${g.eventName ? `<span class="event">${esc(g.eventName)}</span>` : ""}</div>
-    <p class="game-why">${esc(reasonsFor(g, 3).map((r) => r.text).join(" · "))}</p>
+    <p class="game-why">${esc(rowReason(g))}</p>
     <button class="icon-btn" type="button" data-save="${esc(g.id)}" aria-pressed="${on}" aria-label="${on ? "Remove from my games" : "Save to my games"}">${ICON.star}</button>
   </li>`;
 }
@@ -504,10 +518,10 @@ function renderList(games, animate) {
       const d = fmtDay(startMs(g));
       const head = d !== day ? `<li class="day-head">${esc(d)}</li>` : "";
       day = d;
-      return head + gameRow(g, null, i);
+      return head + gameRow(g, i);
     }).join("");
   } else {
-    list.innerHTML = shown.map((g, i) => gameRow(g, i + 1, i)).join("");
+    list.innerHTML = shown.map((g, i) => gameRow(g, i)).join("");
   }
   $("#more").hidden = games.length <= state.shown;
   $("#more").textContent = `Show ${Math.min(PAGE, games.length - state.shown)} more games`;

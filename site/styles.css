@@ -281,8 +281,8 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 }
 
 .games { list-style: none; margin: 0; padding: 0; }
-.games .game-row { grid-template-columns: 28px 64px minmax(180px, 1.2fr) minmax(140px, .8fr) minmax(0, 1.2fr) var(--hit-min); }
-.games .game-row .rank { align-self: center; text-align: right; color: var(--color-ink-3); font-size: var(--type-footnote-size); font-weight: 400; }
+/* No rank column: the order is the ranking (the list is an <ol>), and the score sits first. */
+.games .game-row .icon-btn { grid-column: -2 / -1; grid-row: 1; }  /* stays in its column when a row has no reason */
 .games .matchup { color: inherit; text-decoration: none; border-radius: var(--radius-xs); }
 .games .matchup:hover .nm { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .games .game-meta .event { color: var(--color-ink-2); font-weight: var(--weight-medium); }
@@ -290,12 +290,10 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 .games .game-row { animation: fade-rise 250ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 12ms); }
 .games.no-anim .game-row { animation: none; }
 @media (max-width: 1023px) {
-  .games .game-row { grid-template-columns: 28px 56px minmax(0, 1fr) minmax(120px, auto) var(--hit-min); }
-  .games .game-row .game-why { grid-column: 3 / -1; grid-row: 2; }
+  .games .game-row .game-why { grid-column: 2 / -1; grid-row: 2; }
 }
 @media (max-width: 767px) {
   .games .game-row { grid-template-columns: 52px minmax(0, 1fr) var(--hit-min); }
-  .games .game-row .rank { display: none; }
   .games .game-row .game-meta { grid-column: 2 / 3; grid-row: 2; }
   .games .game-row .game-why { grid-column: 2 / -1; grid-row: 3; }
   .games .game-row .icon-btn { grid-column: 3; grid-row: 1; }

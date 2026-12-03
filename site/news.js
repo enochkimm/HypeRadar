@@ -7,7 +7,7 @@
 // out to the source. Article bodies are never fetched or shown.
 //
 // Where it renders
-//   #sportPanel (between the hero and the rundown), driven by app.js's "circled:view" event:
+//   #sportPanel (after the rundown, before How it works), driven by app.js's "circled:view" event:
 //     all sports  -> "Latest news": one row of stories per sport, each card with a grey meta line
 //     one sport   -> lead story + latest list, then a story grid
 //   game sheet   -> relatedTo(game) returns stories that tag either team (or fighter)
