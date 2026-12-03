@@ -2,6 +2,37 @@
 
 Newest first. One entry per source: link, what it argues, what we took (or rejected) and why.
 
+## Run 10 (Dec 3, 10 AM)
+
+- Apple, "The Details of UI Typography", WWDC20 session 10175, https://developer.apple.com/videos/play/wwdc2020/10175/ .
+  Tracking is tied to point size: "When type becomes smaller, letters tend to need more space between them", but
+  "there is such a thing as too much tracking", and custom tracking "should be size specific". Emphasis by weight at
+  the same size ("emphasized" styles), not by caps. Took: league tags are 12px medium with no caps transform or added
+  tracking (run 10); the base letter-spacing now uses the small-text value so 13px text stops inheriting 17px tracking.
+- Apple HIG, "Typography", https://developer.apple.com/design/human-interface-guidelines/typography . SF tracking table:
+  11pt +0.06pt, 12pt 0, 13pt −0.08pt; even 6pt only reaches about +0.04em. Our old eyebrow was +0.06em at 11px,
+  uppercase. Took: 0em at 12px; caption and footnote styles as the model (Footnote 13/18, Caption 1 12/16).
+- Vercel, "Geist Colors", https://vercel.com/geist/colors . The grey scale has exactly two text steps: 900 "Secondary
+  text and icons" and 1000 "Primary text and icons"; lower steps are backgrounds and borders. Took: light-mode ink-3
+  (#707075) merged into ink-2 (#6E6E73), one secondary grey (run 10). Dark keeps Apple's two steps for now.
+- Peter Hilton, "Dark grey text", Apr 2022, https://hilton.org.uk/blog/dark-grey-text . Grey text fails in real
+  conditions (privacy filter, sunny café); "Inexperienced designers tend to make the mistake of designing for their own
+  experience." Noted for a later pass: put scanned info (times, teams) in full ink; times already are.
+- Apple HIG, "Lists and tables", https://developer.apple.com/design/human-interface-guidelines/lists-and-tables .
+  "Keep item text succinct"; groups separated by headers and space, not boxes; long lists show "the most relevant items
+  and a way to view more". Took: one metadata line per row under the time ("CFB · ABC", run 10). Next: day headers in
+  By time and a shorter default list.
+- Jakob Nielsen, "Progressive Disclosure", NN/g, Dec 2006, https://nngroup.com/articles/progressive-disclosure/ . One
+  disclosure level, a clearly labelled "more" control, never two routes to the same secondary content. Kept for the
+  rundown-length move (show 15, "Show 25 more").
+- Jim Nielsen, "The AI Aesthetic", Jul 2026, https://blog.jim-nielsen.com/2026/ai-aesthetic/ , and its HN thread,
+  https://news.ycombinator.com/item?id=49117099 . Commenters name "tiny capitalized monospaced micro-type everywhere",
+  one-sided borders and busy-ness as tells. Took: the uppercase micro-labels are gone from rows, the live strip, the
+  top-game kicker and the radar sectors (run 10).
+- Skipped: Matt Ström-Awn "UI Density" (only an excerpt reachable; revisit), HN svelte mirror of "every vibe-coded site
+  is the same" (no type content), Built In "AI Makes Bad Design Look Good Enough" (no fixes), Refactoring UI tips
+  (fetch blocked; worth reading by hand), data-table listicles (SEO).
+
 ## Run 9 (Dec 3, 9 AM)
 
 - Apple HIG, "Dark Mode", https://developer.apple.com/design/human-interface-guidelines/dark-mode . Dark mode uses

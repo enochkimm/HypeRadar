@@ -2,6 +2,41 @@
 
 Newest first.
 
+## Run 10, Dec 3 9:57 AM ET (commit c8c70ac)
+
+What changed (critique item 7 and part of 3; run 9's best next move 1; research: WWDC20 "Details of UI Typography",
+HIG Typography tracking table, Geist's two text greys, Jim Nielsen's "AI Aesthetic" thread, HIG Lists and tables):
+- No more tracked all-caps micro-labels. `t-eyebrow` is 12px medium, 0em, no `text-transform` (was 11px, +0.06em,
+  uppercase). That covers league tags, the live strip's league column, the top-game kicker ("CFB · Top game · …") and
+  the radar sector labels (semibold 11px, no caps). Acronyms stay caps because that's how they're written.
+- League short forms as the league writes them: "LaLiga" and "Serie A" (were "LIGA", "SERIE") in brand.js. The game
+  sheet header shows the display name once ("College Football", was "CFB College Football").
+- One secondary grey in light: `color-ink-3` #707075 → #6E6E73 (same as ink-2). Dark keeps #A1A1A6 / #8E8E93.
+- Inherited tracking fix: `.ds-base` letter-spacing is now the footnote value. em tracking inherits as a fixed length,
+  so every 13px element that only set a font-size had been inheriting 17px's −0.022em (about −0.03em).
+- Rundown rows: time on top, then one quiet "CFB · ABC" line (`.meta-sub`), instead of league / time / network stacked.
+  On phones the sub-line always takes its own line so every row has the same rhythm. Style guide sample row updated.
+- Live strip league column 44 → 52px (46px on phones) to fit "Serie A".
+- Checks: QA 0 issues at 1440/820/375, acceptance passes (no rule changes), 21 tests, contrast passes. No motion
+  touched.
+- Critic gate: FIX on round one (phone rows where "NCAAB · ESPN" sat beside the time), fixed with `flex-basis: 100%`.
+
+What the critic still flags (critique.md): radar is 139 identical grey specks with 21 hot dots clumped in one corner,
+caption untrue for most dots (1); below the band nothing moves and heat is only 3px dashes (2); 40 identical ~96px rows,
+3,950px (3); rundown header pill pile (4); disc ~410px and caption below the fold at 1440x900, tabs wider than the
+column (5); pipeline copy, repeated notes (6); NCAAB/EPL vs "College Hoops"/"Premier League" still two names (7, part);
+lead block half-empty and top game shown four times (8); game sheet dossier (9); same-template sections below (10);
+radar collisions, live rings stacked in a column (11); dark band edges (12).
+
+Best next moves:
+1. Radar dots (item 1): one continuous size scale for every game (about 3–11px by score) so "bigger means more hype"
+   is true for the grey ones too, and spread the hot CFB clump; halo and ping on No. 1 only. Keep cold dots grey (run
+   6's Muth reasoning) unless the critic gate prefers a dim heat tint.
+2. Rundown length and rows (item 3, still): show 15 rows with one "Show 25 more" (NN/g: one level, labelled), day
+   headers in By time, start at No. 2 while the lead block shows.
+3. Toolbar (item 4): range as plain text like the sport tabs, search behind an icon, My teams/Show finished in one
+   text menu. Linear's "structure felt not seen" and Butler's subtraction both point here.
+
 ## Run 9, Dec 3 8:57 AM ET (commit dbce5ad)
 
 What changed (critique items 2, 6 and 7, part of 1; run 8's best next move 1; research: Roselli on floating CTAs,
