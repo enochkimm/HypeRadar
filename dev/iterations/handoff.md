@@ -2,6 +2,45 @@
 
 Newest first.
 
+## Run 12, Dec 3 11:56 AM ET (commit cace813)
+
+What changed (critique item 1, part of 10; run 11's best next move 1; research: Rauno on the Vercel homepage, Mobbin's
+homepage write-up, Muth on text in charts):
+- The hero is a quiet, left-aligned label instead of a centred 64px SaaS hero: `t-hero` is now 36–44px
+  (`clamp(2.25rem, 1.9rem + 1vw, 2.75rem)`, 1.08, −0.022em; tokens.mjs + regenerated tokens.css), the lede (17px grey,
+  60ch) sits under it, and "Updated · Tune the score" sits on the lede's baseline at the right (≥768px; stacked
+  under the lede on phones). Hero is ~140px at 1440 (was 256px) and the band starts at y≈206 (was 308).
+- The lede no longer says "across 13 leagues" (only 10 show in the sample): "Every game in the next two weeks, ranked
+  by hype." Same string as the static HTML, so no shift. The og/twitter descriptions, footer and README still say 13
+  leagues (that's the number tracked; left alone).
+- Radar fits the first screen: at ≥768px the stage is 624:568 instead of square, and radar.js reads the stage's
+  aspect ratio for the viewBox height (`H`), so the top and bottom only keep one label line of margin while the sides
+  still hold the league names. Sweep div sizing follows (separate width/height %). New size rule:
+  `clamp(540px, (100svh - 318px) / .9103, 760px)`. At 1440x900 the disc is 484px (was 408) and the whole radar,
+  NHL label included, ends at y≈853; at 1920x1080 the disc is 575px. Band top padding 32→24, tabs-to-radar gap 24→16,
+  hero top padding 40→32, band margin 40→32.
+- At ≥1200px the key ("Closer to the centre starts sooner…") sits beside the disc, bottom-left, left-aligned 21ch,
+  like a chart note (Muth). Below 1200px it stays centred under the disc.
+- Checks: QA 0 issues at 1440/820/375 (cls ≤0.001), acceptance passes (no rule changes), 21 tests, contrast passes.
+  No new animation (the sweep is only resized), so no throttled fps run. Pages build and deploy green.
+- Critic gate: SHIP on round one, with one polish item (meta 3–4px below the lede's baseline) fixed before shipping
+  (`align-self: last baseline` on both).
+
+What the critic still flags (critique.md): live games piled within 40px of the centre (2); top game shown twice, empty
+right half of the block (3); pipeline copy (4); rundown controls a pile of chips (5); 96px rows, empty reason column,
+40 star outlines (6); row hover card overhangs the dividers and underlines names (7); template news portal (8); game
+sheet first screen (9); league names CFB/NCAAB/EPL vs tab names (10); tab strip 1360px wide vs the 1080 column, ring
+labels on dots and the "Texas Tech–Utah 82" callout (11); footer, dark header seam (12).
+
+Best next moves:
+1. Radar labels and names (items 10, 11): sector labels use the tab names (College Football fits at 12px outside the
+   ring now that the stage is bigger), ring labels at ~40% and moved out of the 12 o'clock line or off game labels,
+   tab strip and its rule on the 1080 column with an edge fade on phones.
+2. Live dots (item 2): `LIVE_R` is R*0.13 (~31px at 1440); push it to ~0.2 and fan live games by angle so the four
+   rings stop overlapping each other and the hub.
+3. Rundown toolbar (item 5): "By hype ⌄" pull-down (HIG), range as plain text like the sport tabs, search behind an
+   icon, My teams a text toggle. Then row hover inset to the dividers without the underline (item 7, cheap).
+
 ## Run 11, Dec 3 10:56 AM ET (commit 32dba40)
 
 What changed (critique item 1, also run 10's item 2; research: IEEE VIS 2024 "Visual Aids on Reading Numeric Data
