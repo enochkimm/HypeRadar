@@ -2,6 +2,41 @@
 
 Newest first. One entry per source: link, what it argues, what we took (or rejected) and why.
 
+## Run 4 (Dec 3, 4 AM)
+
+- David Bushell, "Death to Scroll Fade", Jan 2026, https://dbushell.com/2026/01/09/death-to-scroll-fade/ , read via the
+  HN thread https://hn.nuxt.dev/item/47426932 (412 points; the article itself was blocked). Fade-on-scroll slows
+  skimming, breaks scrolling back up, ignores reduced motion, and now reads as a template tell; defenders only
+  accept 100–300ms fades on headings. Took: removed `data-reveal` from every content section (run 4).
+- Aurora Harley, "Scroll-Triggered Text Animations Delay Users", NN/g, 2017,
+  https://www.nngroup.com/articles/scroll-animations/ . In testing, reveals made people wait like a slow page; if used
+  at all, only on secondary content and only on the first pass. Took: task content (rundown, news, How it works) gets no
+  reveal; only the hero copy rises once on load.
+- Boone, "Live Scores App Design: A Sports Home Screen Redesign", Nov 2026,
+  https://brainy.ink/paper/live-scores-app-design . Organise by time first (Yesterday/Today/Tomorrow), leagues as group
+  headers so they aren't repeated per row, live shown once with red reserved for live minute and score, ~56px one-line
+  rows with scores in a fixed column. Took: confirms cutting filler from rows. Next: day groups in time sort, league
+  once per group, live group at the top.
+- Dr. Drang, "A tardy assessment of the Apple Sports app", Apr 2024,
+  https://leancrew.com/all-this/2024/04/a-tardy-assessment-of-the-apple-sports-app/ . Chronological with favourites
+  pinned works; misaligned columns and missing data don't, whatever the polish. Took: records stay next to the name
+  (proportional figures, not a column). Next: pin saved teams within each day group.
+- Eric Bailey, "Taking a shot at the double focus ring problem using modern CSS", Piccalil, Sep 2025,
+  https://piccalil.li/blog/taking-a-shot-at-the-double-focus-ring-problem-using-modern-css/ . Layered zero-blur rings
+  under `:where(:focus-visible)` with a `forced-colors` fallback. Took: the `:where()` scoping and the forced-colors
+  fallback. Rejected: the two-tone ring, too loud for this page.
+- Sara Soueidan, "A guide to designing accessible, WCAG-conformant focus indicators", 2021/2023,
+  https://www.sarasoueidan.com/blog/focus-indicators/ . 2px solid minimum, offset for breathing room, 3:1 against
+  neighbours. Took: the ring is now 2px in a deepened button blue (#3F6DA6 / #8DB2DC, 5.1:1 and 7.7:1+), 3px offset,
+  6px corners on links, tabs and text buttons (run 4).
+- Stripe Sessions 2024, "Craft and beauty: the business value of form in function" (Dill, Saarinen, Yamashita),
+  https://stripe.com/en-si/sessions/2024/craft-and-beauty-the-business-value-of-form-in-function (page summary only).
+  Quality is layered; polish the core and keep the edges minimal. Took: spend effort on rundown and radar; keep footer
+  and chrome deliberately small.
+- Seen only in search results, not read: Six Colors "The poor design of Apple Sports", Lickability Apple Sports
+  teardown, Daring Fireball on Apple Sports, Ad Hoc themable focus styles. No YouTube transcript or Reddit thread worth
+  citing turned up.
+
 ## Run 3 (Dec 3, 3 AM)
 
 - Peter Walker (Carta), "Most Radar Charts Should Just Be Bar Charts", Mar 2026,

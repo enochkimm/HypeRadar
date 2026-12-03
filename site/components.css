@@ -22,6 +22,9 @@
   outline: 2px solid var(--color-focus);
   outline-offset: 3px;
 }
+/* text links and tabs get soft corners on the ring; components with their own radius keep it */
+:where(.ds-base) :where(a, summary, .tab, .text-link):focus-visible { border-radius: 6px; }
+@media (forced-colors: active) { :where(.ds-base) :focus-visible { outline-color: Highlight; } }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* type roles */
@@ -284,7 +287,7 @@ img.team-mark { object-fit: contain; background: transparent; padding: 0; border
 .side { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
 .side .nm { min-width: 0; font-weight: var(--weight-semibold); font-size: var(--type-body-size); line-height: 1.25; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .side .rk { font-size: var(--type-footnote-size); font-weight: var(--weight-medium); color: var(--color-ink-3); }
-.side .rec { flex: none; font-size: var(--type-footnote-size); color: var(--color-ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.side .rec { flex: none; font-size: var(--type-footnote-size); color: var(--color-ink-3); white-space: nowrap; font-variant-numeric: proportional-nums; }
 .side .sc { margin-left: auto; font-family: var(--font-numeric); font-weight: var(--weight-semibold); font-size: var(--num-s); line-height: 1; }
 .side.lost .nm, .side.lost .sc { color: var(--color-ink-3); }
 .game-meta { display: grid; justify-items: start; gap: 4px; font-size: var(--type-footnote-size); color: var(--color-ink-2); }

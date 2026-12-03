@@ -185,7 +185,7 @@ document.addEventListener("error", (e) => {
 const badge = leagueBadge;
 
 function statusLine(g) {
-  if (g.status.state === "in") return `<span class="live-badge">Live · ${esc(g.status.detail)}</span>`;
+  if (g.status.state === "in") return `<span class="live-badge">Live · ${esc(liveDetail(g.status.detail))}</span>`;
   if (g.status.state === "post") return `<b>${esc(g.status.detail || "Final")}</b>`;
   return `<b>${esc(fmtWhen(startMs(g)))}</b>`;
 }
@@ -324,17 +324,9 @@ function renderCtaBar(n, live, win) {
   } else bar.classList.add("is-up");
 }
 
-// Sections fade up as they scroll into view (once). Off under reduced motion.
-{
-  const els = $$("[data-reveal]");
-  window.__revealReady = true;
-  if (document.documentElement.classList.contains("js-reveal")) {
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
-    }, { rootMargin: "0px 0px -8% 0px" });
-    els.forEach((el) => io.observe(el));
-  }
-}
+// Content is simply there when you scroll to it; only the hero copy rises once on load. index.html drops .js-reveal if
+// this script never runs.
+window.__revealReady = true;
 
 // ------------------------------------------------------------------ render: hero (sport identity lives here)
 
@@ -380,6 +372,8 @@ function renderFreshness() {
 
 // ------------------------------------------------------------------ render: top pick
 
+// ESPN writes live clocks as "6:53 - 4th"; read them as "6:53 · 4th".
+const liveDetail = (d) => String(d || "").replace(/\s+-\s+/g, " · ");
 const reasonsFor = (g, n = 3) => (g.reasons || []).slice(0, n);
 // One plain reason for a rundown row. The row already shows ranks, records, the network and the event name, so a
 // reason that only repeats one of those is skipped, along with sponsor prefixes and "(…)" tails.
@@ -388,6 +382,7 @@ function rowReason(g) {
   for (const r of g.reasons || []) {
     if (r.signal === "spotlight") continue;                      // TV and time slot are in the row already
     if (/^(top-25 clash|two winning sides)|ranked team in action$/i.test(r.text)) continue;  // ranks and records are too
+    if (/news stories this week$/i.test(r.text)) continue;      // a bare story count says nothing; the sheet has it
     const t = r.text.split(/\s+-\s+/).slice(0, 2).join(" ")
       .replace(/^(Edward Jones|Dr Pepper|Allstate|Capital One|Goodyear|Vrbo|Cheez-It|Discover|Baldwin|Cricket)\s+/, "")
       .replace(/^(.+) searches up ([\d.]+×) on Wikipedia$/, "$1 Wikipedia views up $2")
@@ -413,7 +408,7 @@ function renderTopPick(games) {
   methodTop = top;
   const isLive = top.status.state === "in";
   const team = (s) => `<div class="team">${teamMark(s)}<span class="team-name">${esc(s.short || s.name)}</span>${recordOf(s) ? `<small>${esc(recordOf(s))}</small>` : ""}</div>`;
-  const meta = [isLive ? `Live, ${top.status.detail}` : fmtWhen(startMs(top)), top.broadcasts?.slice(0, 2).join(" / "), top.venue].filter(Boolean).map(esc).join(" · ");
+  const meta = [isLive ? `Live, ${liveDetail(top.status.detail)}` : fmtWhen(startMs(top)), top.broadcasts?.slice(0, 2).join(" / "), top.venue].filter(Boolean).map(esc).join(" · ");
   const kicker = [leagueLabelText(top.league), isLive ? "Top game, live now" : "Top game", top.eventName].filter(Boolean).map(esc).join(" · ");
   const why = reasonsFor(top).map((r) => r.text).join(" · ");
   const s0 = Math.round(top.score);
@@ -447,7 +442,7 @@ function renderTopPick(games) {
     const io = el._io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect(); el.dataset.counted = top.id; countUp(num, s0, 900); big.classList.add("is-drawn");
-    }, { rootMargin: "0px 0px -15% 0px" });
+    }, { rootMargin: "0px" });   // start as soon as the numeral shows, so it never sits on screen at 0
     io.observe(big);
   } else big?.classList.add("is-drawn");
 }
@@ -653,7 +648,7 @@ function openDetail(id, { updateUrl = true } = {}) {
     const sub = [t.rank ? `#${t.rank}` : "", t.record?.summary, sd === "home" && !g.neutral ? "Home" : ""].filter(Boolean).map(esc).join(" · ");
     return `<div class="d-team${lost ? " lost" : ""}">${teamMark(t)}<div><${tag}>${esc(t.name)}</${tag}>${sub ? `<small>${sub}</small>` : ""}${follow(sd)}</div>${g.status.state !== "pre" && t.score != null ? `<span class="sc num">${esc(t.score)}</span>` : ""}</div>`;
   };
-  const status = live ? `<span class="live-badge">Live · ${esc(g.status.detail)}</span>` : done ? `<b>${esc(g.status.detail || "Final")}</b>` : `<b>${esc(fmtWhen(s))}</b><span>${esc(fmtCountdown(s) || "")}</span>`;
+  const status = live ? `<span class="live-badge">Live · ${esc(liveDetail(g.status.detail))}</span>` : done ? `<b>${esc(g.status.detail || "Final")}</b>` : `<b>${esc(fmtWhen(s))}</b><span>${esc(fmtCountdown(s) || "")}</span>`;
   const savedOn = state.savedGames.has(g.id);
   const sc = Math.round(g.score);
   const kickName = g.eventName || (lg.name && lg.name !== leagueLabelText(g.league) ? lg.name : "");

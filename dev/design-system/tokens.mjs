@@ -28,7 +28,7 @@ export const COLORS = [
   ["color-on-accent", "#1D1D1F", "#F5F5F7", "Text on color-accent-fill."],
   ["color-accent-tint", "#CFDCEA", "#2E3B4A", "Same as the primary fill (kept for the soft-button alias)."],
   ["color-accent-tint-hover", "#BED0E2", "#38485A", "Hover for the soft button."],
-  ["color-focus", "#1D1D1F", "#F5F5F7", "The focus ring: ink, 2px, offset."],
+  ["color-focus", "#3F6DA6", "#8DB2DC", "The focus ring: the button's blue, deepened to 3:1 or better, 2px, 3px offset."],
   // status
   ["color-live", "#1D1D1F", "#F5F5F7", "The Live label text (its dot is heat-4)."],
   ["color-danger", "#B4231A", "#FF7D73", "Errors only, always with words."],

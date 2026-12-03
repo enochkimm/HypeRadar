@@ -30,7 +30,7 @@
   --color-on-accent: light-dark(#1D1D1F, #F5F5F7);
   --color-accent-tint: light-dark(#CFDCEA, #2E3B4A);
   --color-accent-tint-hover: light-dark(#BED0E2, #38485A);
-  --color-focus: light-dark(#1D1D1F, #F5F5F7);
+  --color-focus: light-dark(#3F6DA6, #8DB2DC);
   --color-live: light-dark(#1D1D1F, #F5F5F7);
   --color-danger: light-dark(#B4231A, #FF7D73);
   --color-danger-tint: light-dark(#FBEAE8, rgb(255 125 115 / 0.14));
@@ -250,7 +250,7 @@
     --color-on-accent: #1D1D1F;
     --color-accent-tint: #CFDCEA;
     --color-accent-tint-hover: #BED0E2;
-    --color-focus: #1D1D1F;
+    --color-focus: #3F6DA6;
     --color-live: #1D1D1F;
     --color-danger: #B4231A;
     --color-danger-tint: #FBEAE8;
