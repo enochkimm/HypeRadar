@@ -2,6 +2,46 @@
 
 Newest first. One entry per source: link, what it argues, what we took (or rejected) and why.
 
+## Run 13 (Dec 3, 1 PM)
+
+- Wallinger, Bonerath, Terziadis, Wulms, Nöllenburg, "Clarity and Computational Efficiency of Orbital Boundary
+  Labeling", arXiv, Mar 2026, https://arxiv.org/html/2603.08657v1 . Labels for points in a circle go on a ring outside
+  it with short non-crossing leaders; straight leaders read faster than bent ones; about 10–16 labels fit a ~460px
+  disc. Took: the principle that labels belong where nothing else is (ring labels now go to the emptiest angle, run 13)
+  and straight hairline leaders for game names (already in place). Not taken: moving game names outside the rim (the
+  league names live there).
+- Displayr, "rhtmlDonut label layout algorithm", https://rdrr.io/github/Displayr/rhtmlDonut/f/docs/layout_algorithm.md .
+  A fallback ladder for dense radial labels: nudge apart, shrink to a floor, then drop the smallest; never overlap;
+  labels near 12 and 6 o'clock collide most. Took: ring labels are scored by what sits under them and never overlap
+  each other or the league names (run 13); the existing "stop at the first name with no clean spot" rule matches its
+  drop-the-smallest step.
+- d3fc-label-layout README, https://cdn.jsdelivr.net/npm/d3fc-label-layout@5.1.0/README.md . Greedy placement plus
+  remove-overlaps, fed in priority order; simulated annealing gives different output each run. Took: keep placement
+  deterministic (hottest first, angles from a hash) so labels never jump between redraws. Rejected: annealing.
+- Paul Bakaus, "Impeccable" anti-patterns, 2026, https://www.mintlify.com/pbakaus/impeccable/concepts/anti-patterns .
+  Concrete AI tells as DON'Ts: "DON'T default to dark mode with glowing accents", cards in cards, same spacing
+  everywhere, bounce easing, sparklines as decoration. Took: the permanent glow under ~20 warm dots is gone; a glow
+  now only flares as the sweep passes and is gone by mid-turn (run 13). Next: the rundown's uniform spacing.
+- Richard MacManus with Paul Bakaus, "Skill engineering and the case against one-shot AI design", Latent Space,
+  https://www.latent.space/p/skill-engineering-design . Models asked for "bolder" reach for "gradients, neon effects or
+  glass-like surfaces"; real boldness is hierarchy and scale. Took: emphasis on the radar comes from size on one
+  honest scale plus heat colour, not effects (run 13).
+- Stripe Apps, "Filter controls", https://docs.stripe.com/stripe-apps/patterns/filter-controls . One control per
+  attribute, a value with a clear × when set, "Clear filters" only when something is set, labels that match the
+  column words. Not built yet: the rundown toolbar plan (critique item 5).
+- Vitaly Friedman, "Designing Filters That Work", Smashing Magazine, Jul 2021,
+  https://smashingmagazine.com/2021/07/frustrating-design-patterns-broken-frozen-filters/ . Sorting only reorders and
+  filters are hard boundaries; no layout shift on filter input; show counts right away. Not built yet: supports "By
+  hype ⌄" as one quiet text toggle rather than a segmented control.
+- Taliesin Smith, "Re: Animation conveying information", W3C WAI-IG list, Aug 2024,
+  https://lists.w3.org/Archives/Public/w3c-wai-ig/2024JulSep/0069.html . A pulse is decoration; the state must also
+  exist in text, and the real risk is distraction. Took: under reduced motion the top three keep a still ring rather
+  than losing their mark (run 13); live state already has text in the tooltip and the live strip.
+- Skipped: Observable's "avoid radar charts" (fetch blocked), Vercel's 2019 dashboard post (features, not design),
+  Linear's 2021 filters changelog (power, not restraint), second-hand Impeccable write-ups, SEO "AI website" detectors
+  and listicles, a paywalled uxplanet post, SAP Fiori/agency filter docs (generic), spider-chart critiques (wrong
+  chart type).
+
 ## Run 12 (Dec 3, noon)
 
 - Rauno Freiberg, "What will you ship?" (the Vercel homepage write-up), Dec 2023, https://rauno.me/craft/vercel . A

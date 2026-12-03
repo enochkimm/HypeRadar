@@ -2,6 +2,42 @@
 
 Newest first.
 
+## Run 13, Dec 3 12:57 PM ET (commit f10ca94)
+
+What changed (critique items 2 and 3, in part; run 12's best next move 1, ring-label half; run 10's dot-scale move;
+research: orbital boundary labelling, rhtmlDonut, d3fc label layout, Impeccable anti-patterns, Bakaus on Latent Space,
+Smith on the WAI-IG list):
+- One dot size scale for every game: `sizeOf = 2.3 + 8.7·(score/100)^1.7` in radar.js (was 3–4.5 for cold dots and
+  6.5+ for hot ones, a jump at 55). A 40 is now visibly smaller than a 54, and a 54 sits just under a 55. Hot dots are a
+  little smaller than before (82 → ~8px), so the CFB cluster reads as separate dots. `pos[id]` now carries a hot flag
+  (4th element) and the label code uses it instead of the old `size > 4.6` test.
+- No permanent glow. `.blip-glow` is `opacity: 0` at rest and `glow-flare` runs .9 → 0 by 40% of the turn, so warm dots
+  only glow just behind the sweep (a phosphor trail); radius 3.2× → 2.6× the dot. Under reduced motion there is no
+  glow; the top three keep a still heat ring at 0.5 opacity instead (`.blip-halo` no longer `display: none` there).
+- Ring labels ("1 day" … "7 days") sit centred on their rings along one radius, at whichever of 48 angles (every 7.5°)
+  has the fewest dots under it: warm dots count triple and want a 28px berth (their names are placed next), a spoke
+  costs 1, the lower half costs up to 2 so the scale stays on top unless the top is busy. Candidates where the labels
+  overlap each other or a league name are rejected. The outer label sits just inside the rim. With the 12 o'clock line
+  freed, the home radar names three games (was one) and NBA names three (was two at 1440).
+- Checks: QA 0 issues at 1440/820/375, acceptance passes (no rule changes), 21 tests, contrast passes, 60fps at 4x
+  CPU throttle on a 390px phone (p95 16.7ms). Pages build and deploy green.
+- Critic gate: FIX on round one ("7 days" half off the rim at 6 o'clock; reduced-motion frame lost the top-3 mark),
+  both fixed, then SHIP. Gate's non-blocking nit: on home at 1440 a cold dot touches the top of "Wake Forest–Miami".
+
+What the critic still flags (critique.md): No. 1 shown four times and ~300px of empty band each side of the disc (1);
+blue heat step (50–54) vs the blue button, rows blue where dots are white (2, rest); disc ~250px at 375 because sector
+labels sit outside the rim, tabs hard-cut with no fade (3, rest); 96px rows, empty note column, 40 stars (4); toolbar
+pill pile (5); H2s bigger than the H1 (6); copy and naming mismatches (7); game sheet numbers and headings (8); edges
+off the 1080 column (9); accordion of one-liners (10); news card grid (11); Tune dialog presets and handles (12).
+
+Best next moves:
+1. Band readout (item 1): delete `#feature` and use the empty right side of the band for a top-game readout that
+   follows the hovered/focused dot (the hover link from run 11 already exists). Rundown then starts at No. 2. Biggest
+   remaining layout gain and makes the radar do work.
+2. Heading scale (item 6, cheap): H2 to 28–32px with the count inline in ink-2, so the H1 leads again.
+3. Toolbar (item 5): "Next 7 days ⌄" and "By hype ⌄" as text menus, hairline search, My teams only once something is
+   followed (Stripe filter controls, Friedman, HIG pull-down buttons).
+
 ## Run 12, Dec 3 11:56 AM ET (commit cace813)
 
 What changed (critique item 1, part of 10; run 11's best next move 1; research: Rauno on the Vercel homepage, Mobbin's
