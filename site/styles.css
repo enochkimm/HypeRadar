@@ -130,7 +130,7 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 .radar .blip.is-linked { stroke: #fff; stroke-width: 2.2; transform: scale(1.4); }
 .radar .blip-mark { fill: none; stroke: rgb(255 255 255 / .85); stroke-width: 1.5; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: mark-in 320ms var(--ease-out) both; }
 @keyframes mark-in { from { opacity: 0; transform: scale(1.8); } }
-.radar .blip-glow { pointer-events: none; }
+.radar .blip-glow { pointer-events: none; opacity: 0; }
 .radar .blip-ping { fill: none; stroke-width: 1.5; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; }
 
 /* the beam: a slow phosphor sweep with a soft trail; the dots it passes flare and then fade (radar.js syncs
@@ -145,7 +145,7 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 .radar:not(.is-intro) .blip-glow { animation: glow-flare 7000ms linear infinite; animation-delay: var(--t, 0ms); }
 .radar:not(.is-intro) .blip-ping { animation: beam-ping 7000ms var(--ease-out) infinite; animation-delay: var(--t, 0ms); }
 @keyframes phosphor { 0% { opacity: 1; } 4% { opacity: 1; } 55% { opacity: .62; } 100% { opacity: .62; } }
-@keyframes glow-flare { 0% { opacity: 1; } 6% { opacity: .9; } 60% { opacity: .35; } 100% { opacity: .35; } }
+@keyframes glow-flare { 0% { opacity: .9; } 6% { opacity: .75; } 40% { opacity: 0; } 100% { opacity: 0; } }
 @keyframes beam-ping { 0% { opacity: .9; transform: scale(1); } 22% { opacity: 0; transform: scale(3); } 100% { opacity: 0; transform: scale(3); } }
 
 .radar .live-ring { fill: none; stroke: var(--heat-4); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; pointer-events: none; }
@@ -497,5 +497,7 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 @media (prefers-reduced-motion: reduce) {
   .radar *, .games .game-row, .live-dot, .now-sc, .hero-copy > * { animation: none !important; }
   .radar .live-ring.is-pulse { display: none; }
-  .radar .blip-halo, .radar .blip-ping, .radar .sweep { display: none; }
+  .radar .blip-ping, .radar .sweep { display: none; }
+  /* the top three keep a still ring, so the static frame still says which games lead */
+  .radar .blip-halo { opacity: .5; transform: none; }
 }

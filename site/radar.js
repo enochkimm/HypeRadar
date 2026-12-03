@@ -121,12 +121,13 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
 
   const pos = {};
   const rankOf = new Map(blips.map((g, i) => [g.id, i])); // keyboard order: hottest first
-  // Colour is kept for the games that earn it: below 55 a dot is plain white, fainter and smaller the colder it
-  // is, so the warm ramp is what you see first. 55 and up keep the heat colour and grow with the score.
+  // Colour is kept for the games that earn it: below 55 a dot is plain white, fainter the colder it is, so the
+  // warm ramp is what you see first. Size is one scale for every game, so a 40 is smaller than a 54 and a 54
+  // sits just under a 55: "bigger means more hype" holds across the whole disc.
   // (Scores are rounded first so a dot agrees with the number printed next to it.)
   const sc = (g) => Math.round(g.score);
   const isHot = (g) => sc(g) >= 55;
-  const sizeOf = (g) => (isHot(g) ? 3.5 + Math.pow(g.score / 100, 2) * 10 : 3 + 1.5 * (g.score / 55));
+  const sizeOf = (g) => 2.3 + 8.7 * Math.pow(Math.max(0, g.score) / 100, 1.7);
   const bounds = (g) => {
     const i = leagueKeys.indexOf(g.league), span = spans[i], pad = Math.min(0.1, span * 0.12);
     return [starts[i] + pad, starts[i] + span - pad];
@@ -172,20 +173,41 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
     if (a.length > 1 && over > 0) for (let k = 0; k < a.length; k++) a[k] -= over * (k / (a.length - 1));
     order.forEach((g, k) => ang.set(g.id, a[k]));
   }
-  for (const g of blips) { const [x, y] = pt(rad(g), ang.get(g.id)); pos[g.id] = [x, y, sizeOf(g)]; }
+  for (const g of blips) { const [x, y] = pt(rad(g), ang.get(g.id)); pos[g.id] = [x, y, sizeOf(g), isHot(g)]; }
 
-  // Ring labels run down the 12 o'clock spoke, on whichever side of it has fewer dots under them (warm dots count
-  // triple), so they don't print over the games or take the space the game names need.
-  const ringBoxes = (side) => RINGS[hours].map(([h, label]) => {
-    const [x, y] = pt(radFor(h), -Math.PI / 2 + side * 0.06), w = label.length * 6.2 * ks + 4;
-    return { label, x: x + side * 4, y: y + 4 + 9 * ks, box: [side > 0 ? x + 2 : x - 2 - w, y + 4 + 9 * ks - 11 * ks, w, 14 * ks] };
+  // Ring labels sit on their rings along one radius, like the scale on a dial, at whichever angle has the fewest
+  // dots under them (warm dots count triple and want more room, a spoke counts as one, the lower half a little), so they never print over the games or take
+  // the space the game names need. Their dark outline cuts the ring line where the text sits.
+  const ringBoxes = (th) => RINGS[hours].map(([h, label]) => {
+    const hh = 13 * ks, w = label.length * 6 * ks + 4;
+    // the outer ring is the rim, so its label sits just inside it rather than half off the disc
+    const [x, y] = pt(h === hours ? radFor(h) - hh / 2 - 2 * ks : radFor(h), th);
+    return { label, x, y: y + 4 * ks, box: [x - w / 2, y - hh / 2, w, hh] };
   });
-  const crowd = (side) => ringBoxes(side).reduce((n, { box }) => n + Object.values(pos).filter(([x, y, r]) =>
-    x > box[0] - r - 6 && x < box[0] + box[2] + r + 6 && y > box[1] - r - 6 && y < box[1] + box[3] + r + 6).reduce((m, [, , r]) => m + (r > 4.6 ? 3 : 1), 0), 0);
-  const side = crowd(-1) < crowd(1) ? -1 : 1;
-  const ringLabels = ringBoxes(side).map(({ label, x, y, box }) => {
+  const overlap = (a, b, p) => a[0] < b[0] + b[2] + p && b[0] < a[0] + a[2] + p && a[1] < b[1] + b[3] + p && b[1] < a[1] + a[3] + p;
+  const spokeAngles = sectors > 1 ? starts : [];
+  const crowd = (th) => {
+    const boxes = ringBoxes(th).map((b) => b.box);
+    if (boxes.some((b, i) => boxes.some((c, j) => j > i && overlap(b, c, 3 * ks)))) return Infinity;
+    if (boxes.some((b) => blocked.some((c) => overlap(b, c, 2 * ks)))) return Infinity;   // league names at the rim
+    let n = 0;
+    // warm dots keep a wider berth: their names are placed next, beside them
+    for (const box of boxes) for (const [x, y, r, hot] of Object.values(pos)) {
+      const m = r + (hot ? 28 * ks : 4);
+      if (x > box[0] - m && x < box[0] + box[2] + m && y > box[1] - m && y < box[1] + box[3] + m) n += hot ? 3 : 1;
+    }
+    for (const s of spokeAngles) { const d = Math.abs(Math.atan2(Math.sin(th - s), Math.cos(th - s))); if (d < 0.07) n += 1; }
+    // and a nudge towards the top half, so the scale stays in one place from view to view unless the top is busy
+    return n + 0.5 * (Math.abs(Math.atan2(Math.sin(th + Math.PI / 2), Math.cos(th + Math.PI / 2))) / (Math.PI / 4));
+  };
+  let ringAt = -Math.PI / 2, least = Infinity;
+  for (let k = 0; k < 48; k++) {   // every 7.5 degrees from 12 o'clock; ties keep the earlier (higher) angle
+    const th = -Math.PI / 2 + (k * Math.PI) / 24, n = crowd(th);
+    if (n < least) { least = n; ringAt = th; }
+  }
+  const ringLabels = ringBoxes(ringAt).map(({ label, x, y, box }) => {
     blocked.push(box);
-    return `<text class="ring-label" x="${f(x)}" y="${f(y)}"${side < 0 ? ' text-anchor="end"' : ""} style="${fs(11)}">${label}</text>`;
+    return `<text class="ring-label" x="${f(x)}" y="${f(y)}" text-anchor="middle" style="${fs(11)}">${label}</text>`;
   });
 
   const drawOrder = blips.slice().sort((a, b) => a.score - b.score);
@@ -197,9 +219,9 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
     const d = Math.round((r / R) * 520); // blips land from the centre outwards
     const t = beamDelay(a), step = heatStep(sc(g));
     const label = `${g.away.short} at ${g.home.short}, hype ${sc(g)}, ${g.status.state === "in" ? "live now" : fmtWhen(startMs(g), now)}`;
-    // a soft glow under warm dots, and a ping that goes out as the beam passes
+    // warm dots flare with a soft glow and send out a ping as the beam passes; the glow is gone by mid-turn
     if (hot) {
-      out.push(`<circle class="blip-glow" cx="${f(x)}" cy="${f(y)}" r="${f(size * 3.2)}" fill="url(#glow${step})" style="--t:${t}ms"/>`);
+      out.push(`<circle class="blip-glow" cx="${f(x)}" cy="${f(y)}" r="${f(size * 2.6)}" fill="url(#glow${step})" style="--t:${t}ms"/>`);
       out.push(`<circle class="blip-ping" cx="${f(x)}" cy="${f(y)}" r="${f(size + 1)}" style="--t:${t}ms;stroke:${heatFill(sc(g))}"/>`);
     }
     if (g.status.state === "in") out.push(`<circle class="live-ring" cx="${f(x)}" cy="${f(y)}" r="${f(size + 3)}" style="--d:${d}"/><circle class="live-ring is-pulse" cx="${f(x)}" cy="${f(y)}" r="${f(size + 3)}" style="--d:${d};--k:${liveG.indexOf(g)}"/>`);
@@ -230,7 +252,7 @@ function nameLabels(games, pos, { ks, f, R, blocked, sc }) {
   const out = [], placed = blocked.slice(), leaders = [];
   const fsz = 11 * ks, h = 13 * ks, cw = 0.6 * fsz, pad = 5 * ks, rim = R - 6 * ks;
   const dots = Object.entries(pos);
-  const warm = dots.filter(([, d]) => d[2] > 4.6);
+  const warm = dots.filter(([, d]) => d[3]);
   const hits = (a, b, p = pad) => a[0] < b[0] + b[2] + p && b[0] < a[0] + a[2] + p && a[1] < b[1] + b[3] + p && b[1] < a[1] + a[3] + p;
   const gapTo = (bx, cx, cy) => {
     const nx = Math.max(bx[0], Math.min(cx, bx[0] + bx[2])), ny = Math.max(bx[1], Math.min(cy, bx[1] + bx[3]));
@@ -270,7 +292,7 @@ function nameLabels(games, pos, { ks, f, R, blocked, sc }) {
         const gap = gapTo(box, dot[0], dot[1]);
         // close to its dot a name must be nearer that dot than any other warm one; further out the leader
         // says which dot it belongs to, so it only needs clear space around the other warm dots
-        if (dot[2] > 4.6) { if (far ? gap < dot[2] + 4 * ks : gap < dot[2] + 1.5 || gap < own) return; }
+        if (dot[3]) { if (far ? gap < dot[2] + 4 * ks : gap < dot[2] + 1.5 || gap < own) return; }
         else if (gap < dot[2] + 1.5) cold++;
       }
       const seg = far ? [x + dx * (size + 2.5), y + dy * (size + 2.5), x + dx * (d - 3), y + dy * (d - 3)] : null;
