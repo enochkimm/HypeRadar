@@ -2,6 +2,39 @@
 
 Newest first.
 
+## Run 3, Dec 3 2:57 AM ET (commit 10240fb)
+
+What changed (critique item 3 and most of 9; research: Walker/Carta on radar charts as bars, Rutter on tables,
+Upstatement on big plain numbers; also run 2's best next move 2):
+- The top game card's 148px ring gauge and "Hype score" label are gone. The score is a big numeral (`--num-xl`, 600,
+  tabular) over the same heat underline the rundown rows use, 56px wide. It still counts up once on first view and the
+  underline draws in. The numeral reserves its final width in `ch` so the count from 0 doesn't reflow the card.
+- The pentagon chart (sheet and How it works) is now `signalBars()`: five rows of name, 4px heat bar, value, in the
+  fixed SIGNALS order so games compare. Bars grow in once when first seen (`drawWhenSeen`, 700ms transform-only, 60ms
+  stagger), drawn straight away under reduced motion. The How it works figure doesn't re-animate on filter changes.
+- The sheet score is the same numeral + underline (no conic ring). Its heading "Signal breakdown" is now "The five
+  signals".
+- Copy and fit: sheet header no longer reads "NBA NBA" (league name only shown when it differs from the badge);
+  `fmtAgo` says "yesterday" instead of "1 days ago"; sheet footer buttons fit at 375 (16px side padding on phones).
+- Checks: QA 0 issues at 1440/820/375, acceptance passes (no rule changes), 21 tests, contrast passes. Motion is a
+  one-off transform transition; no fps check needed beyond that.
+- Critic gate: FIX on round one (count-up from "0" to "82" changed the score column width, reflowing the teams column
+  by ~50px on desktop; an observer leak in How it works), both fixed and re-measured, then SHIP.
+
+What the critic still flags (critique.md): the serif-italic hero word and the radar centre still below the fold at
+1440x900; the same five games twice (CTA card, Top game + Up next, rundown); the rundown is the dead zone (no day
+groups, empty gutter, "NN news stories" filler reasons, no live rows); radar polish (ring labels on blips, overlapping
+CFB pings, sector names vs tabs); nothing moves below the band; stock fade-up on every section; news as per-league
+card grids; Follow indent; time formats; template footer; default-looking focus ring.
+
+Best next moves:
+1. Rundown as the alive part (item 4): sticky day headers ("Tonight", "Tomorrow", "Saturday"), drop "NN news stories
+   this week" as a row reason in `rowReason()`, close the teams/time gutter, live games pinned first with a breathing
+   dot. Link it to the radar: hovering or focusing a row lights its blip (item 6). Fake a live game via eval in shot.py.
+2. Kill the repetition (item 2): remove the CTA card in the band and fold Top game into rundown row 1, drop Up next.
+3. Quick wins to bundle: remove `data-reveal` fade-ups from content sections (item 7), radar sector labels as tab
+   names and ring labels off the 12 o'clock spoke (item 5), focus ring 2px soft blue (item 11).
+
 ## Run 2, Dec 3 2:00 AM ET (commit 6f1e354)
 
 What changed (critique items 2, 3 and 6; research: Strom on tables, Capital & Compute on "A · B · C" strings, the HN

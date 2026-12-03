@@ -2,6 +2,40 @@
 
 Newest first. One entry per source: link, what it argues, what we took (or rejected) and why.
 
+## Run 3 (Dec 3, 3 AM)
+
+- Peter Walker (Carta), "Most Radar Charts Should Just Be Bar Charts", Mar 2026,
+  https://carta.com/data/linkedin-radar-charts-should-be-bar-charts/ . Radar charts hide comparisons; the same data as
+  bars, value printed at the end, reads faster across categories and between series. Took: the five-signal pentagon is
+  now five heat bars with the value at the end, same order every game so sheets compare (run 3). Rejected: sorting by
+  value, since a fixed order lets you compare two games.
+- Richard Rutter, "Web Typography: Designing Tables to be Read, Not Looked At", A List Apart,
+  https://alistapart.com/article/web-typography-tables/ . Strip everything that isn't data, tabular lining numerals
+  right-aligned, light rules one way only, separate groups with space not lines. Took: signal values right-aligned in
+  tabular figures, no gridlines. Next: rank groups (top 3, 4-10, 11+) separated by space in the rundown.
+- Anna Scalamogna (Development Seed), "Designing for Live Election Data", 2016,
+  https://developmentseed.org/blog/2016-03-15-designing-for-live-election-data/ . People watch live data on a phone
+  beside another screen; give overview then drill-down, and show what changed since the last update. Only meaningful
+  events get a cue (lead change, race called), everything else stays still. Next: flash a row only when its rank or a
+  live score changes.
+- Upstatement, "Designing Results: The 2018 Midterms in Web Design",
+  https://medium.com/stories-from-upstatement/midterms-web-design-b2ef6cb68fae . The best results pages used big plain
+  numbers, kept data apart from articles, changed modules by state (preview, live, final), and kept a small persistent
+  summary on screen. Took: big plain numeral for the top game. Next: modules that change with game state.
+- Daryl Ginn, "The Linear Effect", Rectangle, Jan 2023, https://rectangle.substack.com/p/the-linear-effect . Linear's
+  dark glass, gradient blobs and glow borders became a template; copying the surface reads as a copy. Borrow the care,
+  not the look. Took: confirms keeping glows and glass out; our dark band stays flat black.
+- Anthony Hobday, "A critique of the Linear website", https://anthonyhobday.com/blog/20230119.html . Linear's lighting
+  effects work because they're held back; section headings carry barely-noticed tints for identity. Rejected for now:
+  per-section tints would fight the "colour only in the button and heat scale" rule.
+- Hacker News, "Ask HN: Why does every B2B SaaS have to look like Linear/Stripe?", https://hn.svelte.dev/item/46179202 .
+  Convention lowers friction; the sameness comes partly from AI and shadcn defaults. Keep structure conventional and
+  put distinctiveness in type, numerals and motion. Took: the numeral-led score as the distinct element, not a widget.
+- Seen only in search results, not read: Observable "Avoid radar charts", YC "Design Experts Review Vibe Coded
+  Websites" (rosetta.to summary), FiveThirtyEight 2020 forecast design (moved), Stamen and NPR Apps election posts,
+  Peltier Tech spider chart alternatives, Rutter on numerals, Apple HIG Game Center leaderboards. No readable YouTube
+  transcript or Reddit thread turned up this run.
+
 ## Run 2 (Dec 3, 2 AM)
 
 - Matt Strom, "Design better data tables", https://mattstromawn.com/writing/tables/ . Once data is aligned most table

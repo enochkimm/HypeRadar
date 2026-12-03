@@ -1,58 +1,51 @@
 # Critique
 
-Run 2, Dec 3 2026, 2:00 AM ET. Independent critic, fresh eyes, screenshots at 1440x900 and 375x812, light and dark,
+Run 3, Dec 3 2026, 2:57 AM ET. Independent critic, fresh eyes, screenshots at 1440x900 and 375x812, light and dark,
 home, #/nba and the game sheet. Ranked by impact.
 
-1. **The page goes flat right after the radar.** Below the band (ends ~730px at 1440) everything is static warm-grey:
-   big H2, grey subline, grid or list. "4 live now" appears three times but no row shows a live score or state (live API
-   is blocked in the sandbox, so production may differ). Fix: pin live games first in the rundown with a 6px red dot
-   breathing at 2s, tabular score and clock ("Q3 4:12"), 200ms cross-fade on change; the active row's hype numeral counts
-   up once on first view (400ms ease-out).
-2. **The rundown is buried under a news wall** (starts ~3,700px desktop, ~5,000px phone, after four 4-card news rows).
-   Fix: hero, radar, top game, rundown, then news; cut news to one mixed row with one "More news" link. **Order fixed in
-   run 2; news trim still open.**
-3. **Rows are monotonous, 106px tall and say everything twice** (rank, score, bar, records, caps league tag, time, TV,
-   two lines of "·"-joined reasons that repeat records and TV and get cut off). Fix: drop the rank number, one reason
-   that doesn't repeat a visible field, rows 11+ collapse to the 64px "Up next" one-line format. **Rank, reasons and a
-   little height fixed in run 2 (98px desktop); the two-density rhythm still open.**
-4. **A second "radar" (pentagon spider chart)** in How the score works and the sheet. Fix: five rows of label, 4px heat bar,
-   number; bar width animates once on reveal (500ms).
-5. **Gauge ring is AI-dashboard furniture** (140px orange ring + "Hype score" on the top card, ring with "hype" in the
-   sheet). Fix: bare 96px numeral, weight 600, tabular, 3px heat underline 48px wide; drop the labels.
-6. **Copy contradicts itself:** hero "11 leagues" vs footer "13"; "next two weeks" vs "7 days" default; "Updated 2 hours
-   ago" vs "2 hr ago"; "1 days ago"; sheet header "NBA NBA". Fix: one source string, one time format, pluralise, label
-   once. **League count fixed in run 2; the rest open.**
-7. **Control panel before the first game** (segmented sort, 4-option range, 380px search, two checkboxes; ~230px of
-   controls on phone). Fix: By hype / By time as text toggles by the H2; range, My teams, Show finished in one "Filter"
-   popover; search becomes an icon on phone.
-8. **Radar polish:** "7 days" ring label on NFL dots at 12 o'clock; "LIGA", "SERIE", "NCAAB" vs tab names; ~70% of dots
-   the same saturated blue; tooltip wraps "hype / 82"; grey sweep wedge reads as a screensaver. Fix: ring labels at 1
-   o'clock with a 2px halo, tab names in sentence case, low-hype dots white at 35%, nowrap tooltip, sweep as a 1px line
-   with 600ms afterglow on dots.
-9. **Template CTA card in the band** repeats the tab count and rundown header. Fix: remove the card, keep the blue button
-   centred 32px under the caption.
-10. **Dark mode seam** (hero ~#121214 vs band #000 at y=460). Fix: hero #000 in dark, or band #0b0b0d with a 1px #1f1f22 top edge.
-11. **Mobile sheet overflows** (copy-link button x=332-376, dialog scrolls 1px sideways); desktop sheet's right column empty
-    for ~1,500px. Fix: 16px side padding on the sheet footer; signals and searches in a sticky right column.
-12. **Template chrome:** square white focus box; three-column boilerplate footer; GitHub in the primary nav; disc bullets
-    under "Why it's on the radar". Fix: focus ring 2px soft blue, offset 3px, radius 6px; one-line footer; plain hairline
-    reason lines in the sheet.
+1. **Serif-italic "circling" in the hero is the most common AI landing tell, and the hero still pushes the radar's
+   centre below the fold** (hero takes the first ~461px at 1440; disc centre at y≈945). Fix: whole headline in SF Pro
+   Display 600, 56-64px, -0.02em; cut hero padding so the band starts ~y=300 and the disc centre lands ~y=620.
+2. **The same five games twice within 900px, in a stack of template sections** (CTA card in the band, Top game + Up
+   next, then rundown rows 1-5). "Ranked by hype" in hero, CTA card, rundown header and footer. Fix: delete the CTA
+   card; fold the feature into an expanded rundown row #1 and drop Up next.
+3. **Dashboard-kit pieces**: count-up ring gauge on the top card and sheet; spider chart in the sheet and How it works
+   (two radar shapes next to the real radar). Fix: plain 56px numeral over the rows' heat underline; five horizontal
+   bars. **Fixed in run 3.**
+4. **The rundown is where the page feels dead**: ~50 identical 98px rows, no grouping, an empty ~100px gutter between
+   teams (ends x≈520) and time (x=624), ~60% of rows say "NN news stories this week", no row looks live despite "4 live
+   now". Fix: sticky day headers ("Tonight", "Tomorrow", "Saturday"), 72px rows, live games pinned with a breathing
+   6px red dot and score, drop bare news counts as reasons, 34px numerals for 75+.
+5. **Radar details unfinished**: ring labels on the 12 o'clock spoke over NFL blips (~745,684); three CFB blips at
+   ~(905,795) overlap and ping together; sector names (SERIE, LIGA, NCAAB) don't match the tabs. Fix: ring labels on an
+   empty spoke (~100°) with a 2px halo, a 2px blip collision pass, ping only the top three per sweep, tab names.
+6. **Nothing moves below the band; the 7s grey wedge reads as a spinner.** Fix: ~5s sweep, soft blue wedge at 8%;
+   link radar and list (hover/focus a row lights its blip and vice versa); "Updated…" ticks live.
+7. **Every section fades up on scroll (900ms, 24px)**, a stock template effect; sections are invisible until the
+   observer fires (blank full-page captures, anchor jumps to empty space). Fix: remove `data-reveal` from content.
+8. **News is a card grid repeated per league** (four 4-up rows with "See all →", two-line cut headlines, a "Show news
+   from 9 more sports" pill). Fix: the NBA view's lead story + text list on All too, three-line headlines, no arrows.
+9. **Game sheet slips**: "NBA NBA"; "+ Follow" indented ~6px; empty right column under the chart; "1 days ago";
+   "Signal breakdown" jargon; copy-link clipped at 375. **Fixed in run 3 except the Follow indent and the column.**
+10. **Copy and footer**: "Updated 2 hours ago" vs "2 hr ago"; "13 leagues" vs 10 tabs; three-column template footer.
+    Fix: one time format; a single 13px footer line.
+11. **Focus ring looks like a browser default** (square 1px black box). Fix: 2px soft blue, 3px offset, 6px radius.
 
-Keep: the hero headline with the serif italic "circling"; the black radar band, heat dots and fill-in intro; the
-restraint in type and colour, and the "Up next" density.
+Keep: the single dark radar band on the warm off-white page; plain-text tabs with quiet counts; the lone soft-blue
+button; the heat underline under row scores (reuse it everywhere); blips flaring as the sweep passes; the header going
+dark over the band; the sheet's action bar and drag handle; dark-mode parity.
 
-## Last time (run 1 report)
+## Last time (run 2 report)
 
-- Radar below the fold under two heroes: fixed (run 1).
-- Floating bar covers the tabs: fixed (run 1); its copy repeating "ranked by hype": open (now item 9).
-- Same five games three times (top card, Up next, rundown): open.
-- "·"-joined machine reasons: fixed in the rundown (run 2); top card still joins three.
-- Dense 106px rows: partly fixed (run 2: no index, one reason, 98px).
-- Heat scale gone, rings as widgets: open (item 5).
-- News as category rails: moved below the rundown (run 2); trimming open.
-- Pentagon chart: open (item 4).
-- Tune sheet pills and 375 width bug: open.
-- Sheet header "NBA NBA": open.
-- Dark-mode seam: open (item 10).
-- "11 vs 13 leagues": fixed (run 2); other naming and section-head sameness open.
-- Radar ring labels and sector names: open (item 8).
+- Page flat after the radar, no live state in rows: open (now items 4 and 6).
+- Rundown buried under news: fixed (run 2); news trim open (item 8).
+- Monotonous rows: partly fixed (run 2); two densities / day groups open (item 4).
+- Pentagon chart: fixed (run 3).
+- Gauge ring: fixed (run 3).
+- Copy contradictions: league count (run 2), "1 days ago" and "NBA NBA" (run 3) fixed; time formats open.
+- Control panel before row 1: open.
+- Radar polish (ring labels, sector names, blue dots, wedge): open (item 5).
+- CTA card in the band: open (item 2).
+- Dark-mode seam: not flagged this time.
+- Mobile sheet overflow: fixed (run 3); empty right column open.
+- Template chrome (focus box, footer, bullets): open (items 10, 11).
