@@ -76,8 +76,16 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
   out.push(`<svg viewBox="${-W} ${-H} ${2 * W} ${2 * H}" xmlns="http://www.w3.org/2000/svg">`);
   out.push(`<defs>
     <radialGradient id="discShade" cx="50%" cy="42%" r="62%"><stop offset="0" class="disc-0"/><stop offset="1" class="disc-1"/></radialGradient>
+    <linearGradient id="bezel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A5A60"/><stop offset=".45" stop-color="#1E1E22"/><stop offset=".8" stop-color="#121214"/><stop offset="1" stop-color="#2E2E33"/></linearGradient>
+    <radialGradient id="rimShade" r="50%"><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".09"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="glare" cx="50%" cy="22%" r="55%"><stop offset="0" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="sheen" cx="34%" cy="28%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".35" stop-color="#fff" stop-opacity=".18"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <clipPath id="discClip"><circle r="${R}"/></clipPath>
     ${[0, 1, 2, 3, 4].map((n) => `<radialGradient id="glow${n}"><stop offset="0" style="stop-color:var(--heat-${n});stop-opacity:.55"/><stop offset="1" style="stop-color:var(--heat-${n});stop-opacity:0"/></radialGradient>`).join("")}
   </defs>`);
+  // depth: a machined bezel round a recessed glass face
+  out.push(`<circle class="bezel" r="${R + 10}" fill="url(#bezel)"/><circle class="bezel-edge" r="${R + 10}"/><circle class="bezel-inner" r="${R + 1}"/>`);
   out.push(`<circle class="disc" r="${R}" fill="url(#discShade)"/>`);
 
   // league sectors: alternate ones get a faint grey wash so neighbours read apart
@@ -117,6 +125,8 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
       <text class="sector-label" x="${f(tx)}" y="${f(ty)}" text-anchor="${anchor === "end" ? "end" : "start"}" style="${fs(11)}">${esc(label)}</text></g>`);
   });
 
+  // the face is set into the bezel: darker toward the rim
+  out.push(`<circle class="rim-shade" r="${R}" fill="url(#rimShade)"/>`);
   out.push(`<circle class="now-ping" r="4"/><circle class="now" r="4"/>`);
 
   const pos = {};
@@ -228,11 +238,16 @@ export function renderRadar(el, games, { hours, now, order, interactive, sport, 
     // the three hottest games keep a quiet ring in their heat colour that brightens as the beam crosses it
     const rk = rankOf.get(g.id);
     if (rk < 3 && g.status.state !== "in") out.push(`<circle class="blip-halo" cx="${f(x)}" cy="${f(y)}" r="${f(size + 2.5)}" style="--t:${t}ms;stroke:${heatFill(sc(g))}"/>`);
+    // a soft contact shadow under warm dots lifts them off the face
+    if (hot) out.push(`<circle class="blip-shadow" cx="${f(x + size * 0.18)}" cy="${f(y + size * 0.42)}" r="${f(size * 1.05)}"/>`);
     out.push(`<circle class="blip" data-id="${esc(g.id)}" data-rank="${rk}" tabindex="${rk === 0 ? 0 : -1}" role="button" aria-label="${esc(label)}" cx="${f(x)}" cy="${f(y)}" r="${f(size)}" fill="${hot ? heatRgb(sc(g)) : "#8A8F99"}" style="--d:${d};--t:${t}ms;fill:${fill}"/>`);
+    if (size >= 3) out.push(`<circle class="blip-sheen" cx="${f(x)}" cy="${f(y)}" r="${f(size)}" fill="url(#sheen)" style="--d:${d};--t:${t}ms"/>`);
   }
   out.push(...ringLabels);
   out.push(...nameLabels(blips.filter((g) => g.status.state !== "in").slice(0, 3), pos, { ks, f, W, R, blocked, isLive: (g) => g.status.state === "in", sc }));
 
+  // glass on top: a fixed reflection across the upper half and a glare that follows the pointer (app.js moves it)
+  out.push(`<g class="glass-layer" clip-path="url(#discClip)" aria-hidden="true"><ellipse class="glass" cx="0" cy="${f(-R * 0.55)}" rx="${f(R * 0.92)}" ry="${f(R * 0.62)}" fill="url(#glass)"/><circle class="glare" r="${R}" fill="url(#glare)"/></g>`);
   out.push(`</svg>`);
 
   el.classList.toggle("is-intro", !!intro);

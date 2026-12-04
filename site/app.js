@@ -16,7 +16,7 @@
 //   #g=<id>            v2 deep link: still opens the game, then rewrites to the new form
 
 import { BRAND, applyBrand, LEAGUES, leagueGlyph, heatStep } from "./brand.js";
-import { $, $$, esc, leagueBadge, leagueLabel as leagueLabelText, fmtWhen, fmtDay, fmtAgo, fmtCountdown, timeFmt, longDateFmt } from "./util.js";
+import { $, $$, esc, leagueBadge, leagueLabel as leagueLabelText, fmtWhen, fmtDay, fmtAgo, fmtCountdown, timeFmt, longDateFmt, heatFill } from "./util.js";
 import { renderRadar, bindRadar, markBlip } from "./radar.js";
 
 import { connectNews, hasNews, relatedTo, compactCard } from "./news.js";
@@ -287,6 +287,7 @@ window.__revealReady = true;
 
 // ------------------------------------------------------------------ render: hero (sport identity lives here)
 
+const lowerFirst = (t) => t.replace(/^(Tonight|Tomorrow|Today)\b/, (w) => w.toLowerCase());
 function renderHero(games) {
   const sports = [...state.leagues], one = viewSport();
   const body = document.body;
@@ -298,6 +299,9 @@ function renderHero(games) {
   const win = WINDOW_LABEL[state.hours];
   const liveText = live ? `, ${live} live now` : "";
 
+  // the second line names the actual game to circle, so the hero says something specific, not a slogan
+  const top = games.filter((g) => g.status.state !== "post").sort((a, b) => b.score - a.score)[0];
+  const pick = top ? ` The one to circle: ${top.away.short || top.away.name} at ${top.home.short || top.home.name}, ${top.status.state === "in" ? "live now" : lowerFirst(fmtWhen(startMs(top)))}${top.broadcasts?.[0] ? ` on ${top.broadcasts[0]}` : ""}.` : "";
   renderBandTitle();
   if (one) {
     const name = leagueName(one), hasAny = state.data.leagueMap[one]?.count;
@@ -305,7 +309,7 @@ function renderHero(games) {
     $("#lede").textContent = !hasAny
       ? `No ${name} games are on the schedule right now. They'll show up here as soon as ESPN lists them.`
       : n || live
-        ? `${n} game${n === 1 ? "" : "s"} in the next ${win}${liveText}.`
+        ? `${n} game${n === 1 ? "" : "s"} in the next ${win}${liveText}.${pick}`
         : `Nothing in the next ${win}. Try a longer window in the rundown.`;
     document.title = `${name} · ${BRAND.name}`;
   } else {
@@ -314,7 +318,7 @@ function renderHero(games) {
     } else {
       $("#heroTitle").textContent = BRAND.tagline;
     }
-    $("#lede").textContent = `Every game in the next ${win}, ranked by hype.`;
+    $("#lede").textContent = top ? `${n} games in the next ${win}${liveText}.${pick}` : `Every game in the next ${win}, ranked by hype.`;
     document.title = `${BRAND.name}: ${BRAND.tagline.replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}`;
   }
 }
@@ -352,13 +356,19 @@ function rowReason(g) {
 
 let methodTop = null;   // the top game, drawn as the example in "How it works"
 const recordOf = (s) => [s.rank ? `#${s.rank}` : "", s.record?.summary || ""].filter(Boolean).join(" · ");
-const heatBar = (score) => `<span class="heat-bar" data-heat="${heatStep(Math.round(score))}" style="--v:${Math.round(score)}" aria-hidden="true"><i></i></span>`;
+// The hype meter: a few wide segments lit up to the score in the score's own heat colour, the rest a quiet track,
+// like a signal-strength indicator. Same graphic wherever a score appears; the number itself stays ink.
+const hypeMeter = (score, segs = 5) => {
+  const v = Math.round(score), lit = Math.max(1, Math.round((v / 100) * segs)), c = heatFill(v);
+  let out = "";
+  for (let i = 0; i < segs; i++) out += i < lit ? `<i style="background:${c}"></i>` : "<i></i>";
+  return `<span class="hype-meter" style="--segs:${segs}" aria-hidden="true">${out}</span>`;
+};
+const heatBar = (score) => hypeMeter(score, 10);
 // The visual lead under the band: the top game as two big team marks either side of its score in a heat ring, one
 // meta line and the calendar button, with the next three as small tiles beside it. Pictures and numbers, little text.
 // It is also the worked example in "How the score works".
-const scoreRing = (score) => `<span class="score-ring big-score" data-heat="${heatStep(Math.round(score))}" style="--v:${Math.round(score)}">
-  <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="54"/><circle class="arc" cx="60" cy="60" r="54" pathLength="100"/></svg>
-  <span class="num">${Math.round(score)}</span></span>`;
+const scoreBlock = (score) => `<span class="lead-score"><span class="num">${Math.round(score)}</span>${hypeMeter(score, 10)}<span class="lead-score-label">Hype score</span></span>`;
 function renderLead(games) {
   const up = games.filter((g) => g.status.state !== "post");
   const box = $("#lead"), el = $("#leadInner");
@@ -372,7 +382,7 @@ function renderLead(games) {
   const meta = [top.eventName || (!viewSport() ? leagueLabelText(top.league) : ""), live ? `Live · ${liveDetail(top.status.detail)}` : fmtWhen(startMs(top)), top.broadcasts?.[0]].filter(Boolean).map(esc).join(" · ");
   el.innerHTML = `
     <article class="lead-card" data-open="${esc(top.id)}" aria-label="${esc(`Top game: ${top.away.name} at ${top.home.name}, hype ${s0}`)}">
-      <div class="lead-teams">${team(top.away)}${scoreRing(top.score)}${team(top.home)}</div>
+      <div class="lead-teams">${team(top.away)}${scoreBlock(top.score)}${team(top.home)}</div>
       <p class="lead-meta">${meta}</p>
       <div class="lead-actions">
         ${top.status.state === "pre" ? `<button class="btn btn-primary" type="button" data-ics="${esc(top.id)}">${ICON.cal}Add to calendar</button>` : ""}
@@ -384,7 +394,7 @@ function renderLead(games) {
       return `<li><button class="next-tile" type="button" data-open="${esc(g.id)}" aria-label="${esc(`${g.away.name} at ${g.home.name}, hype ${s}`)}">
         <span class="next-marks">${teamMark(g.away, { eager: true })}${teamMark(g.home, { eager: true })}</span>
         <span class="next-text"><span class="r-title">${esc(g.away.short || g.away.name)} at ${esc(g.home.short || g.home.name)}</span><span class="r-sub">${g.status.state === "in" ? "Live now" : esc(fmtWhen(startMs(g)))}${g.broadcasts?.[0] ? ` · ${esc(g.broadcasts[0])}` : ""}</span></span>
-        <span class="big-score next-score" data-heat="${heatStep(s)}"><span class="num">${s}</span></span>
+        <span class="next-score"><span class="num">${s}</span>${hypeMeter(s, 5)}</span>
       </button></li>`;
     }).join("")}</ol>` : ""}`;
 }
@@ -404,7 +414,7 @@ function gameRow(g, i) {
   const s = Math.round(g.score);
   const on = state.savedGames.has(g.id);
   return `<li class="game-row${isMine(g) ? " is-fav" : ""}" data-lg="${esc(g.league)}" data-open="${esc(g.id)}" style="--i:${Math.min(i, 24)}">
-    <div class="hype" data-heat="${heatStep(s)}"><span class="num">${s}</span>${heatBar(g.score)}</div>
+    <div class="hype" data-heat="${heatStep(s)}"><span class="num">${s}</span>${hypeMeter(g.score, 5)}</div>
     <a class="matchup" href="${routeHash([...state.leagues], g.id)}" aria-label="${esc(`${g.away.name} at ${g.home.name}, hype ${s}`)}">${sideRow(g, g.away, "away")}${sideRow(g, g.home, "home")}</a>
     <p class="game-why">${esc(g.eventName || rowReason(g))}</p>
     <div class="game-meta">${statusLine(g)}${showBadge || tv ? `<span class="meta-sub">${[showBadge ? badge(g.league) : "", esc(tv)].filter(Boolean).join(" · ")}</span>` : ""}</div>
@@ -508,6 +518,57 @@ function renderMethod() {
   vis?._io?.disconnect();
   if (vis?.dataset.drawn) bars?.classList.add("is-drawn"); else if (vis) vis._io = drawWhenSeen(bars, () => { vis.dataset.drawn = "1"; });
 }
+// light/dark toggle: follows the system until you pick one; the pick is saved (index.html applies it before paint)
+{
+  const btn = document.getElementById("themeToggle"), root = document.documentElement;
+  const sysDark = matchMedia("(prefers-color-scheme: dark)");
+  const current = () => root.dataset.theme || (sysDark.matches ? "dark" : "light");
+  const sync = () => {
+    const t = current();
+    btn?.setAttribute("aria-label", t === "dark" ? "Switch to light theme" : "Switch to dark theme");
+    for (const m of document.querySelectorAll('meta[name="theme-color"]')) {
+      if (root.dataset.theme) { m.removeAttribute("media"); m.content = t === "dark" ? "#161618" : "#FBFAF8"; }
+    }
+  };
+  btn?.addEventListener("click", () => {
+    const next = current() === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try { localStorage.setItem("circled-theme", next); } catch {}
+    sync();
+  });
+  sysDark.addEventListener("change", sync);
+  sync();
+}
+
+// the radar tilts a few degrees toward the pointer and its glare follows, so it reads as an object, not a flat chart
+{
+  const stage = document.querySelector(".radar-stage"), radar = document.getElementById("radar");
+  const fine = matchMedia("(hover: hover)"), still = matchMedia("(prefers-reduced-motion: reduce)");
+  let raf = 0;
+  stage?.addEventListener("pointermove", (e) => {
+    if (!fine.matches || still.matches || e.pointerType !== "mouse") return;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const r = radar.getBoundingClientRect();
+      const x = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+      const y = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+      radar.classList.add("is-tracking");
+      radar.style.setProperty("--rx", `${(-y * 5).toFixed(2)}deg`);
+      radar.style.setProperty("--ry", `${(x * 6).toFixed(2)}deg`);
+      const glare = radar.querySelector("#glare");
+      glare?.setAttribute("cx", `${(50 + x * 32).toFixed(1)}%`);
+      glare?.setAttribute("cy", `${(30 + y * 30).toFixed(1)}%`);
+    });
+  });
+  stage?.addEventListener("pointerleave", () => {
+    cancelAnimationFrame(raf);
+    radar.classList.remove("is-tracking");
+    radar.style.removeProperty("--rx"); radar.style.removeProperty("--ry");
+    const glare = radar.querySelector("#glare");
+    glare?.setAttribute("cx", "50%"); glare?.setAttribute("cy", "22%");
+  });
+}
+
 // the header gets its hairline once the page has scrolled
 {
   const head = document.getElementById("siteHead"), band = document.getElementById("radarSection");

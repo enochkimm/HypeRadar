@@ -2,6 +2,15 @@
 
 Newest first.
 
+## Dec 4 afternoon, Enoch's feedback on the iPad
+
+He said the landing still looked generated (the text, and no depth in the chart), the big news story should be the
+same height as the others, the score looked wonky, and asked for a light/dark switch. Changed: radar bezel, glass,
+lit dots and pointer tilt; legend instead of the caption; hero line names the top game; ink scores with a segmented
+hype meter everywhere (the score ring is gone); news lead spans two columns at the same picture height; header theme
+switch (saved, applied before paint); lead space reserved only while empty (no gap on phones); GitHub link hidden on
+phones. acceptance.py now allows the hype meter and the legend dots as heat-scale graphics.
+
 ## Layout run 2 of 2, Dec 4 2 AM ET (commit 27d366c)
 
 Enoch's request (same as run 1): "Go back toward the old layout-ish. Right now it's too text heavy, and the thumbnails

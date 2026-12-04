@@ -43,7 +43,26 @@ main > section { max-width: var(--wrap); margin: 0 auto; padding-inline: var(--g
 .site-links { display: flex; align-items: center; gap: var(--space-6); }
 .site-links a { color: var(--color-ink-2); text-decoration: none; font-size: var(--type-footnote-size); }
 .site-links a:hover { color: var(--color-ink); }
-@media (max-width: 420px) { .site-links { gap: var(--space-4); } }
+.site-head-bar > nav { margin-left: auto; }
+.theme-toggle {
+  display: inline-grid; place-items: center; width: 36px; height: 36px; margin-right: -8px; flex: none;
+  border: 0; border-radius: 50%; background: transparent; color: var(--color-ink-2); cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard), color var(--dur-fast);
+}
+.theme-toggle:hover { background: var(--color-fill-1); color: var(--color-ink); }
+.theme-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.theme-toggle .sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .sun { display: block; }
+  :root:not([data-theme="light"]) .theme-toggle .moon { display: none; }
+}
+@media (max-width: 520px) {
+  .site-links { gap: var(--space-4); }
+  .site-links a[href*="github.com"] { display: none; }   /* phones: two links and the theme switch fit on one line */
+}
+.site-links a { white-space: nowrap; }
 
 /* ---------------------------------------------------------------- hero
    Apple-style: the product name in semibold above a big headline, one line under it, then the radar as the
@@ -91,7 +110,13 @@ main > section.showcase { max-width: none; padding-inline: 0; }
   background: radial-gradient(60% 55% at 50% 58%, rgb(255 255 255 / .07), transparent 70%);
 }
 .showcase-inner { max-width: var(--wrap); margin: 0 auto; padding: var(--space-6) var(--gutter) var(--space-12); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-4); }
-.radar-caption { margin-top: var(--space-4); max-width: 46ch; text-align: center; color: var(--color-ink-2); font-size: var(--type-footnote-size); line-height: 1.4; }
+/* the legend: two small pictures instead of a sentence */
+.radar-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-8); margin-top: var(--space-5); color: var(--color-ink-2); font-size: var(--type-footnote-size); }
+.radar-legend > span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.radar-legend svg { width: 22px; height: 22px; fill: none; stroke: rgb(255 255 255 / .45); stroke-width: 1.2; }
+.radar-legend svg .hub { fill: #fff; stroke: none; }
+.legend-dots { display: inline-flex; align-items: center; gap: 5px; }
+.legend-dots i { display: block; border-radius: 50%; background: var(--c); box-shadow: inset -1px -1px 2px rgb(0 0 0 / .35), inset 1px 1px 2px rgb(255 255 255 / .45); }
 .showcase .sport-switcher { width: auto; justify-self: stretch; }
 .showcase .btn-primary { --btn-bg: #CFDCEA; --btn-ink: #1D1D1F; }
 .showcase .btn-primary:hover { --btn-bg: #E1E9F2; }
@@ -103,11 +128,19 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 @media (min-width: 768px) {
   .radar { aspect-ratio: 624 / 568; max-width: clamp(540px, (100vh - 318px) / .9103, 760px); max-width: clamp(540px, (100svh - 318px) / .9103, 760px); }
 }
-/* with room either side, the key moves out of the flow and sits beside the disc, bottom-left, like a chart note */
-@media (min-width: 1200px) {
-  .radar-caption { position: absolute; left: 0; bottom: 9%; margin: 0; max-width: 21ch; text-align: left; }
-}
 .radar svg { position: relative; height: 100%; }
+
+/* depth: the disc tilts a few degrees toward the pointer, like an object you could pick up (app.js sets --rx/--ry) */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .radar-stage { perspective: 1600px; }
+  .radar { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 600ms var(--ease-out); will-change: transform; }
+  .radar.is-tracking { transition-duration: 120ms; }
+}
+.radar .bezel-edge { fill: none; stroke: rgb(255 255 255 / .22); stroke-width: 1; }
+.radar .bezel-inner { fill: none; stroke: #000; stroke-width: 2.5; }
+.radar .rim-shade, .radar .glass-layer, .radar .blip-shadow, .radar .blip-sheen { pointer-events: none; }
+.radar .blip-shadow { fill: #000; opacity: .55; }
+.radar .glass { mix-blend-mode: screen; }
 
 /* the disc: a dark instrument face with a lit rim */
 .radar .disc { stroke: rgb(255 255 255 / .14); stroke-width: 1; }
@@ -125,7 +158,7 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 .showcase .radar { --radar-cold: 255 255 255; }
 .radar .now { fill: #fff; }
 .radar .blip { stroke: #0B0C0F; stroke-width: 1.5; transform-box: fill-box; transform-origin: center; transition: transform 200ms var(--ease-out); }
-.radar .blip:hover, .radar .blip:focus-visible { stroke: #fff; stroke-width: 2; transform: scale(1.5); outline: none; }
+.radar .blip:hover, .radar .blip:focus-visible { stroke: #fff; stroke-width: 2.2; outline: none; }
 .radar .blip.is-active { stroke: #fff; stroke-width: 2.2; transform: scale(1.4); }
 /* the dot for whatever game is hovered or focused below: a white ring that settles in */
 .radar .blip.is-linked { stroke: #fff; stroke-width: 2.2; transform: scale(1.4); }
@@ -142,7 +175,7 @@ main > section.showcase { max-width: none; padding-inline: 0; }
   animation: sweep 7000ms linear infinite;
 }
 @keyframes sweep { to { transform: rotate(360deg); } }
-.radar:not(.is-intro) .blip { animation: phosphor 7000ms linear infinite; animation-delay: var(--t, 0ms); }
+.radar:not(.is-intro) :is(.blip, .blip-sheen) { animation: phosphor 7000ms linear infinite; animation-delay: var(--t, 0ms); }
 .radar:not(.is-intro) .blip-glow { animation: glow-flare 7000ms linear infinite; animation-delay: var(--t, 0ms); }
 .radar:not(.is-intro) .blip-ping { animation: beam-ping 7000ms var(--ease-out) infinite; animation-delay: var(--t, 0ms); }
 @keyframes phosphor { 0% { opacity: 1; } 4% { opacity: 1; } 55% { opacity: .62; } 100% { opacity: .62; } }
@@ -168,7 +201,7 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 /* the names come in once the dots have landed */
 .radar.is-intro .blip-name, .radar.is-intro .blip-leader { animation: fade-in 500ms var(--ease-out) 1100ms both; }
 .radar.is-intro .sweep { animation: sweep 7000ms linear infinite, fade-in 1200ms var(--ease-out) both; }
-.radar.is-intro .blip { animation: blip-in 700ms var(--ease-spring) both; animation-delay: calc(var(--d, 0) * 1.4ms + 150ms); }
+.radar.is-intro :is(.blip, .blip-sheen) { transform-box: fill-box; transform-origin: center; animation: blip-in 700ms var(--ease-spring) both; animation-delay: calc(var(--d, 0) * 1.4ms + 150ms); }
 @keyframes blip-in { from { transform: scale(0); opacity: 0; } }
 @keyframes fade-in { from { opacity: 0; } }
 
@@ -261,7 +294,9 @@ main > section.showcase { max-width: none; padding-inline: 0; }
    The top game as a card: both team marks big, its score in a heat ring between them, one meta line, the one soft-blue
    button. The next three sit beside it as tiles (marks, matchup, time, score). Pictures and numbers first. */
 .lead { padding-block: clamp(48px, 5vw, 72px) 0; }
-.lead-inner { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--space-6); align-items: stretch; min-height: 350px; }
+.lead-inner { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--space-6); align-items: stretch; }
+/* space is held only until the data arrives (so nothing below jumps), then the block takes its own height */
+.lead-inner:empty { min-height: 350px; }
 .lead-card {
   display: grid; align-content: center; justify-items: center; gap: var(--space-5); padding: var(--space-10) var(--space-8);
   background: var(--color-elevated); border-radius: var(--radius-xl); box-shadow: var(--shadow-1); cursor: pointer; text-align: center;
@@ -273,12 +308,11 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 .lead-team .team-mark { width: 88px; height: 88px; font-size: 20px; margin-bottom: var(--space-2); }
 .lead-team .team-name { font: var(--type-title3-weight) var(--type-title3-size)/1.15 var(--font-display); letter-spacing: var(--type-title3-tracking); overflow-wrap: anywhere; }
 .lead-team small { color: var(--color-ink-3); font-size: var(--type-footnote-size); }
-.lead .score-ring { position: relative; display: grid; place-items: center; width: 136px; height: 136px; }
-.lead .score-ring > * { grid-area: 1 / 1; }
-.lead .score-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke-width: 7; stroke-linecap: round; }
-.lead .score-ring .track { stroke: var(--color-fill-2); }
-.lead .score-ring .arc { stroke: var(--heat); stroke-dasharray: var(--v) 100; }
-.lead .score-ring .num { font-size: 3.5rem; line-height: 1; font-weight: var(--weight-semibold); }
+/* the top game's score: a big ink numeral, the 20-segment hype meter under it, a small label */
+.lead-score { display: grid; justify-items: center; gap: var(--space-3); min-width: 132px; }
+.lead-score .num { font: var(--weight-semibold) 4.5rem/0.9 var(--font-display); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; color: var(--color-ink); }
+.lead-score .hype-meter { max-width: 112px; height: 5px; gap: 4px; }
+.lead-score-label { color: var(--color-ink-3); font-size: var(--type-footnote-size); }
 .lead-meta { margin: 0; color: var(--color-ink-2); font-size: var(--type-callout-size); }
 .lead-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-3) var(--space-6); }
 .lead-next { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: 1fr; gap: var(--space-3); }
@@ -295,20 +329,24 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 .next-text { display: grid; gap: 2px; min-width: 0; }
 .next-text .r-title { font-weight: var(--weight-semibold); font-size: var(--type-body-size); line-height: 1.25; overflow-wrap: anywhere; }
 .next-text .r-sub { color: var(--color-ink-3); font-size: var(--type-footnote-size); }
-.lead .next-score { display: block; }
-.lead .next-score .num { font-size: 2rem; line-height: 1; }
+.lead .next-score { display: grid; justify-items: end; gap: 6px; }
+.lead .next-score .num { font: var(--weight-semibold) 2rem/1 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--color-ink); }
+.lead .next-score .hype-meter { width: 40px; height: 4px; }
 @media (max-width: 1023px) {
-  .lead-inner { grid-template-columns: minmax(0, 1fr); min-height: 630px; }  /* the card and three tiles: reserved so nothing below jumps */
+  .lead-inner { grid-template-columns: minmax(0, 1fr); }
+  .lead-inner:empty { min-height: 630px; }  /* the card and three tiles */
   .lead-next { grid-auto-rows: auto; }
 }
 @media (max-width: 767px) {
   .lead-card { padding: var(--space-8) var(--space-4); gap: var(--space-4); }
-  .lead-inner { min-height: 575px; align-content: start; }  /* the card and two tiles */
+  .lead-inner { align-content: start; }
+  .lead-inner:empty { min-height: 500px; }  /* the card and two tiles */
   .lead-teams { gap: var(--space-3); }
   .lead-team .team-mark { width: 56px; height: 56px; }
   .lead-team .team-name { font-size: var(--type-body-size); }
-  .lead .score-ring { width: 104px; height: 104px; }
-  .lead .score-ring .num { font-size: 2.5rem; }
+  .lead-score { min-width: 96px; gap: var(--space-2); }
+  .lead-score .num { font-size: 3.25rem; }
+  .lead-score .hype-meter { max-width: 88px; height: 5px; }
   .next-tile { padding: var(--space-3) var(--space-4); gap: var(--space-3); }
   .next-marks .team-mark { width: 32px; height: 32px; }
   .lead .next-score .num { font-size: 1.625rem; }
@@ -316,18 +354,21 @@ main > section.showcase { max-width: none; padding-inline: 0; }
 }
 
 /* the news under the top games: one big photo story and four smaller ones beside it (phones: big one, then a 2x2) */
-.news-row.is-top { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto auto; gap: var(--space-8) var(--space-6); }
-.news-row.is-top > .is-lead { grid-column: span 2; grid-row: span 2; }
+.news-row.is-top { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-10) var(--space-6); }
+.news-row.is-top > .is-lead { grid-column: span 2; }
+/* every picture in the top row is the same height, the wide one included */
+.news-row.is-top .news-thumb { aspect-ratio: auto; height: clamp(150px, 15vw, 216px); }
 .news-row.is-top > .is-lead .news-body { padding-top: var(--space-4); }
 .news-row.is-top > .is-lead .news-title { font: var(--type-title3-weight) var(--type-title3-size)/var(--type-title3-leading) var(--font-display); letter-spacing: var(--type-title3-tracking); }
 @media (max-width: 1023px) {
   .news-row.is-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .news-row.is-top > .is-lead { grid-row: auto; }
+  .news-row.is-top > .is-lead { grid-column: span 2; }
 }
 @media (max-width: 767px) {
   .news-row.is-top { display: grid; grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-columns: auto; overflow: visible; margin-inline: 0; padding: 0; gap: var(--space-6) var(--space-4); }
   .news-row.is-top .news-title { font-size: var(--type-callout-size); line-height: 1.3; }
   .news-row.is-top .news-meta { display: none; }
+  .news-row.is-top .news-thumb { height: 120px; }
   .news-row.is-top > .is-lead .news-meta { display: block; }
   .news-row.is-top > .is-lead .news-title { font-size: var(--type-title3-size); }
 }

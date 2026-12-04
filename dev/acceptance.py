@@ -23,7 +23,7 @@ SCAN = r"""() => {
   const vh = innerHeight, vw = innerWidth;
   const ACCENT = ["207,220,234", "190,208,226", "46,59,74", "56,72,90"];
   const WARM = ["251,250,248", "243,242,239"];
-  const HEAT = ".heat-bar, .heat-bar *, .meter, .meter *, .blip, .blip-halo, .live-dot, .live-ring, .heat-key, .heat-key *, .d-score, .score-ring, .live-badge, .radar .now, .hype > .num, .big-score > .num";
+  const HEAT = ".heat-bar, .heat-bar *, .hype-meter, .hype-meter *, .legend-dots, .legend-dots *, .meter, .meter *, .blip, .blip-halo, .live-dot, .live-ring, .heat-key, .heat-key *, .d-score, .score-ring, .live-badge, .radar .now, .hype > .num, .big-score > .num";
   const rgbs = (v) => [...String(v).matchAll(/rgba?\(([^)]+)\)/g)].map((m) => m[1].split(/[ ,/]+/).filter(Boolean).map(Number));
   const ok = (c, el) => {
     const [r, g, b, a = 1] = c;
