@@ -23,7 +23,7 @@ import { connectNews, hasNews, relatedTo, compactCard } from "./news.js";
 
 const DATA_URL = "data/hype.json";
 const STORE_KEY = "hyperadar:v2"; // kept from v2 so saved games, follows and weights survive the redesign
-const PAGE = 15;   // rows shown before "Show more"
+const PAGE = 12;   // rows shown before "Show more"
 const MORE = 25;   // rows each "Show more" adds
 
 const SIGNALS = [

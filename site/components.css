@@ -297,13 +297,13 @@ img.team-mark { object-fit: contain; background: transparent; padding: 0; border
 .check:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 
 /* ---------------------------------------------------------------- game row (the rundown)
-   Columns: hype | matchup with one short grey line under it | when + where | save. Names never truncate: they wrap.
+   One line per game: hype | matchup | one short grey line in the middle | when + where | save. Names never truncate.
    Phones: hype | matchup, then one line "Sat 8:00 PM · CFB · ABC" under it; the grey line goes. */
 .game-row {
   position: relative; display: grid; align-items: center; gap: 6px var(--space-6);
-  grid-template-columns: 64px minmax(0, 1fr) minmax(150px, auto) var(--hit-min);
-  grid-template-areas: "hype match meta save" "hype why meta save";
-  padding: var(--space-4) var(--space-3); border-radius: var(--radius-md);
+  grid-template-columns: 64px minmax(0, 1.1fr) minmax(0, 1fr) minmax(150px, auto) var(--hit-min);
+  grid-template-areas: "hype match why meta save";
+  padding: var(--space-3) var(--space-3); border-radius: var(--radius-md);
   transition: background-color var(--dur-fast) var(--ease-standard);
   cursor: pointer;
 }
@@ -312,7 +312,6 @@ img.team-mark { object-fit: contain; background: transparent; padding: 0; border
 .game-row > .game-why { grid-area: why; }
 .game-row > .game-meta { grid-area: meta; }
 .game-row > .icon-btn { grid-area: save; }
-.game-row:not(:has(.game-why:not(:empty))) { grid-template-areas: "hype match meta save"; }
 .game-row + .game-row::before { content: ""; position: absolute; top: 0; left: var(--space-3); right: var(--space-3); height: 1px; background: var(--color-separator); }
 .game-row:hover, .game-row.is-linked { background: var(--color-fill-1); }
 .game-row:hover::before, .game-row:hover + .game-row::before, .game-row.is-linked::before, .game-row.is-linked + .game-row::before { opacity: 0; }
@@ -330,20 +329,20 @@ img.team-mark { object-fit: contain; background: transparent; padding: 0; border
 /* league and network share one quiet line under the time: "CFB · ABC" */
 .game-meta .meta-sub { white-space: nowrap; }
 .game-meta .meta-sub .lg-label { color: inherit; font: inherit; }
-.game-why { margin: 0; min-width: 0; padding-left: 40px; color: var(--color-ink-3); font-size: var(--type-footnote-size); line-height: var(--type-footnote-leading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.game-why:empty { display: none; }
+.game-why { margin: 0; min-width: 0; color: var(--color-ink-3); font-size: var(--type-footnote-size); line-height: var(--type-footnote-leading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.game-why:empty { visibility: hidden; }
 .game-row.is-fav { box-shadow: inset 2px 0 0 var(--color-ink); }
 
 @media (max-width: 767px) {
-  .game-row, .game-row:not(:has(.game-why:not(:empty))) {
+  .game-row {
     grid-template-columns: 48px minmax(0, 1fr) var(--hit-min); gap: var(--space-2) var(--space-3); padding: var(--space-4) var(--space-1);
     grid-template-areas: "hype match save" "hype meta save";
   }
   .game-row .hype .num { font-size: 1.625rem; }
   .game-row .game-why { display: none; }
   .game-row .game-meta { display: block; text-align: left; color: var(--color-ink-3); line-height: 1.35; }
+  .game-row .game-meta .meta-sub { white-space: normal; }  /* wraps rather than cutting the network off */
   .game-row .game-meta b { font-size: var(--type-footnote-size); color: var(--color-ink-2); }
-  .game-row .game-meta .meta-sub { white-space: normal; }
   .game-row .game-meta .meta-sub::before { content: " · "; }
   .game-row .side { gap: var(--space-2); flex-wrap: wrap; row-gap: 0; }
   .game-row .side .nm { font-size: 1rem; }

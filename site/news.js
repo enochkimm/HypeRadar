@@ -20,6 +20,7 @@ const NEWS_URL = "data/news.json";
 const SEEN_KEY = "circled:news-seen"; // per-league timestamp of the newest story you've seen
 const LIVE_EVERY = 5 * 60000;          // re-check ESPN this often while the page is visible
 const LIVE_STALE = 2 * 60000;          // ...and on a view change if the last check is older than this
+const TOP_STORIES = 5;                 // stories in the all-sports top row (first one big)
 const GROUPS_FIRST = 4;                // sports shown before "Show more sports" in the all-sports view
 const PER_GROUP = 4, GRID = 6, LATEST = 7;
 // Only types that tell you something get a tag; plain news (HeadlineNews, Story, unknown) goes untagged.
@@ -241,9 +242,9 @@ function gameTie(a) {
 // One grey meta line ("NFL · 5m ago · ESPN"), then the headline. Video shows as a play icon on the picture.
 const metaLine = (a) => [label(a.league), ago(tsOf(a)), a.type && TYPE_LABEL[a.type] && a.type !== "Video" ? TYPE_LABEL[a.type] : "", a.premium ? "ESPN+" : "ESPN"].filter(Boolean).map(esc).join(" · ");
 
-function storyCard(a, { lead = false, tie = false, eager = false, tag = lead ? "h3" : "h4" } = {}) {
-  return `<article class="news-card story${lead ? " is-lead" : ""}">
-    ${thumb(a, lead ? 56 : 40, eager || lead)}
+function storyCard(a, { lead = false, big = false, tie = false, eager = false, tag = lead ? "h3" : "h4" } = {}) {
+  return `<article class="news-card story${lead || big ? " is-lead" : ""}">
+    ${thumb(a, lead || big ? 56 : 40, eager || lead)}
     <div class="news-body">
       <p class="news-meta">${metaLine(a)}</p>
       <${tag} class="news-title">${link(a)}</${tag}>
@@ -291,17 +292,25 @@ function head(keys, { title }) {
 // The default all-sports view: one row of top stories, the best pick from each of the first in-season sports.
 function renderTop(panel, order = groupOrder()) {
   if (!order.length) return false;
-  const keys = order.slice(0, GROUPS_FIRST);
+  // Five stories: the best one with a picture from each of the first in-season sports (round two fills in when
+  // fewer than five sports have news). The first is shown big.
+  const keys = order.slice(0, TOP_STORIES);
   markNew(keys);
-  const seen = new Set();
-  const picks = keys.map((k) => rank(news.byLeague[k]).find((a) => a.image && !seen.has(a.id)) || rank(news.byLeague[k]).find((a) => !seen.has(a.id)))
-    .filter(Boolean).map((a) => (seen.add(a.id), a));
+  const seen = new Set(), picks = [];
+  for (let round = 0; round < 2 && picks.length < TOP_STORIES; round++) {
+    for (const k of keys) {
+      if (picks.length >= TOP_STORIES) break;
+      const r = rank(news.byLeague[k]);
+      const a = r.find((x) => x.image && !seen.has(x.id)) || (round ? null : r.find((x) => !seen.has(x.id)));
+      if (a) { seen.add(a.id); picks.push(a); }
+    }
+  }
   panel.innerHTML = `<header class="section-head news-head is-row">
       <h2 class="t-title1" id="sportPanelTitle">Latest news</h2>
       <p class="count news-updated" aria-live="polite"><span data-updated>${esc(updatedText(keys))}</span><span class="news-announce" data-announce></span></p>
       <button class="text-link news-more-link" type="button" data-news-expand>More news by sport</button>
     </header>
-    <div class="news-row is-top">${picks.map((a) => storyCard(a, { eager: true, tag: "h3" })).join("")}</div>`;
+    <div class="news-row is-top">${picks.map((a, i) => storyCard(a, { eager: true, tag: "h3", big: i === 0 && picks.length > 2 })).join("")}</div>`;
   return true;
 }
 
