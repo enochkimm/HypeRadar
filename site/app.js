@@ -23,7 +23,8 @@ import { connectNews, hasNews, relatedTo, compactCard } from "./news.js";
 
 const DATA_URL = "data/hype.json";
 const STORE_KEY = "hyperadar:v2"; // kept from v2 so saved games, follows and weights survive the redesign
-const PAGE = 40;
+const PAGE = 15;   // rows shown before "Show more"
+const MORE = 25;   // rows each "Show more" adds
 
 const SIGNALS = [
   { key: "stakes", label: "Stakes", desc: "Playoffs, finals, rivalries, title fights and conference games score higher." },
@@ -167,13 +168,13 @@ const plainColor = (c) => c && !/^#(000000|ffffff)$/i.test(c);
 const sideColor = (side, fallback) => (plainColor(side.color) ? side.color : plainColor(side.altColor) ? side.altColor : fallback);
 
 // Team logo on the 28px .team-mark circle, or a monogram in the team colour if there's no logo (or it fails).
-function teamMark(side) {
+function teamMark(side, { eager = false } = {}) {
   const initials = esc(side.abbr || side.name.slice(0, 3));
   const c = plainColor(side.color) ? `--team:${esc(side.color)};` : "";
   const small = initials.length > 3 ? "font-size:8px;" : "";
   const fallback = `<span class="team-mark" style="${c}${small}" aria-hidden="true">${initials}</span>`;
   if (!side.logo) return fallback;
-  return `<img class="team-mark" src="${esc(side.logo)}" alt="" loading="lazy" width="28" height="28" data-fallback="${esc(fallback)}">`;
+  return `<img class="team-mark" src="${esc(side.logo)}" alt="" loading="${eager ? "eager" : "lazy"}" width="28" height="28" data-fallback="${esc(fallback)}">`;
 }
 document.addEventListener("error", (e) => {
   const img = e.target;
@@ -352,11 +353,40 @@ function rowReason(g) {
 let methodTop = null;   // the top game, drawn as the example in "How it works"
 const recordOf = (s) => [s.rank ? `#${s.rank}` : "", s.record?.summary || ""].filter(Boolean).join(" · ");
 const heatBar = (score) => `<span class="heat-bar" data-heat="${heatStep(Math.round(score))}" style="--v:${Math.round(score)}" aria-hidden="true"><i></i></span>`;
-// The top game is rundown row 1 (and the radar's first name), so it isn't drawn a second time; it's only picked here
-// as the worked example in "How the score works".
-function pickTop(games) {
+// The visual lead under the band: the top game as two big team marks either side of its score in a heat ring, one
+// meta line and the calendar button, with the next three as small tiles beside it. Pictures and numbers, little text.
+// It is also the worked example in "How the score works".
+const scoreRing = (score) => `<span class="score-ring big-score" data-heat="${heatStep(Math.round(score))}" style="--v:${Math.round(score)}">
+  <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="54"/><circle class="arc" cx="60" cy="60" r="54" pathLength="100"/></svg>
+  <span class="num">${Math.round(score)}</span></span>`;
+function renderLead(games) {
   const up = games.filter((g) => g.status.state !== "post");
-  methodTop = !up.length ? null : state.sort === "hype" ? up[0] : up.slice().sort((a, b) => b.score - a.score)[0];
+  const box = $("#lead"), el = $("#leadInner");
+  const ranked = state.sort === "hype" ? up : up.slice().sort((a, b) => b.score - a.score);
+  methodTop = ranked[0] || null;
+  box.hidden = !methodTop;
+  if (!methodTop) { el.innerHTML = ""; return; }
+  const [top, ...rest] = ranked;
+  const s0 = Math.round(top.score), live = top.status.state === "in";
+  const team = (s) => `<div class="lead-team">${teamMark(s, { eager: true })}<span class="team-name">${esc(s.short || s.name)}</span>${recordOf(s) ? `<small>${esc(recordOf(s))}</small>` : ""}</div>`;
+  const meta = [top.eventName || (!viewSport() ? leagueLabelText(top.league) : ""), live ? `Live · ${liveDetail(top.status.detail)}` : fmtWhen(startMs(top)), top.broadcasts?.[0]].filter(Boolean).map(esc).join(" · ");
+  el.innerHTML = `
+    <article class="lead-card" data-open="${esc(top.id)}" aria-label="${esc(`Top game: ${top.away.name} at ${top.home.name}, hype ${s0}`)}">
+      <div class="lead-teams">${team(top.away)}${scoreRing(top.score)}${team(top.home)}</div>
+      <p class="lead-meta">${meta}</p>
+      <div class="lead-actions">
+        ${top.status.state === "pre" ? `<button class="btn btn-primary" type="button" data-ics="${esc(top.id)}">${ICON.cal}Add to calendar</button>` : ""}
+        <button class="text-link" type="button" data-open="${esc(top.id)}">Why it's No. 1</button>
+      </div>
+    </article>
+    ${rest.length ? `<ol class="lead-next" aria-label="Up next">${rest.slice(0, 3).map((g) => {
+      const s = Math.round(g.score);
+      return `<li><button class="next-tile" type="button" data-open="${esc(g.id)}" aria-label="${esc(`${g.away.name} at ${g.home.name}, hype ${s}`)}">
+        <span class="next-marks">${teamMark(g.away, { eager: true })}${teamMark(g.home, { eager: true })}</span>
+        <span class="next-text"><span class="r-title">${esc(g.away.short || g.away.name)} at ${esc(g.home.short || g.home.name)}</span><span class="r-sub">${g.status.state === "in" ? "Live now" : esc(fmtWhen(startMs(g)))}${g.broadcasts?.[0] ? ` · ${esc(g.broadcasts[0])}` : ""}</span></span>
+        <span class="big-score next-score" data-heat="${heatStep(s)}"><span class="num">${s}</span></span>
+      </button></li>`;
+    }).join("")}</ol>` : ""}`;
 }
 
 // ------------------------------------------------------------------ render: rundown
@@ -365,7 +395,7 @@ function sideRow(g, s, which) {
   const other = which === "home" ? g.away : g.home;
   const done = g.status.state === "post", live = g.status.state === "in";
   const lost = (done || live) && s.score != null && other.score != null && +s.score < +other.score;
-  return `<div class="side${lost ? " lost" : ""}">${teamMark(s)}<span class="nm">${esc(s.short || s.name)}</span>${s.rank ? `<span class="rk">#${s.rank}</span>` : ""}<span class="rec">${esc(s.record?.summary || "")}</span>${g.status.state !== "pre" && s.score != null ? `<span class="sc">${esc(s.score)}</span>` : ""}</div>`;
+  return `<div class="side${lost ? " lost" : ""}">${teamMark(s)}<span class="nm">${esc(s.short || s.name)}</span>${s.rank ? `<span class="rk">#${s.rank}</span>` : ""}${g.status.state !== "pre" && s.score != null ? `<span class="sc">${esc(s.score)}</span>` : ""}</div>`;
 }
 
 function gameRow(g, i) {
@@ -376,8 +406,8 @@ function gameRow(g, i) {
   return `<li class="game-row${isMine(g) ? " is-fav" : ""}" data-lg="${esc(g.league)}" data-open="${esc(g.id)}" style="--i:${Math.min(i, 24)}">
     <div class="hype" data-heat="${heatStep(s)}"><span class="num">${s}</span>${heatBar(g.score)}</div>
     <a class="matchup" href="${routeHash([...state.leagues], g.id)}" aria-label="${esc(`${g.away.name} at ${g.home.name}, hype ${s}`)}">${sideRow(g, g.away, "away")}${sideRow(g, g.home, "home")}</a>
-    <div class="game-meta">${statusLine(g)}${showBadge || tv ? `<span class="meta-sub">${[showBadge ? badge(g.league) : "", esc(tv)].filter(Boolean).join(" · ")}</span>` : ""}${g.eventName ? `<span class="event">${esc(g.eventName)}</span>` : ""}</div>
-    <p class="game-why">${esc(rowReason(g))}</p>
+    <p class="game-why">${esc(g.eventName || rowReason(g))}</p>
+    <div class="game-meta">${statusLine(g)}${showBadge || tv ? `<span class="meta-sub">${[showBadge ? badge(g.league) : "", esc(tv)].filter(Boolean).join(" · ")}</span>` : ""}</div>
     <button class="icon-btn" type="button" data-save="${esc(g.id)}" aria-pressed="${on}" aria-label="${on ? "Remove from my games" : "Save to my games"}">${ICON.star}</button>
   </li>`;
 }
@@ -456,7 +486,7 @@ function renderList(allGames, animate) {
     list.innerHTML = shown.map((g, i) => gameRow(g, i)).join("");
   }
   $("#more").hidden = games.length <= state.shown;
-  $("#more").textContent = `Show ${Math.min(PAGE, games.length - state.shown)} more games`;
+  $("#more").textContent = `Show ${Math.min(MORE, games.length - state.shown)} more games`;
   const live = liveGames.length, total = allGames.length;
   $("#count").textContent = total ? `${total} game${total === 1 ? "" : "s"}${live ? `, ${live} live now` : ""}` : "";
 }
@@ -517,7 +547,7 @@ function render({ intro = false, animateRows = false } = {}) {
       hours: state.hours, now: state.now, intro, sport: viewSport(), leagueName,
       order: state.data.leagues.map((l) => l.key), interactive: state.leagues.size !== 1,
     });
-    pickTop(games);
+    renderLead(games);
     renderList(games, animateRows);
     renderMethod();
     renderFreshness();
@@ -841,7 +871,7 @@ function bind() {
     } else if (t.id === "resetWeights") {
       state.weights = null; persist(); syncSliders(); render();
     } else if (t.id === "more") {
-      state.shown += PAGE; render();
+      state.shown += MORE; render();
     } else if (t.id === "clearSearch") {
       $("#search").value = ""; state.query = ""; state.shown = PAGE; render(); $("#search").focus();
     } else if (t.matches("[data-action]")) {
@@ -860,12 +890,12 @@ function bind() {
     // a dot under the pointer lights its row, the top game or its live line, if one is on screen
     onHover: (id) => {
       $$("main [data-open].is-linked").forEach((n) => n.classList.remove("is-linked"));
-      if (id) $$(`main .game-row[data-open="${CSS.escape(id)}"], main .now-game[data-open="${CSS.escape(id)}"]`).forEach((n) => n.classList.add("is-linked"));
+      if (id) $$(`main .game-row[data-open="${CSS.escape(id)}"], main .now-game[data-open="${CSS.escape(id)}"], main .lead-card[data-open="${CSS.escape(id)}"], main .next-tile[data-open="${CSS.escape(id)}"]`).forEach((n) => n.classList.add("is-linked"));
     },
   });
   // and the other way: hovering or focusing a game below rings its dot on the radar
   const linkFrom = (e) => {
-    const n = e.target.closest?.(".game-row, .now-game");
+    const n = e.target.closest?.(".game-row, .now-game, .lead-card, .next-tile");
     markBlip($("#radar"), n ? n.dataset.open : null);
   };
   for (const sel of ["#rundown", "#live"]) {

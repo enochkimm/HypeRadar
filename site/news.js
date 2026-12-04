@@ -7,9 +7,10 @@
 // out to the source. Article bodies are never fetched or shown.
 //
 // Where it renders
-//   #sportPanel (after the rundown, before How it works), driven by app.js's "circled:view" event:
-//     all sports  -> "Latest news": one row of stories per sport, each card with a grey meta line
-//     one sport   -> lead story + latest list, then a story grid
+//   #sportPanel (under the top games, before the rundown), driven by app.js's "circled:view" event:
+//     all sports  -> "Latest news": one row of top stories (one per in-season sport), photos loaded straight away;
+//                    "More news by sport" opens one row per sport
+//     one sport   -> lead story + latest list; "More stories" opens a story grid
 //   game sheet   -> relatedTo(game) returns stories that tag either team (or fighter)
 
 import { LEAGUES, leagueGlyph } from "./brand.js";
@@ -35,7 +36,7 @@ const news = {
   fresh: new Set(),        // ids marked "New" this session
   since: {},               // key -> "new since" timestamp, fixed once per session per league
   view: null,              // last circled:view detail
-  expanded: false,         // all-sports: show every sport group
+  level: 0,                // 0: one row of top stories (sport view: lead + latest), 1: by sport / the grid, 2: every sport
   app: null,               // set by connectNews(): { leagueMap, findGame, onChange }
 };
 
@@ -159,7 +160,7 @@ function visibleLeagues() {
   if (!v) return [];
   if (v.sport) return [v.sport];
   if (v.sports.length) return v.sports.filter(hasNews);
-  return groupOrder().slice(0, news.expanded ? 99 : GROUPS_FIRST);
+  return groupOrder().slice(0, news.level > 1 ? 99 : GROUPS_FIRST);
 }
 
 let liveTimer = null;
@@ -221,11 +222,11 @@ const PLAY_SM = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="
 const OUT = `<svg class="i out" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L16 8M9.5 8H16v6.5"/></svg>`;
 const NEWTAB = `<span class="sr-only"> (opens ESPN in a new tab)</span>`;
 
-function thumb(a, glyph = 40) {
+function thumb(a, glyph = 40, eager = false) {
   // Fixed 16:9 box (1:1 in compact rows) so nothing jumps while images stream in. No image -> sport glyph.
   const ph = `<span class="news-ph" aria-hidden="true">${esc(label(a.league))}</span>`;
   const img = a.image?.url
-    ? `<img src="${esc(a.image.url)}" alt="${esc(a.image.alt || "")}" loading="lazy" decoding="async" width="${a.image.w || 1280}" height="${a.image.h || 720}">`
+    ? `<img src="${esc(a.image.url)}" alt="${esc(a.image.alt || "")}" loading="${eager ? "eager" : "lazy"}" decoding="async" width="${a.image.w || 1280}" height="${a.image.h || 720}">`
     : "";
   return `<div class="news-thumb${img ? "" : " is-empty"}">${ph}${img}${a.type === "Video" ? PLAY : ""}</div>`;
 }
@@ -240,10 +241,9 @@ function gameTie(a) {
 // One grey meta line ("NFL · 5m ago · ESPN"), then the headline. Video shows as a play icon on the picture.
 const metaLine = (a) => [label(a.league), ago(tsOf(a)), a.type && TYPE_LABEL[a.type] && a.type !== "Video" ? TYPE_LABEL[a.type] : "", a.premium ? "ESPN+" : "ESPN"].filter(Boolean).map(esc).join(" · ");
 
-function storyCard(a, { lead = false, tie = false } = {}) {
-  const tag = lead ? "h3" : "h4";
+function storyCard(a, { lead = false, tie = false, eager = false, tag = lead ? "h3" : "h4" } = {}) {
   return `<article class="news-card story${lead ? " is-lead" : ""}">
-    ${thumb(a, lead ? 56 : 40)}
+    ${thumb(a, lead ? 56 : 40, eager || lead)}
     <div class="news-body">
       <p class="news-meta">${metaLine(a)}</p>
       <${tag} class="news-title">${link(a)}</${tag}>
@@ -288,7 +288,24 @@ function head(keys, { title }) {
     </header>`;
 }
 
-function renderAll(panel, order = groupOrder(), showAll = news.expanded) {
+// The default all-sports view: one row of top stories, the best pick from each of the first in-season sports.
+function renderTop(panel, order = groupOrder()) {
+  if (!order.length) return false;
+  const keys = order.slice(0, GROUPS_FIRST);
+  markNew(keys);
+  const seen = new Set();
+  const picks = keys.map((k) => rank(news.byLeague[k]).find((a) => a.image && !seen.has(a.id)) || rank(news.byLeague[k]).find((a) => !seen.has(a.id)))
+    .filter(Boolean).map((a) => (seen.add(a.id), a));
+  panel.innerHTML = `<header class="section-head news-head is-row">
+      <h2 class="t-title1" id="sportPanelTitle">Latest news</h2>
+      <p class="count news-updated" aria-live="polite"><span data-updated>${esc(updatedText(keys))}</span><span class="news-announce" data-announce></span></p>
+      <button class="text-link news-more-link" type="button" data-news-expand>More news by sport</button>
+    </header>
+    <div class="news-row is-top">${picks.map((a) => storyCard(a, { eager: true, tag: "h3" })).join("")}</div>`;
+  return true;
+}
+
+function renderAll(panel, order = groupOrder(), showAll = news.level > 1) {
   if (!order.length) return false;
   const shown = showAll ? order : order.slice(0, GROUPS_FIRST);
   markNew(shown);
@@ -316,7 +333,7 @@ function renderSport(panel, k) {
   const lead = pickLead(list);
   const rest = list.filter((a) => a !== lead);
   const grid = rank(rest).slice(0, GRID);
-  const latest = rest.filter((a) => !grid.includes(a)).slice(0, LATEST); // newest first
+  const latest = rest.filter((a) => !grid.includes(a)).slice(0, news.level ? LATEST : 4); // newest first
   panel.innerHTML = `${head([k], { title: `Latest ${esc(lname(k))} news` })}
     <div class="news-top">
       ${storyCard(lead, { lead: true, tie: true })}
@@ -325,7 +342,8 @@ function renderSport(panel, k) {
         ${latest.length ? `<ol class="latest-list">${latest.map(latestItem).join("")}</ol>` : `<p class="latest-empty">That's everything for now.</p>`}
       </aside>
     </div>
-    ${grid.length ? `<h3 class="sr-only">More ${esc(lname(k))} stories</h3><div class="news-grid">${grid.map((a) => storyCard(a, { tie: true })).join("")}</div>` : ""}
+    ${grid.length && news.level ? `<h3 class="sr-only">More ${esc(lname(k))} stories</h3><div class="news-grid">${grid.map((a) => storyCard(a, { tie: true })).join("")}</div>` : ""}
+    ${grid.length && !news.level ? `<button class="text-link news-more-link news-expand-link" type="button" data-news-expand>More ${esc(lname(k))} stories</button>` : ""}
     <p class="news-credit">Stories from ESPN. Each one opens on ESPN.</p>`;
   return true;
 }
@@ -338,7 +356,7 @@ function renderPanel({ keepFocus = false, announce = 0 } = {}) {
   const active = keepFocus && panel.contains(document.activeElement) ? document.activeElement.getAttribute("href") : null;
   let shown = false;
   if (news.status !== "loading" || Object.keys(news.byLeague).length) {
-    shown = v.sport ? renderSport(panel, v.sport) : !v.sports.length ? renderAll(panel) : renderMulti(panel, v.sports);
+    shown = v.sport ? renderSport(panel, v.sport) : v.sports.length ? renderMulti(panel, v.sports) : news.level ? renderAll(panel) : renderTop(panel);
   }
   panel.hidden = !shown;
   panel.dataset.mode = v.sport ? "sport" : v.sports.length ? "multi" : "all";
@@ -358,6 +376,7 @@ function renderMulti(panel, keys) {
 
 document.addEventListener("circled:view", (e) => {
   news.view = e.detail;
+  news.level = 0;
   renderPanel();
   refreshVisible();
 });
@@ -365,12 +384,14 @@ document.addEventListener("circled:view", (e) => {
 document.addEventListener("click", (e) => {
   const b = e.target.closest?.("[data-news-expand]");
   if (!b) return;
-  news.expanded = true;
   const panel = news.view?.panel;
-  const firstNew = groupOrder()[GROUPS_FIRST];
+  const from = news.level++;
   renderPanel();
   refreshVisible();
-  panel?.querySelector(`#ng-${firstNew}`)?.closest(".news-group")?.querySelector("a")?.focus({ preventScroll: true });
+  // keep keyboard focus in the news: on the first new group (or the first story of the grid)
+  const firstNew = from === 0 ? groupOrder()[0] : groupOrder()[GROUPS_FIRST];
+  const target = news.view?.sport ? panel?.querySelector(".news-grid a") : panel?.querySelector(`#ng-${firstNew}`)?.closest(".news-group")?.querySelector("a");
+  target?.focus({ preventScroll: true });
 });
 
 // Broken or blocked image: fall back to the sport glyph panel underneath.

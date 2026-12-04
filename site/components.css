@@ -297,47 +297,54 @@ img.team-mark { object-fit: contain; background: transparent; padding: 0; border
 .check:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 
 /* ---------------------------------------------------------------- game row (the rundown)
-   Columns: hype | matchup | when + where | one reason | save. Names never truncate: they wrap. */
+   Columns: hype | matchup with one short grey line under it | when + where | save. Names never truncate: they wrap.
+   Phones: hype | matchup, then one line "Sat 8:00 PM · CFB · ABC" under it; the grey line goes. */
 .game-row {
-  position: relative; display: grid; align-items: center; gap: var(--space-2) var(--space-6);
-  grid-template-columns: 64px minmax(180px, 1.2fr) minmax(140px, .8fr) minmax(0, 1.2fr) var(--hit-min);
+  position: relative; display: grid; align-items: center; gap: 6px var(--space-6);
+  grid-template-columns: 64px minmax(0, 1fr) minmax(150px, auto) var(--hit-min);
+  grid-template-areas: "hype match meta save" "hype why meta save";
   padding: var(--space-4) var(--space-3); border-radius: var(--radius-md);
   transition: background-color var(--dur-fast) var(--ease-standard);
   cursor: pointer;
 }
+.game-row > .hype { grid-area: hype; }
+.game-row > .matchup { grid-area: match; }
+.game-row > .game-why { grid-area: why; }
+.game-row > .game-meta { grid-area: meta; }
+.game-row > .icon-btn { grid-area: save; }
+.game-row:not(:has(.game-why:not(:empty))) { grid-template-areas: "hype match meta save"; }
 .game-row + .game-row::before { content: ""; position: absolute; top: 0; left: var(--space-3); right: var(--space-3); height: 1px; background: var(--color-separator); }
 .game-row:hover, .game-row.is-linked { background: var(--color-fill-1); }
 .game-row:hover::before, .game-row:hover + .game-row::before, .game-row.is-linked::before, .game-row.is-linked + .game-row::before { opacity: 0; }
 .game-row .hype { display: grid; gap: 8px; justify-items: start; }
 .game-row .hype .num { font-size: var(--num-m); }
 .game-row .hype .heat-bar { max-width: none; }
-.matchup { display: grid; gap: 8px; min-width: 0; }
+.matchup { display: grid; gap: 4px; min-width: 0; }
 .side { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
 .side .nm { min-width: 0; font-weight: var(--weight-semibold); font-size: var(--type-body-size); line-height: 1.25; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .side .rk { font-size: var(--type-footnote-size); font-weight: var(--weight-medium); color: var(--color-ink-3); }
-.side .rec { flex: none; font-size: var(--type-footnote-size); color: var(--color-ink-3); white-space: nowrap; font-variant-numeric: proportional-nums; }
 .side .sc { margin-left: auto; font-family: var(--font-numeric); font-weight: var(--weight-semibold); font-size: var(--num-s); line-height: 1; }
 .side.lost .nm, .side.lost .sc { color: var(--color-ink-3); }
-.game-meta { display: grid; justify-items: start; gap: 4px; font-size: var(--type-footnote-size); color: var(--color-ink-2); }
+.game-meta { display: grid; justify-items: end; text-align: right; gap: 4px; font-size: var(--type-footnote-size); color: var(--color-ink-2); }
 .game-meta b { color: var(--color-ink); font-weight: var(--weight-medium); font-size: var(--type-callout-size); }
 /* league and network share one quiet line under the time: "CFB · ABC" */
 .game-meta .meta-sub { white-space: nowrap; }
 .game-meta .meta-sub .lg-label { color: inherit; font: inherit; }
-.game-why { margin: 0; min-width: 0; color: var(--color-ink-2); font-size: var(--type-footnote-size); line-height: var(--type-footnote-leading); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.game-why { margin: 0; min-width: 0; padding-left: 40px; color: var(--color-ink-3); font-size: var(--type-footnote-size); line-height: var(--type-footnote-leading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .game-why:empty { display: none; }
 .game-row.is-fav { box-shadow: inset 2px 0 0 var(--color-ink); }
 
-@media (max-width: 1023px) {
-  .game-row { grid-template-columns: 56px minmax(0, 1fr) minmax(120px, auto) var(--hit-min); }
-  .game-row .game-why { grid-column: 2 / -1; grid-row: 2; }
-}
 @media (max-width: 767px) {
-  .game-row { grid-template-columns: 52px minmax(0, 1fr) var(--hit-min); gap: var(--space-2) var(--space-3); padding: var(--space-5) var(--space-1); }
+  .game-row, .game-row:not(:has(.game-why:not(:empty))) {
+    grid-template-columns: 48px minmax(0, 1fr) var(--hit-min); gap: var(--space-2) var(--space-3); padding: var(--space-4) var(--space-1);
+    grid-template-areas: "hype match save" "hype meta save";
+  }
   .game-row .hype .num { font-size: 1.625rem; }
-  .game-row .game-meta { grid-column: 2 / 3; grid-row: 2; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: center; }
-  .game-row .game-meta .meta-sub, .game-row .game-meta .event { flex-basis: 100%; }
-  .game-row .game-why { grid-column: 2 / -1; grid-row: 3; }
-  .game-row .icon-btn { grid-column: 3; grid-row: 1; }
+  .game-row .game-why { display: none; }
+  .game-row .game-meta { display: block; text-align: left; color: var(--color-ink-3); line-height: 1.35; }
+  .game-row .game-meta b { font-size: var(--type-footnote-size); color: var(--color-ink-2); }
+  .game-row .game-meta .meta-sub { white-space: normal; }
+  .game-row .game-meta .meta-sub::before { content: " · "; }
   .game-row .side { gap: var(--space-2); flex-wrap: wrap; row-gap: 0; }
   .game-row .side .nm { font-size: 1rem; }
 }
