@@ -2,6 +2,44 @@
 
 Newest first.
 
+## Layout run 2 of 2, Dec 4 2 AM ET (commit 27d366c)
+
+Enoch's request (same as run 1): "Go back toward the old layout-ish. Right now it's too text heavy, and the thumbnails
+are at the very bottom." Critic report in critique.md.
+
+What changed:
+- Latest news (all sports, `renderTop` in news.js): five stories instead of four, the first one big (`big` option on
+  `storyCard`, `.news-row.is-top > .is-lead` spans 2 columns x 2 rows, title3 headline). `TOP_STORIES = 5`; a second
+  round fills in from the same sports when fewer than five have a picture. Phones: the big story full width, then a
+  2x2 grid (no sideways scroller, small cards drop the meta line). Tablet: big story full width, 2x2 under it.
+  Photos now cover ~600px at 1440 (was ~230px); first photo at y≈1474 desktop, ≈1650 phone.
+- Rundown rows are one line on desktop: grid areas "hype match why meta save", the grey line sits in its own middle
+  column (`visibility: hidden` when empty so columns line up). Rows 117px → 84px. 12 rows before "Show more"
+  (`PAGE = 12`). Desktop page height 5,212 → ~4,770px.
+- Top games: lead team marks 88px (were 72), `.lead-team` `align-self: start` so records line up; phones show two
+  up-next tiles instead of three (`.lead-next li:nth-child(n + 3)` hidden). Reserved heights: 350px desktop, 630px
+  tablet, 575px phones (`align-content: start`).
+- Gap before Rundown when news shows is clamp(56px, 6vw, 88px) (was the 80–144px section gap); gap above news
+  48–64px. Hero separator dot hidden on phones.
+- Copy: "How the score works" subtitle → "Five signals, each scored 0 to 100. Hype is their weighted average."; sources
+  line shortened to two short sentences.
+- Gate fix: the first build ellipsized the phone row meta and the up-next tile line, which cut networks to "Pr…" /
+  "Paramou…". Reverted to wrapping so the network is always readable.
+- Checks: QA 0 issues at 1440/820/375 (CLS ≤ 0.001), acceptance passes (no rule changes), 21 tests, contrast passes.
+  Critic gate: FIX (the ellipsis above), fixed in one round, then shipped.
+
+Still open:
+1. The top four games show in the lead and again as rundown rows 1–4. Option: start the list at No. 5 when the lead
+   shows (`<ol start="5">`), or mark rows 1–4 compactly.
+2. At 820px the Live now strip truncates team names ("H…", "Nu…"); use the phone abbreviations (ATL/NY) below 1024px.
+3. Desktop: ~100px of empty space under the big news story's headline beside the taller 2x2; a one-line summary
+   (`news-desc`, one line) or a slightly shorter big image would balance it.
+4. Phones: hero meta is two lines when data is stale ("Data may be out of date. Last updated 4 days ago" / "Tune the
+   score"); with fresh data it's "Updated 2h ago". Consider "Updated 4d ago · may be out of date".
+5. Phone rows wrap the network onto a second meta line when it's long ("Prime Video"); dropping the league label in
+   sport views would save it.
+6. Radar items from run 1's critic (disc ~560px, halos on top dots) are still untouched.
+
 ## Layout run 1 of 2, Dec 4 1 AM ET (commit 2c8dc7f)
 
 Enoch's request: "Go back toward the old layout-ish. Right now it's too text heavy, and the thumbnails are at the very
