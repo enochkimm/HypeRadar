@@ -2,6 +2,52 @@
 
 Newest first.
 
+## Layout run 1 of 2, Dec 4 1 AM ET (commit 2c8dc7f)
+
+Enoch's request: "Go back toward the old layout-ish. Right now it's too text heavy, and the thumbnails are at the very
+bottom." Reference layout: v4.2 (8172a1b). Critic report in critique.md.
+
+What changed:
+- Page order is hero → radar band → top games → Latest news (photos) → rundown → How the score works → footer.
+  Desktop page height went from 8,174px to about 5,200px; the first news photos are at y≈1480 (were ≈5,350).
+- Top games (`#lead`, `renderLead` in app.js, replaces `pickTop` and still sets the "How it works" example): a card
+  with both team marks at 72px (56px on phones), the score in a heat ring (`.score-ring.big-score`, stroke =
+  `--heat`), team names and records, one meta line (event or league · time · first network), "Add to calendar" as the
+  page's one soft-blue button and "Why it's No. 1". The next three games are tiles beside it (stacked under it below
+  1024px): two marks, "A at B", time · network, the score in heat text. Card and tiles open the game sheet and link
+  to their radar dots on hover. Reserved height (340px desktop, 610/615px tablet/phone) keeps CLS at ~0.
+- News (news.js): all-sports view shows one row of four photo cards (best story with a picture from each of the first
+  four in-season sports), images load eagerly so they show straight away; "More news by sport" opens the old
+  per-sport groups, then "Show news from N more sports". Sport view: lead story + four latest; "More X stories" opens
+  the grid. `news.expanded` became `news.level` (0/1/2), reset on view change.
+- Grey thumbnails: in the sandbox ESPN images are blocked, and in full-page captures lazy images below the fold never
+  load, so they showed as grey boxes. Real images render (checked with --fake-images); the top row is now eager.
+- Rundown: 15 rows first, "Show 25 more games" after (`PAGE`/`MORE` in app.js). Records dropped from the rows (ranks
+  stay, records are in the lead and the sheet). One grey line under the matchup (event name, else the row reason),
+  one line max, ellipsis. Time and "League · TV" right-aligned. Phones: the grey line goes and time · league · TV is
+  one line under the matchup. Row layout is now grid areas in components.css; the old styles.css overrides are gone.
+- Checks: QA 0 issues at 1440/820/375 (all CLS ≤ 0.001), acceptance passes (no rule changes), 21 tests, contrast
+  passes. Critic gate: SHIP on round one.
+
+What the critic still flags (non-blocking):
+1. Desktop rundown rows are ~117px (three lines) with ~570px of empty middle between names and time.
+2. The top four games show in the lead and again as rundown rows 1–4.
+3. Phone rows 11–15 showed no logos in the full-page capture (likely lazy loading; reserved space, no shift).
+4. Phones: the hero's separator dot wraps onto its own line; in the lead a two-line team name sets the records 10px
+   out of line with the other side.
+5. The third "up next" tile wraps "Prime Video", so its score sits lower than the others.
+
+What run 2 should do:
+1. Rundown rows: put the grey line on the same line as the away team (desktop) or move it into the empty middle as
+   a right-of-names column, to get rows back to ~80–90px. Consider starting the ranked rows at No. 5 when the lead is
+   showing (rows 1–4 are in the lead), or marking rows 1–4 compactly; keep the `<ol>` order honest (`start="5"`).
+2. Small fixes: tile meta to one line (`white-space: nowrap; overflow: hidden; text-overflow: ellipsis` on `.r-sub`);
+   `.lead-team` `align-self: start` with names clamped so both records line up; hide the hero `.sep` on phones.
+3. Then look at the critic's radar items (bigger disc ~560px, halos on top dots) only if Enoch's request is met;
+   keep colour rules.
+4. Screenshot with --fake-images and scroll the page before full-page captures (or temporarily force eager images) so
+   lazy logos and photos are judged fairly.
+
 ## Run 15 (last of the series), Dec 3 2:56 PM ET (commits 7216b51, 24a08e4)
 
 What changed (critique item 2; run 14's best next move 2, run 13's move 3, run 12's move 3; research: Apple HIG
